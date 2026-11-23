@@ -41,8 +41,26 @@ def per_example(model, x, y):
 
 
 @torch.no_grad()
-def apply_cuts(model, spec, d):
-    """Replace each named weight matrix by its rank-k SVD truncation (same as laser.py), in place."""
+def fourier_overlap(T, U, p, Kf):
+    """EXPLORATORY (rules 20, 23): share of the orthonormal token-space directions U (p x m) inside the constant + top-Kf
+    frequency subspace of T's own spectrum. 1 = identical subspace, chance ~ m / p."""
+    c = torch.arange(p, dtype=torch.float64); P = (torch.fft.fft(T, dim=0).abs() ** 2).sum(1)
+    per = torch.stack([P[j] + P[p - j] for j in range(1, (p - 1) // 2 + 1)])
+    top = (torch.argsort(per, descending=True)[:Kf] + 1).tolist(); cols = [torch.ones(p, dtype=torch.float64) / p ** 0.5]
+    for fr in top:
+        for v in (torch.cos(2 * torch.pi * fr * c / p), torch.sin(2 * torch.pi * fr * c / p)): cols.append(v / v.norm())
+    Fb = torch.stack(cols, 1); m = U.shape[1]
+    return float((Fb.T @ U).pow(2).sum() / m), top, m
+
+
+def auto_rank(S, share):
+    """Rule 23: smallest k whose top-k singular values hold >= share of the squared spectrum (rule 22's s* rule)."""
+    c = torch.cumsum(S ** 2, 0) / (S ** 2).sum(); return int(torch.nonzero(c >= share)[0]) + 1
+
+
+def apply_cuts(model, spec, d, data=None):
+    """Replace each named weight matrix by its rank-k SVD truncation (same as laser.py), in place.
+    data = (x_train, y_train) is needed by the rule-23 modes 'learn' and 'grad' (training data only; never test)."""
     blk = model.blocks[0]; ip = blk.attn.in_proj_weight
     where = {"w_out": (blk.mlp_out.weight, slice(None)), "w_u": (model.unembed.weight, slice(None)),
              "w_in": (blk.mlp_in.weight, slice(None)), "w_e": (model.embed.weight, slice(None)),
@@ -61,6 +79,69 @@ def apply_cuts(model, spec, d):
             g = torch.Generator().manual_seed(int(f[3]) if len(f) > 3 else 0)
             Q, _ = torch.linalg.qr(torch.randn(W.shape[1], k, generator=g, dtype=torch.float64))
             new = W @ Q @ Q.T; new = new * (kept ** 0.5 * W.norm() / new.norm())
+        elif mode in ("fourier", "rtok", "fscale"):   # rule 19: W_E token rows onto constant + k frequencies (or 2k random dirs); rule 30: fscale = full rank, shrunk to the projection's norm
+            assert name == "w_e", "fourier/rtok/fscale modes are for w_e only"
+            p = W.shape[0] - 1; T = W[:p]; c = torch.arange(p, dtype=torch.float64)
+            P = (torch.fft.fft(T, dim=0).abs() ** 2).sum(1)
+            per = torch.stack([P[j] + P[p - j] for j in range(1, (p - 1) // 2 + 1)])
+            top = (torch.argsort(per, descending=True)[:k] + 1).tolist()
+            cols = [torch.ones(p, dtype=torch.float64) / p ** 0.5]
+            for fr in top:
+                for v in (torch.cos(2 * torch.pi * fr * c / p), torch.sin(2 * torch.pi * fr * c / p)):
+                    cols.append(v / v.norm())
+            Fb = torch.stack(cols, 1); Tf = Fb @ (Fb.T @ T)
+            if mode == "fourier":
+                Tn = Tf
+            elif mode == "fscale":
+                Tn = T * (Tf.norm() / T.norm())
+            else:
+                g = torch.Generator().manual_seed(int(f[3]) if len(f) > 3 else 0)
+                R = torch.randn(p, 2 * k, generator=g, dtype=torch.float64); R = R - cols[0][:, None] * (cols[0] @ R)
+                Q, _ = torch.linalg.qr(R); B = torch.cat([cols[0][:, None], Q], 1)
+                Tn = B @ (B.T @ T); Tn = Tn * (Tf.norm() / Tn.norm())
+            kept = float(Tf.norm() ** 2 / T.norm() ** 2)
+            new = W.clone(); new[:p] = Tn
+            print(f"{mode} w_e: frequencies {top} (strongest at this checkpoint)")
+        elif mode in ("learn", "grad"):   # rule 23 (v19): basis-free token-space projections of W_E, training data only
+            assert name == "w_e" and data is not None, "learn/grad modes are for w_e and need training data"
+            p = W.shape[0] - 1; T = W[:p]; xtr, ytr = data; dev = par.device
+            share = float(f[3]) if len(f) > 3 else None
+            if mode == "grad":
+                model.zero_grad(); F.cross_entropy(model(xtr), ytr).backward()
+                G = par.grad[:p].detach().cpu().double(); model.zero_grad()
+                Ug, Sg, _ = torch.linalg.svd(G, full_matrices=False)
+                if k == 0: k = auto_rank(Sg, share)
+                Uk = Ug[:, :k]
+            else:
+                Ut, St, _ = torch.linalg.svd(T, full_matrices=False)
+                if k == 0: k = auto_rank(St, share)
+                Q = Ut[:, :k].float().clone().requires_grad_(True)   # init = W_E's own top-k SVD directions (CPU: MPS has no QR)
+                T32 = T.float().to(dev); rest = par.data[p:].detach().clone(); opt = torch.optim.Adam([Q], lr=1e-2)
+                for it in range(300):
+                    Qo = torch.linalg.qr(Q)[0].to(dev); E = torch.cat([Qo @ (Qo.T @ T32), rest], 0)
+                    loss = F.cross_entropy(torch.func.functional_call(model, {"embed.weight": E}, (xtr,)), ytr)
+                    opt.zero_grad(); loss.backward(); opt.step()
+                    if it % 100 == 0 or it == 299: print(f"learn w_e: iter {it} training loss {float(loss):.4f}")
+                Uk, _ = torch.linalg.qr(Q.detach().cpu().double())
+            Tn = Uk @ (Uk.T @ T); new = W.clone(); new[:p] = Tn; kept = float(Tn.norm() ** 2 / T.norm() ** 2)
+            ov, top, m = fourier_overlap(T, Uk, p, (k - 1) // 2)
+            print(f"{mode} w_e: rank {k}{' (auto, share ' + str(share) + ')' if share else ''}; overlap of the {m} kept directions "
+                  f"with constant + top-{(k - 1) // 2} frequencies {top}: {ov:.3f} (chance ~{m / p:.3f})")
+        elif mode == "svdtok":   # rule 20 (v16): W_E token rows cut to rank k by SVD ('=' row untouched)
+            assert name == "w_e", "svdtok mode is for w_e only"
+            p = W.shape[0] - 1; T = W[:p]; Ut, St, Vt = torch.linalg.svd(T, full_matrices=False)
+            Tn = (Ut[:, :k] * St[:k]) @ Vt[:k]; kept = float((St[:k] ** 2).sum() / (St ** 2).sum())
+            new = W.clone(); new[:p] = Tn
+            Kf = (k - 1) // 2; c = torch.arange(p, dtype=torch.float64)   # EXPLORATORY overlap with constant + top-Kf freqs
+            P = (torch.fft.fft(T, dim=0).abs() ** 2).sum(1)
+            per = torch.stack([P[j] + P[p - j] for j in range(1, (p - 1) // 2 + 1)])
+            top = (torch.argsort(per, descending=True)[:Kf] + 1).tolist(); cols = [torch.ones(p, dtype=torch.float64) / p ** 0.5]
+            for fr in top:
+                for v in (torch.cos(2 * torch.pi * fr * c / p), torch.sin(2 * torch.pi * fr * c / p)): cols.append(v / v.norm())
+            Fb = torch.stack(cols, 1); m = min(k, 2 * Kf + 1)
+            ov = float((Fb.T @ Ut[:, :m]).pow(2).sum() / m)
+            print(f"svdtok w_e: overlap of top-{m} SVD directions with constant + top-{Kf} frequencies {top}: {ov:.3f} "
+                  f"(chance ~{m / p:.3f})")
         else:
             raise SystemExit(f"unknown cut mode {mode!r} in {item!r}")
         par.data[sl] = new.to(par.dtype).to(par.device)
@@ -112,6 +193,13 @@ def main():
     ap.add_argument("--cut", default="", help="rank cuts applied once at the start, e.g. 'w_u:16,w_out:12'; rule 18 controls 'w_u:8:scale', 'w_u:8:rand:0' "
                     "(matrices: w_e attn_q attn_k attn_v attn_o w_in w_out w_u)")
     ap.add_argument("--perturb", default="", help="rule 18: 'sigma:seed', Gaussian noise of sigma x RMS on every trainable tensor")
+    ap.add_argument("--reinit_except", default="", help="rule 24: after --init_from and --cut, re-initialise EVERY weight "
+                    "except the named ones (e.g. 'w_e' = embed.weight) from a fresh init with seed+1000")
+    ap.add_argument("--cut_every", type=int, default=0, help="rule 25: re-apply --cut every N training steps (after the "
+                    "update; optimizer state untouched). 0 = once at the start only")
+    ap.add_argument("--reinit_seed", type=int, default=-1, help="seed for --reinit_except (default seed+1000)")
+    ap.add_argument("--lr_scale", default="", help="rule 29: 'w_e:10' or 'w_u:0' etc. Multiply that matrix's learning rate by "
+                    "the factor (0 = frozen). Its weight decay is divided by the same factor so the per-step decay lr*wd is unchanged")
     ap.add_argument("--eval_every", type=int, default=0, help="if >0: evaluate every N steps (no checkpoint saved)")
     ap.add_argument("--save_ckpts", default="all", choices=["all", "ends"], help="'ends': save only first and last")
     # v9 robustness check (not part of rules 1-16): match Nanda's setup. Off by default.
@@ -137,12 +225,28 @@ def main():
     if args.perturb:
         perturb(model, args.perturb)
     if args.cut:
-        apply_cuts(model, args.cut, args.d_model)
+        apply_cuts(model, args.cut, args.d_model, data=(xtr, ytr))
+    if args.reinit_except:   # rule 24 (v20)
+        keep = {"w_e": "embed.weight"}; names = [keep.get(k, k) for k in args.reinit_except.split(",")]
+        torch.manual_seed(args.reinit_seed if args.reinit_seed >= 0 else args.seed + 1000); fresh = make_model_from_config(vars(args), G.n).to(dev).state_dict()
+        sd = model.state_dict(); n_re = 0
+        for k in sd:
+            if k not in names: sd[k] = fresh[k]; n_re += 1
+        model.load_state_dict(sd); torch.manual_seed(args.seed)
+        print(f"reinit: {n_re} tensors re-initialised; kept {names}")
     # clean test pairs: swap (b, a) not in the training set (memorization cannot answer them)
     p_ = G.n; itr_np, ite_np = D["idx_train"].numpy(), D["idx_test"].numpy()
     in_tr = np.zeros(p_ * p_, bool); in_tr[itr_np] = True
     clean = torch.tensor(~in_tr[(ite_np % p_) * p_ + ite_np // p_], device=dev)
-    opt = torch.optim.AdamW([q for q in model.parameters() if q.requires_grad], lr=args.lr, weight_decay=args.wd, betas=(0.9, 0.98))
+    params = [q for q in model.parameters() if q.requires_grad]
+    if args.lr_scale:   # rule 29 (v29): per-matrix learning-rate scale
+        nm, sc = args.lr_scale.split(":"); sc = float(sc); target = {"w_e": model.embed.weight, "w_u": model.unembed.weight}[nm]
+        rest = [q for q in params if q is not target]
+        groups = [{"params": rest, "lr": args.lr, "weight_decay": args.wd},
+                  {"params": [target], "lr": args.lr * sc, "weight_decay": (args.wd / sc if sc > 0 else 0.0)}]
+        opt = torch.optim.AdamW(groups, betas=(0.9, 0.98)); print(f"lr_scale: {nm} lr x{sc:g} (decay per step unchanged)")
+    else:
+        opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=args.wd, betas=(0.9, 0.98))
     ckpts = set(checkpoint_steps(args.steps)) if not args.eval_every else set(range(0, args.steps + 1, args.eval_every))
 
     ytr_cpu = ytr.cpu()
@@ -174,6 +278,8 @@ def main():
         else:
             loss = F.cross_entropy(model(xtr), ytr)
         opt.zero_grad(); loss.backward(); opt.step()
+        if args.cut_every and args.cut and (step + 1) % args.cut_every == 0:   # rule 25 (v21): repeated cuts
+            with torch.no_grad(): apply_cuts(model, args.cut, args.d_model, data=(xtr, ytr))
 
     if args.save_ckpts == "ends" and not os.path.exists(os.path.join(out, f"ckpt_{last + args.start_step}.pt")):
         torch.save(model.state_dict(), os.path.join(out, f"ckpt_{last + args.start_step}.pt"))

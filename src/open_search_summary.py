@@ -58,9 +58,13 @@ R = {}
 for d in dirs:
     f = f"{d}/open_search.npz"
     if not os.path.exists(f): print(f"missing {f}, skipped"); continue
-    Z = np.load(f); st = Z["step"].astype(float); tc = Z["acc/clean"]; tr = Z["acc/train"]
+    Z = dict(np.load(f)); st = Z["step"].astype(float); tc = Z["acc/clean"]; tr = Z["acc/train"]
+    fx = f"{d}/open_search_extra.npz"
+    if os.path.exists(fx):
+        X = np.load(fx); assert np.array_equal(X["step"], Z["step"]), f"{d}: extra steps differ"
+        Z.update({k: X[k] for k in X.files if k != "step"})
     tg = st[np.argmax(tc >= 0.95)]; tm = st[np.argmax(tr >= 0.99)]; ref = float(Z["ref_step"])
-    for k in Z.files:
+    for k in Z:
         if "/" not in k and k not in ("attn_ab", "dead"): continue
         v = Z[k].astype(float)
         if v.ndim != 1 or not np.isfinite(v).all(): continue

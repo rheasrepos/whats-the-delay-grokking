@@ -1,11 +1,11 @@
 """Sensitivity of the headline numbers to the arbitrary thresholds (no thresholds are changed; this only reports).
 
-    python src/sensitivity.py            # all runs/zp113_f03_* ; writes notes/sensitivity.md
+    python src/sensitivity.py            # the 12 base runs ; writes notes/sensitivity.md
 
-Reads saved outputs only (laser_v5.npz if present, else laser.npz; spectra.npz; interp.npz; metrics.npz).
-  A. cut unlock (best-k W_U cut, clean test): lead / t_gen at gain thresholds 3, 5, 10 points
+Reads saved outputs only (laser.npz v7 for every run; spectra.npz; interp.npz; recompute_k.npz). Nov 17 version.
+  A. cut unlock (validation-selected W_U cut, report half): lead / t_gen at gain thresholds 3, 5, 10 points
   B. effective-rank onset of W_L: lead / t_gen at 5%, 10%, 20% below plateau
-  C. overlap threshold 0.4 / 0.5 / 0.6: lead / t_gen
+  C. overlap (top-2K directions vs key-frequency directions, neuron-level K) threshold 0.4 / 0.5 / 0.6: lead / t_gen
   D. Q4 barrier at 0.9 t_gen under two definitions: Entezari (max over alpha of error minus the alpha-weighted
      endpoint line; what interp.py reports) and Frankle (max error minus the mean of the two endpoint errors)
 Lead is (t_gen - first step meeting the criterion) / t_gen; "-" = never before t_gen.
@@ -18,23 +18,22 @@ def lead(st, mask, tg):
     return (tg - st[j[0]]) / tg if len(j) else np.nan
 
 rows = []
-# Guard (Nov 16): this script used to read laser_v5.npz where it existed and silently fall back to laser.npz (v7)
-# elsewhere. It now refuses to mix: either every run has laser_v5.npz, or none is read from it.
-_dirs = sorted(glob.glob("runs/zp113_f03_*")); _has5 = [os.path.exists(f"{d}/laser_v5.npz") for d in _dirs]
-if any(_has5) and not all(_has5):
-    raise SystemExit("STOPPED, nothing written: laser_v5.npz exists for some runs but not for: "
-                     + ", ".join(os.path.basename(d) for d, h in zip(_dirs, _has5) if not h)
-                     + "\nDecide which laser version this table should use for ALL runs, then edit this script.")
+# Nov 17 (Rhea's decision): every run is read from the current laser.npz (version 7); laser_v5.npz is no longer read.
+# Unlock now uses the rule-1 procedure (validation-selected W_U rank, report-half accuracy, as mirage_checks.py D);
+# t_gen is the CLEAN grok step; overlap is at the neuron-level 2K (recompute_k.npz). Old version: scripts/old/.
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from versions import require_one_laser_version
+_dirs = [x for g in os.environ.get("RUN_GLOBS", "runs/zp113_f03_* runs/zp97_f03_*").split() for x in sorted(glob.glob(g))]
+require_one_laser_version(_dirs)
 for d in _dirs:
-    lp = f"{d}/laser_v5.npz" if all(_has5) else f"{d}/laser.npz"
-    L, S, I, M = np.load(lp), np.load(f"{d}/spectra.npz"), np.load(f"{d}/interp.npz"), np.load(f"{d}/metrics.npz")
-    tg = float(M["step"][np.argmax(M["test_acc"] >= 0.95)]); st = L["step"]
-    wd = re.findall(r"_wd([\d.]+)_", d); r = dict(run=os.path.basename(d).replace("zp113_f03_", ""), wd=wd[0] if wd else "1")
-    gain = L["acc/w_u/tc"].max(1) - L["base_acc/tc"]
+    L, S, I, R = np.load(f"{d}/laser.npz"), np.load(f"{d}/spectra.npz"), np.load(f"{d}/interp.npz"), np.load(f"{d}/recompute_k.npz")
+    st = L["step"]; tg = float(st[np.argmax(L["base_acc/tc"] >= 0.95)])
+    wd = re.findall(r"_wd([\d.]+)_", d); r = dict(run=os.path.basename(d).replace("_f03", ""), wd=wd[0] if wd else "1")
+    gain = L["fine/sel_acc/w_u"] - L["base_acc/rp"]
     for th in (0.03, 0.05, 0.10): r[f"A{th}"] = lead(st, gain >= th, tg)
     ss, er = S["step"], S["erank/w_l"]; e0 = np.median(er[(ss >= .25 * tg) & (ss <= .5 * tg)])
     for th in (0.05, 0.10, 0.20): r[f"B{th}"] = lead(ss, (ss >= .25 * tg) & (er <= (1 - th) * e0), tg)
-    for th in (0.4, 0.5, 0.6): r[f"C{th}"] = lead(st, L["overlap"] > th, tg)
+    for th in (0.4, 0.5, 0.6): r[f"C{th}"] = lead(R["step"], R["ov"] > th, tg)
     al = I["alphas"]
     for c in ("none", "w_u"):
         e = I[f"err/0.9/{c}"]

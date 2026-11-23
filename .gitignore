@@ -8,3 +8,6 @@ lit/
 logs/
 Feedback_08_*.docx
 .claude/
+_to_delete/
+notes/apple-notes-relevant.md
+smoke_*

@@ -22,6 +22,22 @@ class CyclicGroup:
         return (a + b) % self.p
 
 
+class MultiplicativeGroup:
+    """Z_p^* under multiplication mod p (p prime). Elements are 1..p-1, stored at index a-1, so n = p-1.
+    Fourier structure over the TOKEN INDEX is misaligned with the task (the group is cyclic in the discrete log, not
+    in a); rule 26 uses this as the task where a hard-coded index-Fourier projection should fail."""
+
+    def __init__(self, p: int):
+        self.p = p
+        self.n = p - 1
+        self.name = f"zpmul{p}"
+        a = np.arange(1, p)
+        self.table = ((a[:, None] * a[None, :]) % p) - 1
+
+    def mul(self, a, b):
+        return ((a + 1) * (b + 1) % self.p) - 1
+
+
 class SymmetricGroup:
     """S_k under composition. Elements indexed 0..k!-1 in lexicographic order of permutations.
     (g*h)(x) = g(h(x))  — apply h first, then g (matches Chughtai et al.)."""
@@ -44,6 +60,8 @@ class SymmetricGroup:
 def make_group(kind: str, p: int = 113):
     if kind == "zp":
         return CyclicGroup(p)
+    if kind == "zpmul":
+        return MultiplicativeGroup(p)
     if kind == "s5":
         return SymmetricGroup(5)
     if kind == "s4":
