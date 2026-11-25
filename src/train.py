@@ -53,6 +53,17 @@ def fourier_overlap(T, U, p, Kf):
     return float((Fb.T @ U).pow(2).sum() / m), top, m
 
 
+def perm_gen(P):
+    """Smallest primitive root of the prime P."""
+    for g in range(2, P):
+        if len({pow(g, e, P) for e in range(1, P)}) == P - 1: return g
+
+
+def log_order(P):
+    """Rule 35: token indices (token i = element i+1 of Z_P^*) in discrete-log order: out[l] = index of g^l."""
+    g = perm_gen(P); return torch.tensor([pow(g, l, P) - 1 for l in range(P - 1)])
+
+
 def auto_rank(S, share):
     """Rule 23: smallest k whose top-k singular values hold >= share of the squared spectrum (rule 22's s* rule)."""
     c = torch.cumsum(S ** 2, 0) / (S ** 2).sum(); return int(torch.nonzero(c >= share)[0]) + 1
@@ -79,6 +90,16 @@ def apply_cuts(model, spec, d, data=None):
             g = torch.Generator().manual_seed(int(f[3]) if len(f) > 3 else 0)
             Q, _ = torch.linalg.qr(torch.randn(W.shape[1], k, generator=g, dtype=torch.float64))
             new = W @ Q @ Q.T; new = new * (kept ** 0.5 * W.norm() / new.norm())
+        elif mode == "fourout":   # rule 40 (v40): REMOVE the top-k frequencies of W_E's token rows (constant kept)
+            p = W.shape[0] - 1; T = W[:p]; c = torch.arange(p, dtype=torch.float64)
+            P = (torch.fft.fft(T, dim=0).abs() ** 2).sum(1)
+            per = torch.stack([P[j] + P[p - j] for j in range(1, (p - 1) // 2 + 1)])
+            top = (torch.argsort(per, descending=True)[:k] + 1).tolist(); cols = []
+            for fr in top:
+                for v in (torch.cos(2 * torch.pi * fr * c / p), torch.sin(2 * torch.pi * fr * c / p)): cols.append(v / v.norm())
+            Fb = torch.stack(cols, 1); Tn = T - Fb @ (Fb.T @ T); kept = float(Tn.norm() ** 2 / T.norm() ** 2)
+            new = W.clone(); new[:p] = Tn
+            print(f"fourout w_e: removed frequencies {top} (strongest at this checkpoint)")
         elif mode in ("fourier", "rtok", "fscale"):   # rule 19: W_E token rows onto constant + k frequencies (or 2k random dirs); rule 30: fscale = full rank, shrunk to the projection's norm
             assert name == "w_e", "fourier/rtok/fscale modes are for w_e only"
             p = W.shape[0] - 1; T = W[:p]; c = torch.arange(p, dtype=torch.float64)
@@ -92,6 +113,8 @@ def apply_cuts(model, spec, d, data=None):
             Fb = torch.stack(cols, 1); Tf = Fb @ (Fb.T @ T)
             if mode == "fourier":
                 Tn = Tf
+                if len(f) > 3:   # rule 37 (v37): partial projection, W_E' = (1 - alpha) W_E + alpha P W_E
+                    al = float(f[3]); Tn = (1 - al) * T + al * Tf; print(f"fourier partial: alpha {al}")
             elif mode == "fscale":
                 Tn = T * (Tf.norm() / T.norm())
             else:
@@ -102,6 +125,26 @@ def apply_cuts(model, spec, d, data=None):
             kept = float(Tf.norm() ** 2 / T.norm() ** 2)
             new = W.clone(); new[:p] = Tn
             print(f"{mode} w_e: frequencies {top} (strongest at this checkpoint)")
+        elif mode in ("logfourier", "logrtok"):   # rule 35 (v35): multiplication Z_P^*; Fourier over the DISCRETE LOG of the token
+            assert name == "w_e", "logfourier/logrtok modes are for w_e only"
+            n = W.shape[0] - 1; P = n + 1; T = W[:n]; perm = log_order(P)   # perm[l] = token index of g^l
+            Tl = T[perm]; Pw = (torch.fft.fft(Tl, dim=0).abs() ** 2).sum(1)
+            per = torch.stack([Pw[j] + Pw[n - j] for j in range(1, (n - 1) // 2 + 1)])
+            top = (torch.argsort(per, descending=True)[:k] + 1).tolist(); c = torch.arange(n, dtype=torch.float64)
+            cols = [torch.ones(n, dtype=torch.float64) / n ** 0.5]
+            for fr in top:
+                for v in (torch.cos(2 * torch.pi * fr * c / n), torch.sin(2 * torch.pi * fr * c / n)): cols.append(v / v.norm())
+            Bl = torch.stack(cols, 1); B = torch.empty_like(Bl); B[perm] = Bl   # back to token order
+            Tf = B @ (B.T @ T)
+            if mode == "logfourier":
+                Tn = Tf
+            else:
+                g = torch.Generator().manual_seed(int(f[3]) if len(f) > 3 else 0)
+                R = torch.randn(n, 2 * k, generator=g, dtype=torch.float64); R = R - cols[0][:, None] * (cols[0] @ R)
+                Q, _ = torch.linalg.qr(R); Bq = torch.cat([cols[0][:, None], Q], 1)
+                Tn = Bq @ (Bq.T @ T); Tn = Tn * (Tf.norm() / Tn.norm())
+            kept = float(Tf.norm() ** 2 / T.norm() ** 2); new = W.clone(); new[:n] = Tn
+            print(f"{mode} w_e: log-frequencies {top} (strongest at this checkpoint; generator {int(perm_gen(P))})")
         elif mode in ("learn", "grad"):   # rule 23 (v19): basis-free token-space projections of W_E, training data only
             assert name == "w_e" and data is not None, "learn/grad modes are for w_e and need training data"
             p = W.shape[0] - 1; T = W[:p]; xtr, ytr = data; dev = par.device
@@ -139,6 +182,8 @@ def apply_cuts(model, spec, d, data=None):
             for fr in top:
                 for v in (torch.cos(2 * torch.pi * fr * c / p), torch.sin(2 * torch.pi * fr * c / p)): cols.append(v / v.norm())
             Fb = torch.stack(cols, 1); m = min(k, 2 * Kf + 1)
+            if len(f) > 3 and f[3] == "nm":   # rule 20 addendum (v29): rescale the SVD cut to the Fourier projection's norm
+                Tf = Fb @ (Fb.T @ T); Tn = Tn * (Tf.norm() / Tn.norm()); new[:p] = Tn; kept = float(Tn.norm() ** 2 / T.norm() ** 2)
             ov = float((Fb.T @ Ut[:, :m]).pow(2).sum() / m)
             print(f"svdtok w_e: overlap of top-{m} SVD directions with constant + top-{Kf} frequencies {top}: {ov:.3f} "
                   f"(chance ~{m / p:.3f})")
@@ -200,6 +245,11 @@ def main():
     ap.add_argument("--reinit_seed", type=int, default=-1, help="seed for --reinit_except (default seed+1000)")
     ap.add_argument("--lr_scale", default="", help="rule 29: 'w_e:10' or 'w_u:0' etc. Multiply that matrix's learning rate by "
                     "the factor (0 = frozen). Its weight decay is divided by the same factor so the per-step decay lr*wd is unchanged")
+    ap.add_argument("--train_only", default="", help="rule 36: comma list of parameter names to train; all others frozen "
+                    "(e.g. 'unembed.weight,blocks.0.mlp_out.weight,blocks.0.mlp_out.bias')")
+    ap.add_argument("--uniform_attn", action="store_true", help="rule 36: attention weights fixed to a uniform average over "
+                    "the causally visible positions (values and output projection still trained)")
+    ap.add_argument("--we_from", default="", help="rule 39: after --init_from, replace W_E (embed.weight) by the one in this checkpoint")
     ap.add_argument("--eval_every", type=int, default=0, help="if >0: evaluate every N steps (no checkpoint saved)")
     ap.add_argument("--save_ckpts", default="all", choices=["all", "ends"], help="'ends': save only first and last")
     # v9 robustness check (not part of rules 1-16): match Nanda's setup. Off by default.
@@ -220,6 +270,9 @@ def main():
     model = make_model_from_config(vars(args), G.n).to(dev)
     if args.init_from:
         model.load_state_dict(torch.load(args.init_from, map_location=dev))
+    if args.we_from:   # rule 39 (v39): swap the embedding in from another checkpoint of the same run
+        with torch.no_grad(): model.embed.weight.copy_(torch.load(args.we_from, map_location=dev)["embed.weight"])
+        print(f"we_from: W_E replaced by the one in {args.we_from}")
     if args.nanda_init:
         nanda_setup(model, args.d_model, reinit=not args.init_from)
     if args.perturb:
@@ -238,6 +291,19 @@ def main():
     p_ = G.n; itr_np, ite_np = D["idx_train"].numpy(), D["idx_test"].numpy()
     in_tr = np.zeros(p_ * p_, bool); in_tr[itr_np] = True
     clean = torch.tensor(~in_tr[(ite_np % p_) * p_ + ite_np // p_], device=dev)
+    if args.train_only:   # rule 36 (v36)
+        keep = set(args.train_only.split(","))
+        for nm_, q in model.named_parameters(): q.requires_grad_(nm_ in keep)
+        print(f"train_only: {sorted(keep)}")
+    if args.uniform_attn:   # rule 36 (v36): patch each block's attention forward; parameter names unchanged
+        for blk_ in model.blocks:
+            mha = blk_.attn; dm = mha.embed_dim
+            def uni(q, k, v, attn_mask=None, need_weights=False, _m=mha, _d=dm, **kw):
+                V = v @ _m.in_proj_weight[2 * _d:3 * _d].T; n = V.shape[1]
+                Wt = torch.tril(torch.ones(n, n, device=V.device)); Wt = Wt / Wt.sum(1, keepdim=True)
+                return _m.out_proj(Wt @ V), None
+            mha.forward = uni
+        print("uniform_attn: attention fixed to uniform causal averaging")
     params = [q for q in model.parameters() if q.requires_grad]
     if args.lr_scale:   # rule 29 (v29): per-matrix learning-rate scale
         nm, sc = args.lr_scale.split(":"); sc = float(sc); target = {"w_e": model.embed.weight, "w_u": model.unembed.weight}[nm]

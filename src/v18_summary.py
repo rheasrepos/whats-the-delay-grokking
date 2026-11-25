@@ -30,7 +30,7 @@ fm = lambda x: "-" if x is None else ("never" if x == INF else f"{x:.0f}")
 out = ["# Rule 22 (v18): no-hindsight recipe (W_E Fourier projection, K and timing read off during training), seeds 3-5", ""]
 table = ["| base | trigger | cut step | cut as fraction of base grok (hindsight, report only) | T recipe | T rand0 | T restart |",
          "|---|---|---|---|---|---|---|"]
-for trig in ("tmem", "four"):
+for trig in ("tmem", "four") + (("mid",) if os.environ.get("RECIPE_MID") else ()):
     for vs in ("restart", "rand0"):
         ok = n = 0; saved = []
         for b in NEW:
@@ -40,7 +40,7 @@ for trig in ("tmem", "four"):
             if r[1] < v[1]: ok += 1
             if r[1] < INF and v[1] < INF: saved.append(v[1] - r[1])
         verdict = "PASS" if n == 6 and ok >= 4 else ("FAIL" if n == 6 else f"incomplete ({n}/6)")
-        out.append(f"- PRIMARY trigger {trig}, recipe sooner than {vs}: {ok}/{n}, median steps saved "
+        out.append(f"- {'PRIMARY' if trig != 'mid' else 'REPORTED (midpoint)'} trigger {trig}, recipe sooner than {vs}: {ok}/{n}, median steps saved "
                    f"{np.median(saved) if saved else float('nan'):.0f} -> **{verdict}** (pass: >= 4 of 6)")
     for b in NEW:
         r = run(f"{RPREFIX}_{b}_{trig}_recipe"); g = base_grok(b)

@@ -51,7 +51,18 @@ for base, wd, s in BASES:
                             for e in "01" for u in "01" for o in "01" for i in "01"},
                          # rules 29-30 (v29/v30): per-matrix learning rate; W_E shrink control
                          "we_lr10": "LRSCALE w_e:10", "we_lr3": "LRSCALE w_e:3", "we_lr0": "LRSCALE w_e:0", "wu_lr10": "LRSCALE w_u:10",
-                         "we_scale": f"w_e:{K}:fscale",
+                         "we_scale": f"w_e:{K}:fscale", "we_svd_nm": f"w_e:{2 * K + 1}:svdtok:nm",
+                         "wu_lr0": "LRSCALE w_u:0",   # rule 34 (v34)
+                         # rule 36 (v36): strip the network after the cut
+                         "we_four_freezeE": f"LRSCALE w_e:0 CUT w_e:{K}:fourier",
+                         "we_four_readout": f"TRAINONLY unembed.weight,blocks.0.mlp_out.weight,blocks.0.mlp_out.bias CUT w_e:{K}:fourier",
+                         "we_four_uniattn": f"UNIATTN CUT w_e:{K}:fourier",
+                         # rules 39-41 (v39)
+                         "we_from_late": "WEFROM 0.9", "we_from_early": "WEFROM 0.25", "we_fourout": f"w_e:{K}:fourout",
+                         "we_four_winonly": f"TRAINONLY blocks.0.mlp_in.weight,blocks.0.mlp_in.bias CUT w_e:{K}:fourier",
+                         # rule 37 (v37): strip the edit
+                         "we_fpart25": f"w_e:{K}:fourier:0.25", "we_fpart50": f"w_e:{K}:fourier:0.5", "we_fpart75": f"w_e:{K}:fourier:0.75",
+                         "we_four_K1": "w_e:1:fourier", "we_four_K2": "w_e:2:fourier",
                          # rule 25 (v21): the same cut re-applied every N steps
                          "wu_2K_rep500": f"EVERY500 w_u:{k2}", "we_four_rep50": f"EVERY50 w_e:{K}:fourier",
                          # rule 24 (v20): re-initialise everything except W_E
@@ -69,6 +80,13 @@ for base, wd, s in BASES:
                 pert = ""
                 if cut.startswith("PERTURB "): pert, cut = f" --perturb {cut.split()[1]}", ""
                 if cut.startswith("REINIT "): pert, cut = " --reinit_except w_e", cut[7:].strip()
+                if cut.startswith("WEFROM "):   # rule 39: W_E from the checkpoint nearest that fraction of t_gen
+                    t_o = int(st[int(np.argmin(abs(st - float(cut.split()[1]) * tg)))]); pert, cut = f" --we_from {d}/ckpt_{t_o}.pt", ""
+                if " CUT " in cut: pre_, cut = cut.split(" CUT ")
+                else: pre_ = ""
+                if pre_.startswith("LRSCALE "): pert = f" --lr_scale {pre_.split()[1]}"
+                if pre_.startswith("TRAINONLY "): pert = f" --train_only {pre_.split()[1]}"
+                if pre_ == "UNIATTN": pert = " --uniform_attn"
                 if cut.startswith("LRSCALE "): pert, cut = f" --lr_scale {cut.split()[1]}", ""
                 if cut.startswith("EVERY"): n_, cut = cut.split(" ", 1); pert = f" --cut_every {n_[5:]}"
                 cmd = (f"python src/train.py --group zp --p 113 --train_frac 0.3 --wd {wd} --seed {s} --steps {steps} "

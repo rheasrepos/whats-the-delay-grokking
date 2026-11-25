@@ -82,12 +82,14 @@ def plan():
         trig = {"tmem": min(cks, key=lambda c: abs(c - m[wd] * tm))}
         for c in cks:                                   # causal scan: stops at the first crossing after t_mem
             if c > tm and four_we(w_e(f"{d}/ckpt_{c}.pt", p), p) >= tau: trig["four"] = c; break
+        if os.environ.get("RECIPE_MID") and "four" in trig:   # rule 38: midpoint between the two triggers
+            trig["mid"] = min(cks, key=lambda c: abs(c - 0.5 * (trig["tmem"] + trig["four"])))
         for tn, t in trig.items():
             K = int(np.argmax(share_curve(w_e(f"{d}/ckpt_{t}.pt", p), p) >= s) + 1)
             steps = int(cfg["steps"]) - t
             for cond, cut in (("recipe", f"w_e:{K}:fourier"), ("rand0", f"w_e:{K}:rtok:0"), ("restart", "")):
                 name = f"{RPREFIX}_{b}_{tn}_{cond}"
-                cmd = (f"python src/train.py{extra} --train_frac 0.3 --wd {wd:g} --seed {seed} --steps {steps} "
+                cmd = (f"python src/train.py{extra} --train_frac {cfg.get('train_frac', 0.3)} --wd {wd:g} --seed {seed} --steps {steps} "
                        f"--init_from {d}/ckpt_{t}.pt --start_step {t} --eval_every 10 --save_ckpts ends "
                        f"--stop_after_grok 1000 --no_trajectories --name {name}" + (f" --cut {cut}" if cut else ""))
                 print(name, "|", cmd)
