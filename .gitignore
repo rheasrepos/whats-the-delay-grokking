@@ -11,3 +11,5 @@ Feedback_08_*.docx
 _to_delete/
 notes/apple-notes-relevant.md
 smoke_*
+explore/*.json
+notes/*_smoke.md
