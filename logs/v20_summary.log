@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/v20_summary.py", line 27, in <module>
+    rows.append(f"| {b} | {fm(tf)} | {fm(tr)} | {ratio} | {fm(to)} | {scratch(b):.0f} | {'yes' if passed else 'no'} |")
+  File "/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/v20_summary.py", line 16, in scratch
+    M = np.load(f"runs/{b}/metrics.npz"); a = M["test_acc_clean"]; return float(M["step"][np.argmax(a >= 0.95)])
+  File "/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/.venv/lib/python3.9/site-packages/numpy/lib/_npyio_impl.py", line 263, in __getitem__
+    raise KeyError(f"{key} is not a file in the archive")
+KeyError: 'test_acc_clean is not a file in the archive'

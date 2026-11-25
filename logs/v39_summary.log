@@ -1,0 +1,34 @@
+# Rules 39-41 (descriptive; src/v39_summary.py). T = steps from the intervention to clean test >= 0.95, 10-step evaluation.
+
+## Rule 39: swap W_E between times in the same run
+
+| base | restart at 0.25 | 0.25 + W_E from 0.9 | restart at 0.9 | 0.9 + W_E from 0.25 |
+|---|---|---|---|---|
+| zp113_f03_tf_s0 | 12200 | 3560 (0.29x) | 1390 | 1800 (1.29x) |
+| zp113_f03_tf_s1 | 9220 | 3400 (0.37x) | 1060 | 1520 (1.43x) |
+| zp113_f03_tf_s2 | 14060 | 4510 (0.32x) | 1860 | 2410 (1.30x) |
+| zp113_f03_wd3_s0 | 4850 | 1470 (0.30x) | 490 | 580 (1.18x) |
+| zp113_f03_wd3_s1 | 2510 | 720 (0.29x) | 340 | 420 (1.24x) |
+| zp113_f03_wd3_s2 | 5870 | 1900 (0.32x) | 600 | 700 (1.17x) |
+
+## Rule 40: remove W_E's top-K frequencies at 0.8
+
+| base | restart at 0.8 | frequencies removed at 0.8 |
+|---|---|---|
+| zp113_f03_tf_s0 | 2970 | 3730 (1.26x) |
+| zp113_f03_tf_s1 | 2380 | 3300 (1.39x) |
+| zp113_f03_tf_s2 | 4090 | 4620 (1.13x) |
+| zp113_f03_wd3_s0 | 1060 | 1040 (0.98x) |
+| zp113_f03_wd3_s1 | 660 | 440 (0.67x) |
+| zp113_f03_wd3_s2 | 1640 | 1340 (0.82x) |
+
+## Rule 41: after the Fourier cut at 0.5, train ONLY W_in and its bias
+
+| base | we_four (ct20) | W_in only |
+|---|---|---|
+| zp113_f03_tf_s0 | 280 | never |
+| zp113_f03_tf_s1 | 220 | never |
+| zp113_f03_tf_s2 | 270 | never |
+| zp113_f03_wd3_s0 | 170 | never |
+| zp113_f03_wd3_s1 | 170 | never |
+| zp113_f03_wd3_s2 | 170 | never |

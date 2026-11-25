@@ -1,0 +1,38 @@
+run                        t_gen |   W_L: plateau -> final, onset lead (frac of t_gen), half-drop lead |   W_out: same
+zp113_f03_tf_s0            17897 |  49.4 ->  13.4,   5181 (0.29),    356 |  76.2 ->  26.4,   4391 (0.25),   -734 |
+    onset lead / t_gen, every matrix: w_e 0.42  attn_q 0.59  attn_k 0.23  attn_v 0.45  attn_o 0.29  w_in 0.29  w_out 0.25  w_u 0.25  w_l 0.29
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.87  attn_q 0.96  attn_k 0.94  attn_v 0.92  attn_o 0.90  w_in 0.92  w_out 0.89  w_u 0.81  w_l 0.90
+zp113_f03_tf_s1            14346 |  51.3 ->   7.2,   4941 (0.34),      0 |  78.5 ->  15.0,   3076 (0.21),  -1517 |
+    onset lead / t_gen, every matrix: w_e 0.47  attn_q 0.62  attn_k 0.60  attn_v 0.47  attn_o 0.32  w_in 0.33  w_out 0.21  w_u 0.20  w_l 0.34
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.84  attn_q 0.96  attn_k 0.93  attn_v 0.91  attn_o 0.89  w_in 0.91  w_out 0.88  w_u 0.76  w_l 0.88
+zp113_f03_tf_s2            20602 |  49.8 ->  11.3,   5055 (0.25),      0 |  75.6 ->  21.5,   3410 (0.17),  -1281 |
+    onset lead / t_gen, every matrix: w_e 0.43  attn_q nan  attn_k nan  attn_v 0.44  attn_o 0.28  w_in 0.28  w_out 0.17  w_u 0.23  w_l 0.25
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.89  attn_q 0.97  attn_k 0.95  attn_v 0.94  attn_o 0.92  w_in 0.94  w_out 0.93  w_u 0.85  w_l 0.93
+zp113_f03_wd0.3_s0         67270 |  51.1 ->  14.8,  16037 (0.24),      0 |  78.7 ->  31.3,  13436 (0.20),  -1686 |
+    onset lead / t_gen, every matrix: w_e 0.26  attn_q nan  attn_k -0.16  attn_v 0.33  attn_o 0.07  w_in 0.05  w_out 0.20  w_u 0.12  w_l 0.24
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.89  attn_q 0.97  attn_k 0.95  attn_v 0.95  attn_o 0.93  w_in 0.95  w_out 0.94  w_u 0.89  w_l 0.94
+zp113_f03_wd0.3_s1         60928 |  51.1 ->  11.6,  21909 (0.36),      0 |  79.2 ->  25.1,  16767 (0.28),  -3092 |
+    onset lead / t_gen, every matrix: w_e 0.31  attn_q nan  attn_k 0.50  attn_v 0.31  attn_o 0.24  w_in 0.18  w_out 0.28  w_u 0.14  w_l 0.36
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.88  attn_q 0.98  attn_k 0.95  attn_v 0.94  attn_o 0.93  w_in 0.95  w_out 0.94  w_u 0.88  w_l 0.93
+zp113_f03_wd0.3_s2         80000 |  50.0 ->  23.8,  19072 (0.24),   5727 |  76.9 ->  55.1,  14375 (0.18),   7543 |
+    onset lead / t_gen, every matrix: w_e 0.22  attn_q nan  attn_k nan  attn_v 0.14  attn_o 0.09  w_in 0.14  w_out 0.18  w_u 0.12  w_l 0.24
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.91  attn_q 0.98  attn_k 0.96  attn_v 0.96  attn_o 0.95  w_in 0.96  w_out 0.96  w_u 0.92  w_l 0.96
+zp113_f03_wd3_s0            7097 |  52.5 ->   8.3,   1741 (0.25),   -145 |  85.8 ->  12.3,    279 (0.04),   -442 |
+    onset lead / t_gen, every matrix: w_e 0.23  attn_q nan  attn_k nan  attn_v 0.28  attn_o 0.13  w_in 0.10  w_out 0.04  w_u 0.04  w_l 0.25
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.87  attn_q 0.94  attn_k 0.94  attn_v 0.75  attn_o 0.71  w_in 0.73  w_out 0.70  w_u 0.36  w_l 0.73
+zp113_f03_wd3_s1            3805 |  55.6 ->   6.4,   1549 (0.41),     75 |  93.2 ->  10.7,   1260 (0.33),   -319 |
+    onset lead / t_gen, every matrix: w_e 0.37  attn_q 0.55  attn_k 0.59  attn_v 0.36  attn_o 0.25  w_in 0.40  w_out 0.33  w_u 0.26  w_l 0.41
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.78  attn_q 0.89  attn_k 0.88  attn_v 0.75  attn_o 0.74  w_in 0.74  w_out 0.43  w_u 0.30  w_l 0.54
+zp113_f03_wd3_s2            9405 |  51.3 ->   8.4,   1069 (0.11),   -191 |  83.7 ->  13.4,    187 (0.02),   -585 |
+    onset lead / t_gen, every matrix: w_e 0.21  attn_q nan  attn_k nan  attn_v 0.28  attn_o 0.08  w_in 0.06  w_out 0.02  w_u 0.02  w_l 0.11
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.90  attn_q 0.96  attn_k 0.96  attn_v 0.84  attn_o 0.81  w_in 0.82  w_out 0.80  w_u 0.47  w_l 0.82
+zp97_f03_tf_s0             16333 |  43.8 ->   8.1,   4468 (0.27),      0 |  68.6 ->  14.5,      0 (0.00),  -1562 |
+    onset lead / t_gen, every matrix: w_e 0.48  attn_q 0.61  attn_k 0.56  attn_v 0.50  attn_o 0.00  w_in -0.05  w_out 0.00  w_u 0.42  w_l 0.27
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.85  attn_q 0.97  attn_k 0.94  attn_v 0.94  attn_o 0.93  w_in 0.94  w_out 0.94  w_u 0.85  w_l 0.94
+zp97_f03_tf_s1             24077 |  42.2 ->   8.8,   5347 (0.22),      0 |  67.6 ->  18.8,   1075 (0.04),  -1706 |
+    onset lead / t_gen, every matrix: w_e 0.02  attn_q nan  attn_k nan  attn_v -0.02  attn_o 0.02  w_in -0.05  w_out 0.04  w_u 0.17  w_l 0.22
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.90  attn_q 0.98  attn_k 0.96  attn_v 0.95  attn_o 0.95  w_in 0.95  w_out 0.95  w_u 0.88  w_l 0.95
+zp97_f03_tf_s2             20521 |  43.7 ->   8.8,   5950 (0.29),    463 |  69.5 ->  17.9,    463 (0.02),   -959 |
+    onset lead / t_gen, every matrix: w_e 0.38  attn_q nan  attn_k 0.35  attn_v 0.38  attn_o 0.37  w_in 0.26  w_out 0.02  w_u 0.29  w_l 0.29
+    ONLINE onset lead / t_gen (baseline at t_mem): w_e 0.89  attn_q 0.98  attn_k 0.96  attn_v 0.96  attn_o 0.95  w_in 0.96  w_out 0.96  w_u 0.88  w_l 0.95
+figures: zp113_f03_tf_s0_spectra.png, zp113_f03_tf_s1_spectra.png, zp113_f03_tf_s2_spectra.png, zp113_f03_wd0.3_s0_spectra.png, zp113_f03_wd0.3_s1_spectra.png, zp113_f03_wd0.3_s2_spectra.png, zp113_f03_wd3_s0_spectra.png, zp113_f03_wd3_s1_spectra.png, zp113_f03_wd3_s2_spectra.png, zp97_f03_tf_s0_spectra.png, zp97_f03_tf_s1_spectra.png, zp97_f03_tf_s2_spectra.png + spectra_all.png

@@ -1,0 +1,251 @@
+[Mon Nov 23 07:45:46 EST 2026] ct22_zp97_f03_tf_s0_tmem_recipe
+[Mon Nov 23 07:46:13 EST 2026] ct22_zp97_f03_tf_s0_tmem_rand0
+[Mon Nov 23 07:48:41 EST 2026] ct22_zp97_f03_tf_s0_tmem_restart
+[Mon Nov 23 07:53:26 EST 2026] ct22_zp97_f03_tf_s0_four_recipe
+[Mon Nov 23 07:54:05 EST 2026] ct22_zp97_f03_tf_s0_four_rand0
+[Mon Nov 23 07:57:54 EST 2026] ct22_zp97_f03_tf_s0_four_restart
+[Mon Nov 23 08:02:53 EST 2026] ct22_zp97_f03_tf_s1_tmem_recipe
+[Mon Nov 23 08:03:28 EST 2026] ct22_zp97_f03_tf_s1_tmem_rand0
+[Mon Nov 23 08:13:31 EST 2026] ct22_zp97_f03_tf_s1_tmem_restart
+[Mon Nov 23 08:54:19 EST 2026] ct22_zp97_f03_tf_s1_four_recipe
+[Mon Nov 23 08:54:57 EST 2026] ct22_zp97_f03_tf_s1_four_rand0
+[Mon Nov 23 09:01:10 EST 2026] ct22_zp97_f03_tf_s1_four_restart
+[Mon Nov 23 09:07:36 EST 2026] ct22_zp97_f03_tf_s2_tmem_recipe
+[Mon Nov 23 09:08:19 EST 2026] ct22_zp97_f03_tf_s2_tmem_rand0
+[Mon Nov 23 09:12:56 EST 2026] ct22_zp97_f03_tf_s2_tmem_restart
+[Mon Nov 23 09:19:15 EST 2026] ct22_zp97_f03_tf_s2_four_recipe
+[Mon Nov 23 09:19:42 EST 2026] ct22_zp97_f03_tf_s2_four_rand0
+[Mon Nov 23 09:24:36 EST 2026] ct22_zp97_f03_tf_s2_four_restart
+[Mon Nov 23 09:32:43 EST 2026] ct20x_zp113_f03_wd3_s0_f0.5_we_four_reinit_r2000
+[Mon Nov 23 09:45:17 EST 2026] ct20x_zp113_f03_wd3_s0_f0.5_we_four_reinit_r3000
+[Mon Nov 23 09:58:13 EST 2026] ct20x_zp113_f03_wd3_s0_f0.5_we_four4_reinit
+[Mon Nov 23 10:00:33 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_0000
+[Mon Nov 23 10:05:51 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_0001
+[Mon Nov 23 10:10:08 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_0010
+[Mon Nov 23 10:15:25 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_0011
+[Mon Nov 23 10:18:35 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_0100
+[Mon Nov 23 10:23:28 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_0101
+[Mon Nov 23 10:27:00 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_0110
+[Mon Nov 23 10:31:10 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_0111
+[Mon Nov 23 10:34:59 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_1000
+[Mon Nov 23 10:35:50 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_1001
+[Mon Nov 23 10:36:46 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_1010
+[Mon Nov 23 10:37:14 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_1011
+[Mon Nov 23 10:37:41 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_1100
+[Mon Nov 23 10:38:20 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_1101
+[Mon Nov 23 10:39:09 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_1110
+[Mon Nov 23 10:39:57 EST 2026] ct23_zp113_f03_tf_s0_f0.5_fx_1111
+[Mon Nov 23 10:40:45 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_0000
+[Mon Nov 23 10:45:01 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_0001
+[Mon Nov 23 10:48:05 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_0010
+[Mon Nov 23 10:51:20 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_0011
+[Mon Nov 23 10:53:26 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_0100
+[Mon Nov 23 10:56:01 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_0101
+[Mon Nov 23 10:57:39 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_0110
+[Mon Nov 23 10:59:31 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_0111
+[Mon Nov 23 11:00:47 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_1000
+[Mon Nov 23 11:01:30 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_1001
+[Mon Nov 23 11:02:09 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_1010
+[Mon Nov 23 11:02:47 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_1011
+[Mon Nov 23 11:03:27 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_1100
+[Mon Nov 23 11:04:05 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_1101
+[Mon Nov 23 11:04:45 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_1110
+[Mon Nov 23 11:05:23 EST 2026] ct23_zp113_f03_tf_s1_f0.5_fx_1111
+[Mon Nov 23 11:06:01 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_0000
+[Mon Nov 23 11:10:43 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_0001
+[Mon Nov 23 11:15:43 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_0010
+[Mon Nov 23 11:21:50 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_0011
+[Mon Nov 23 11:25:34 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_0100
+[Mon Nov 23 11:30:29 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_0101
+[Mon Nov 23 11:34:14 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_0110
+[Mon Nov 23 11:38:26 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_0111
+[Mon Nov 23 11:41:51 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_1000
+[Mon Nov 23 11:42:44 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_1001
+[Mon Nov 23 11:43:38 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_1010
+[Mon Nov 23 11:44:28 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_1011
+[Mon Nov 23 11:45:17 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_1100
+[Mon Nov 23 11:46:10 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_1101
+[Mon Nov 23 11:46:42 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_1110
+[Mon Nov 23 11:47:22 EST 2026] ct23_zp113_f03_tf_s2_f0.5_fx_1111
+[Mon Nov 23 11:48:01 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0000
+[Mon Nov 23 11:50:23 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0001
+[Mon Nov 23 11:52:04 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0010
+[Mon Nov 23 11:53:51 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0011
+[Mon Nov 23 11:54:52 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0100
+./run_v22.sh: line 8: 73601 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_0100 FAILED
+[Mon Nov 23 11:54:54 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0101
+./run_v22.sh: line 8: 73605 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_0101 FAILED
+[Mon Nov 23 11:54:54 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0110
+./run_v22.sh: line 8: 73608 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_0110 FAILED
+[Mon Nov 23 11:54:55 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0111
+./run_v22.sh: line 8: 73613 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_0111 FAILED
+[Mon Nov 23 11:54:56 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1000
+./run_v22.sh: line 8: 73626 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_1000 FAILED
+[Mon Nov 23 11:54:57 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1001
+./run_v22.sh: line 8: 73684 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_1001 FAILED
+[Mon Nov 23 11:54:58 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1010
+./run_v22.sh: line 8: 73741 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_1010 FAILED
+[Mon Nov 23 11:54:59 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1011
+./run_v22.sh: line 8: 73763 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_1011 FAILED
+[Mon Nov 23 11:55:04 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1100
+./run_v22.sh: line 8: 74250 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_1100 FAILED
+[Mon Nov 23 11:55:06 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1101
+./run_v22.sh: line 8: 75924 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_1101 FAILED
+[Mon Nov 23 11:55:12 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1110
+./run_v22.sh: line 8: 76913 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_1110 FAILED
+[Mon Nov 23 11:55:14 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1111
+./run_v22.sh: line 8: 76993 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s0_f0.5_fx_1111 FAILED
+[Mon Nov 23 11:55:16 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0000
+./run_v22.sh: line 8: 77306 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_0000 FAILED
+[Mon Nov 23 11:55:17 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0001
+./run_v22.sh: line 8: 77381 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_0001 FAILED
+[Mon Nov 23 11:55:18 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0010
+./run_v22.sh: line 8: 77657 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_0010 FAILED
+[Mon Nov 23 11:55:19 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0011
+./run_v22.sh: line 8: 77679 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_0011 FAILED
+[Mon Nov 23 11:55:19 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0100
+./run_v22.sh: line 8: 77685 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_0100 FAILED
+[Mon Nov 23 11:55:20 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0101
+./run_v22.sh: line 8: 77692 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_0101 FAILED
+[Mon Nov 23 11:55:21 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0110
+./run_v22.sh: line 8: 77697 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_0110 FAILED
+[Mon Nov 23 11:55:21 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0111
+./run_v22.sh: line 8: 77704 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_0111 FAILED
+[Mon Nov 23 11:55:22 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1000
+./run_v22.sh: line 8: 77724 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_1000 FAILED
+[Mon Nov 23 11:55:23 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1001
+./run_v22.sh: line 8: 77741 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_1001 FAILED
+[Mon Nov 23 11:55:24 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1010
+./run_v22.sh: line 8: 77753 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_1010 FAILED
+[Mon Nov 23 11:55:25 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1011
+./run_v22.sh: line 8: 77762 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_1011 FAILED
+[Mon Nov 23 11:55:25 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1100
+./run_v22.sh: line 8: 77765 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_1100 FAILED
+[Mon Nov 23 11:55:26 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1101
+./run_v22.sh: line 8: 77783 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_1101 FAILED
+[Mon Nov 23 11:55:27 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1110
+./run_v22.sh: line 8: 77794 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_1110 FAILED
+[Mon Nov 23 11:55:28 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1111
+./run_v22.sh: line 8: 77799 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s1_f0.5_fx_1111 FAILED
+[Mon Nov 23 11:55:29 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0000
+./run_v22.sh: line 8: 77815 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_0000 FAILED
+[Mon Nov 23 11:55:29 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0001
+./run_v22.sh: line 8: 77818 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_0001 FAILED
+[Mon Nov 23 11:55:30 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0010
+./run_v22.sh: line 8: 77822 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_0010 FAILED
+[Mon Nov 23 11:55:31 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0011
+./run_v22.sh: line 8: 77825 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_0011 FAILED
+[Mon Nov 23 11:55:31 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0100
+./run_v22.sh: line 8: 77829 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_0100 FAILED
+[Mon Nov 23 11:55:32 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0101
+./run_v22.sh: line 8: 77832 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_0101 FAILED
+[Mon Nov 23 11:55:33 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0110
+./run_v22.sh: line 8: 77835 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_0110 FAILED
+[Mon Nov 23 11:55:33 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0111
+./run_v22.sh: line 8: 77838 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_0111 FAILED
+[Mon Nov 23 11:55:34 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1000
+./run_v22.sh: line 8: 77847 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_1000 FAILED
+[Mon Nov 23 11:55:34 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1001
+./run_v22.sh: line 8: 77853 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_1001 FAILED
+[Mon Nov 23 11:55:35 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1010
+./run_v22.sh: line 8: 77857 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_1010 FAILED
+[Mon Nov 23 11:55:36 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1011
+./run_v22.sh: line 8: 77860 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_1011 FAILED
+[Mon Nov 23 11:55:36 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1100
+./run_v22.sh: line 8: 77863 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_1100 FAILED
+[Mon Nov 23 11:55:37 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1101
+./run_v22.sh: line 8: 77866 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_1101 FAILED
+[Mon Nov 23 11:55:38 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1110
+./run_v22.sh: line 8: 77869 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_1110 FAILED
+[Mon Nov 23 11:55:38 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1111
+./run_v22.sh: line 8: 77877 Abort trap: 6           $cmd > logs/$name.log 2>&1
+ct23_zp113_f03_wd3_s2_f0.5_fx_1111 FAILED
+[Mon Nov 23 11:55:39 EST 2026] ALL DONE
+[Mon Nov 23 11:58:24 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0100
+[Mon Nov 23 11:59:26 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0101
+[Mon Nov 23 12:00:08 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0110
+[Mon Nov 23 12:00:52 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_0111
+[Mon Nov 23 12:01:32 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1000
+[Mon Nov 23 12:02:15 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1001
+[Mon Nov 23 12:02:59 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1010
+[Mon Nov 23 12:03:55 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1011
+[Mon Nov 23 12:05:28 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1100
+[Mon Nov 23 12:06:21 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1101
+[Mon Nov 23 12:07:19 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1110
+[Mon Nov 23 12:08:23 EST 2026] ct23_zp113_f03_wd3_s0_f0.5_fx_1111
+[Mon Nov 23 12:09:10 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0000
+[Mon Nov 23 12:11:14 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0001
+[Mon Nov 23 12:12:28 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0010
+[Mon Nov 23 12:13:44 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0011
+[Mon Nov 23 12:14:37 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0100
+[Mon Nov 23 12:15:49 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0101
+[Mon Nov 23 12:16:38 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0110
+[Mon Nov 23 12:17:30 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_0111
+[Mon Nov 23 12:18:18 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1000
+[Mon Nov 23 12:19:08 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1001
+[Mon Nov 23 12:19:55 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1010
+[Mon Nov 23 12:20:21 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1011
+[Mon Nov 23 12:20:45 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1100
+[Mon Nov 23 12:21:10 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1101
+[Mon Nov 23 12:21:33 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1110
+[Mon Nov 23 12:22:03 EST 2026] ct23_zp113_f03_wd3_s1_f0.5_fx_1111
+[Mon Nov 23 12:22:52 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0000
+[Mon Nov 23 12:26:24 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0001
+[Mon Nov 23 12:28:24 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0010
+[Mon Nov 23 12:30:43 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0011
+[Mon Nov 23 12:32:06 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0100
+[Mon Nov 23 12:34:29 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0101
+[Mon Nov 23 12:35:43 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0110
+[Mon Nov 23 12:37:12 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_0111
+[Mon Nov 23 12:38:27 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1000
+[Mon Nov 23 12:39:18 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1001
+[Mon Nov 23 12:39:44 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1010
+[Mon Nov 23 12:40:08 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1011
+[Mon Nov 23 12:40:32 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1100
+[Mon Nov 23 12:40:56 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1101
+[Mon Nov 23 12:41:22 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1110
+[Mon Nov 23 12:42:14 EST 2026] ct23_zp113_f03_wd3_s2_f0.5_fx_1111
+[Mon Nov 23 12:43:05 EST 2026] ALL DONE

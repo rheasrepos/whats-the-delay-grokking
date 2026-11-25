@@ -1,0 +1,14 @@
+OK: every current laser.npz is version 7.
+[Mon Nov 16 19:33:12 EST 2026] interp zp113_f03_tf_s0 at rank 8
+[Mon Nov 16 19:33:20 EST 2026] interp zp113_f03_tf_s1 at rank 6
+[Mon Nov 16 19:33:28 EST 2026] interp zp113_f03_tf_s2 at rank 8
+[Mon Nov 16 19:33:35 EST 2026] interp zp113_f03_wd0.3_s0 at rank 8
+[Mon Nov 16 19:33:43 EST 2026] interp zp113_f03_wd0.3_s1 at rank 6
+[Mon Nov 16 19:33:50 EST 2026] interp zp113_f03_wd0.3_s2 at rank 8
+[Mon Nov 16 19:33:58 EST 2026] interp zp113_f03_wd3_s0 at rank 6
+[Mon Nov 16 19:34:06 EST 2026] interp zp113_f03_wd3_s1 at rank 6
+[Mon Nov 16 19:34:13 EST 2026] interp zp113_f03_wd3_s2 at rank 6
+[Mon Nov 16 19:34:21 EST 2026] interp zp97_f03_tf_s0 at rank 8
+[Mon Nov 16 19:34:28 EST 2026] interp zp97_f03_tf_s1 at rank 6
+[Mon Nov 16 19:34:34 EST 2026] interp zp97_f03_tf_s2 at rank 6
+[Mon Nov 16 19:34:40 EST 2026] ALL DONE

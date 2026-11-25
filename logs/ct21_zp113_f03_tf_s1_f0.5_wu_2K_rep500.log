@@ -1,0 +1,53 @@
+cut w_u k=6: rank-6 truncation keeps 0.252 of squared norm; norm 20.3149 -> 10.1963, rank 6
+step   7389  train 5.5407/0.191  test 10.9424/0.056  clean 0.019  (2s)
+step   7489  train 0.1007/1.000  test 6.2590/0.251  clean 0.008  (11s)
+step   7589  train 0.0323/1.000  test 6.9322/0.265  clean 0.007  (22s)
+step   7689  train 0.0112/1.000  test 7.7681/0.269  clean 0.007  (32s)
+step   7789  train 0.0039/1.000  test 8.6735/0.272  clean 0.007  (42s)
+cut w_u k=6: rank-6 truncation keeps 0.558 of squared norm; norm 11.6114 -> 8.6706, rank 6
+step   7889  train 2.9894/0.307  test 6.8471/0.089  clean 0.032  (52s)
+step   7989  train 0.0473/1.000  test 5.9791/0.271  clean 0.014  (61s)
+step   8089  train 0.0179/1.000  test 6.6586/0.276  clean 0.012  (71s)
+step   8189  train 0.0063/1.000  test 7.4667/0.280  clean 0.013  (81s)
+step   8289  train 0.0022/1.000  test 8.2750/0.281  clean 0.013  (88s)
+cut w_u k=6: rank-6 truncation keeps 0.586 of squared norm; norm 10.5266 -> 8.0577, rank 6
+step   8389  train 2.7404/0.379  test 6.7861/0.121  clean 0.049  (99s)
+step   8489  train 0.0417/1.000  test 5.3066/0.285  clean 0.022  (110s)
+step   8589  train 0.0165/1.000  test 5.8549/0.291  clean 0.023  (121s)
+step   8689  train 0.0058/1.000  test 6.5098/0.295  clean 0.024  (130s)
+step   8789  train 0.0020/1.000  test 7.1341/0.298  clean 0.026  (141s)
+cut w_u k=6: rank-6 truncation keeps 0.601 of squared norm; norm 9.9019 -> 7.6761, rank 6
+step   8889  train 2.6026/0.447  test 6.3607/0.158  clean 0.079  (150s)
+step   8989  train 0.0374/1.000  test 4.4635/0.313  clean 0.047  (160s)
+step   9089  train 0.0149/1.000  test 4.8933/0.319  clean 0.051  (170s)
+step   9189  train 0.0052/1.000  test 5.3982/0.321  clean 0.052  (178s)
+step   9289  train 0.0018/1.000  test 5.8652/0.327  clean 0.058  (186s)
+cut w_u k=6: rank-6 truncation keeps 0.623 of squared norm; norm 9.4710 -> 7.4749, rank 6
+step   9389  train 2.5765/0.501  test 5.9459/0.212  clean 0.127  (195s)
+step   9489  train 0.0335/1.000  test 3.5180/0.359  clean 0.100  (202s)
+step   9589  train 0.0134/1.000  test 3.7503/0.364  clean 0.105  (212s)
+step   9689  train 0.0046/1.000  test 3.9983/0.378  clean 0.120  (223s)
+step   9789  train 0.0016/1.000  test 4.1346/0.391  clean 0.137  (233s)
+cut w_u k=6: rank-6 truncation keeps 0.654 of squared norm; norm 9.0233 -> 7.2966, rank 6
+step   9889  train 2.6333/0.553  test 5.2863/0.295  clean 0.212  (243s)
+step   9989  train 0.0247/1.000  test 2.0397/0.502  clean 0.293  (253s)
+step  10089  train 0.0093/1.000  test 1.7558/0.560  clean 0.374  (263s)
+step  10189  train 0.0029/1.000  test 1.2995/0.660  clean 0.515  (274s)
+step  10289  train 0.0009/1.000  test 0.7930/0.777  clean 0.682  (281s)
+cut w_u k=6: rank-6 truncation keeps 0.729 of squared norm; norm 7.8191 -> 6.6749, rank 6
+step  10389  train 2.4817/0.623  test 3.2569/0.538  clean 0.501  (288s)
+step  10489  train 0.0088/1.000  test 0.1336/0.966  clean 0.952  (297s)
+step  10589  train 0.0033/1.000  test 0.0641/0.982  clean 0.974  (308s)
+step  10689  train 0.0011/1.000  test 0.0257/0.993  clean 0.990  (318s)
+step  10789  train 0.0003/1.000  test 0.0083/0.999  clean 0.999  (329s)
+cut w_u k=6: rank-6 truncation keeps 0.848 of squared norm; norm 5.8936 -> 5.4262, rank 6
+step  10889  train 1.0164/0.795  test 1.1532/0.783  clean 0.773  (338s)
+step  10989  train 0.0027/1.000  test 0.0061/1.000  clean 1.000  (347s)
+step  11089  train 0.0011/1.000  test 0.0027/1.000  clean 1.000  (356s)
+step  11189  train 0.0004/1.000  test 0.0010/1.000  clean 1.000  (366s)
+step  11289  train 0.0001/1.000  test 0.0003/1.000  clean 1.000  (374s)
+cut w_u k=6: rank-6 truncation keeps 0.881 of squared norm; norm 5.1381 -> 4.8226, rank 6
+step  11389  train 0.2046/0.933  test 0.2561/0.924  clean 0.920  (382s)
+step  11489  train 0.0008/1.000  test 0.0013/1.000  clean 1.000  (392s)
+step  11589  train 0.0004/1.000  test 0.0007/1.000  clean 1.000  (402s)
+step  11689  train 0.0001/1.000  test 0.0003/1.000  clean 1.000  (412s)

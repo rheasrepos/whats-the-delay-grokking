@@ -1,0 +1,68 @@
+fourier w_e: frequencies [51, 40, 7, 41] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.150 of squared norm; norm 21.0211 -> 8.9089, rank 10
+step  10399  train 9.9455/0.062  test 11.1990/0.038  clean 0.033  (2s)
+fourier w_e: frequencies [51, 40, 7, 41] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.922 of squared norm; norm 8.6889 -> 8.4048, rank 10
+fourier w_e: frequencies [51, 7, 40, 41] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.955 of squared norm; norm 9.0778 -> 8.9007, rank 10
+step  10499  train 0.2607/0.955  test 0.6629/0.802  clean 0.755  (13s)
+fourier w_e: frequencies [51, 7, 40, 41] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.985 of squared norm; norm 9.1019 -> 9.0425, rank 10
+fourier w_e: frequencies [41, 40, 7, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.992 of squared norm; norm 9.0929 -> 9.0629, rank 10
+step  10599  train 0.0273/1.000  test 0.1268/0.974  clean 0.964  (21s)
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.994 of squared norm; norm 9.1075 -> 9.0850, rank 10
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.995 of squared norm; norm 9.1328 -> 9.1137, rank 10
+step  10699  train 0.0081/1.000  test 0.0445/0.993  clean 0.991  (29s)
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.996 of squared norm; norm 9.1627 -> 9.1455, rank 10
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.996 of squared norm; norm 9.1951 -> 9.1794, rank 10
+step  10799  train 0.0027/1.000  test 0.0189/0.996  clean 0.995  (40s)
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.997 of squared norm; norm 9.2284 -> 9.2136, rank 10
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.997 of squared norm; norm 9.2609 -> 9.2469, rank 10
+step  10899  train 0.0009/1.000  test 0.0094/0.997  clean 0.996  (51s)
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.997 of squared norm; norm 9.2920 -> 9.2787, rank 10
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.997 of squared norm; norm 9.3219 -> 9.3092, rank 10
+step  10999  train 0.0003/1.000  test 0.0050/0.999  clean 0.998  (62s)
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.997 of squared norm; norm 9.3506 -> 9.3385, rank 10
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.997 of squared norm; norm 9.3782 -> 9.3667, rank 10
+step  11099  train 0.0001/1.000  test 0.0025/0.999  clean 0.999  (72s)
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.4046 -> 9.3936, rank 10
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.4298 -> 9.4192, rank 10
+step  11199  train 0.0000/1.000  test 0.0012/1.000  clean 1.000  (82s)
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.4539 -> 9.4438, rank 10
+fourier w_e: frequencies [41, 7, 40, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.4775 -> 9.4678, rank 10
+step  11299  train 0.0000/1.000  test 0.0006/1.000  clean 1.000  (91s)
+fourier w_e: frequencies [41, 40, 7, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.5020 -> 9.4927, rank 10
+fourier w_e: frequencies [41, 40, 7, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.5284 -> 9.5193, rank 10
+step  11399  train 0.0000/1.000  test 0.0003/1.000  clean 1.000  (101s)
+fourier w_e: frequencies [41, 40, 7, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.5586 -> 9.5497, rank 10
+fourier w_e: frequencies [41, 40, 7, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.5934 -> 9.5848, rank 10
+step  11499  train 0.0000/1.000  test 0.0001/1.000  clean 1.000  (109s)
+fourier w_e: frequencies [41, 40, 7, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.6351 -> 9.6266, rank 10
+fourier w_e: frequencies [41, 40, 7, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.6833 -> 9.6748, rank 10
+step  11599  train 0.0000/1.000  test 0.0001/1.000  clean 1.000  (117s)
+fourier w_e: frequencies [41, 40, 7, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.7420 -> 9.7333, rank 10
+fourier w_e: frequencies [41, 40, 7, 51] (strongest at this checkpoint)
+fourier w_e k=4: rank-4 truncation keeps 0.998 of squared norm; norm 9.8157 -> 9.8067, rank 10
+step  11699  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (128s)

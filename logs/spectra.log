@@ -1,0 +1,23 @@
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/spectra.py:44: RuntimeWarning: divide by zero encountered in matmul
+  W_L = sd["unembed.weight"].numpy().astype(np.float64) @ W_out
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/spectra.py:44: RuntimeWarning: overflow encountered in matmul
+  W_L = sd["unembed.weight"].numpy().astype(np.float64) @ W_out
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/spectra.py:44: RuntimeWarning: invalid value encountered in matmul
+  W_L = sd["unembed.weight"].numpy().astype(np.float64) @ W_out
+run                        t_gen |  W_L erank plat->final half-drop   lead |  W_out erank plat->final half-drop   lead
+zp113_f03_tf_s0            17897 |      49.4 ->      13.4     17541    356 |      76.2 ->      26.4     18631   -734 |
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/spectra.py:44: RuntimeWarning: divide by zero encountered in matmul
+  W_L = sd["unembed.weight"].numpy().astype(np.float64) @ W_out
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/spectra.py:44: RuntimeWarning: overflow encountered in matmul
+  W_L = sd["unembed.weight"].numpy().astype(np.float64) @ W_out
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/spectra.py:44: RuntimeWarning: invalid value encountered in matmul
+  W_L = sd["unembed.weight"].numpy().astype(np.float64) @ W_out
+zp113_f03_tf_s1            14346 |      51.3 ->       7.2     14346      0 |      78.5 ->      15.0     15863  -1517 |
+zp113_f03_tf_s2            20602 |      49.8 ->      11.3     20602      0 |      75.6 ->      21.5     21883  -1281 |
+zp113_f03_wd0.3_s0         67270 |      51.1 ->      14.8     67270      0 |      78.7 ->      31.3     68956  -1686 |
+zp113_f03_wd0.3_s1         60928 |      51.1 ->      11.6     60928      0 |      79.2 ->      25.1     64020  -3092 |
+zp113_f03_wd0.3_s2         80000 |      50.0 ->      23.8     74273   5727 |      76.9 ->      55.1     72457   7543 |
+zp113_f03_wd3_s0            7097 |      52.5 ->       8.3      7242   -145 |      85.8 ->      12.3      7539   -442 |
+zp113_f03_wd3_s1            3805 |      55.6 ->       6.4      3730     75 |      93.2 ->      10.7      4124   -319 |
+zp113_f03_wd3_s2            9405 |      51.3 ->       8.4      9596   -191 |      83.7 ->      13.4      9990   -585 |
+figures: zp113_f03_tf_s0_spectra.png, zp113_f03_tf_s1_spectra.png, zp113_f03_tf_s2_spectra.png, zp113_f03_wd0.3_s0_spectra.png, zp113_f03_wd0.3_s1_spectra.png, zp113_f03_wd0.3_s2_spectra.png, zp113_f03_wd3_s0_spectra.png, zp113_f03_wd3_s1_spectra.png, zp113_f03_wd3_s2_spectra.png + spectra_all.png

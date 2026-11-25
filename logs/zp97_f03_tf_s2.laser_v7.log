@@ -1,0 +1,297 @@
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:164: RuntimeWarning: divide by zero encountered in matmul
+  W_L_final = model.unembed.weight.detach().numpy() @ model.blocks[0].mlp_out.weight.detach().numpy()
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:164: RuntimeWarning: overflow encountered in matmul
+  W_L_final = model.unembed.weight.detach().numpy() @ model.blocks[0].mlp_out.weight.detach().numpy()
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:164: RuntimeWarning: invalid value encountered in matmul
+  W_L_final = model.unembed.weight.detach().numpy() @ model.blocks[0].mlp_out.weight.detach().numpy()
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:166: RuntimeWarning: divide by zero encountered in matmul
+  power = np.array([np.sum((fourier_F(p, [k]).T @ Wc_final) ** 2) for k in range(1, p // 2 + 1)])
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:166: RuntimeWarning: overflow encountered in matmul
+  power = np.array([np.sum((fourier_F(p, [k]).T @ Wc_final) ** 2) for k in range(1, p // 2 + 1)])
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:166: RuntimeWarning: invalid value encountered in matmul
+  power = np.array([np.sum((fourier_F(p, [k]).T @ Wc_final) ** 2) for k in range(1, p // 2 + 1)])
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:178: RuntimeWarning: divide by zero encountered in matmul
+  Wk = Fc @ (Fc.T @ Wc_final) + W_L_final.mean(0, keepdims=True)
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:178: RuntimeWarning: overflow encountered in matmul
+  Wk = Fc @ (Fc.T @ Wc_final) + W_L_final.mean(0, keepdims=True)
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:178: RuntimeWarning: invalid value encountered in matmul
+  Wk = Fc @ (Fc.T @ Wc_final) + W_L_final.mean(0, keepdims=True)
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:179: RuntimeWarning: divide by zero encountered in matmul
+  acc_k = acc_loss((lg - nr @ (W_L_final - Wk).T)[ite], y_all[ite])[0]
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:179: RuntimeWarning: overflow encountered in matmul
+  acc_k = acc_loss((lg - nr @ (W_L_final - Wk).T)[ite], y_all[ite])[0]
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:179: RuntimeWarning: invalid value encountered in matmul
+  acc_k = acc_loss((lg - nr @ (W_L_final - Wk).T)[ite], y_all[ite])[0]
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:223: RuntimeWarning: divide by zero encountered in matmul
+  W_L = W_U @ W_out
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:223: RuntimeWarning: overflow encountered in matmul
+  W_L = W_U @ W_out
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:223: RuntimeWarning: invalid value encountered in matmul
+  W_L = W_U @ W_out
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:228: RuntimeWarning: divide by zero encountered in matmul
+  C = FK @ (FK.T @ Wc); M = Wc - C
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:228: RuntimeWarning: overflow encountered in matmul
+  C = FK @ (FK.T @ Wc); M = Wc - C
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:228: RuntimeWarning: invalid value encountered in matmul
+  C = FK @ (FK.T @ Wc); M = Wc - C
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:232: RuntimeWarning: divide by zero encountered in matmul
+  over.append(float(np.sum((FK.T @ Uk) ** 2) / kstar))
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:232: RuntimeWarning: overflow encountered in matmul
+  over.append(float(np.sum((FK.T @ Uk) ** 2) / kstar))
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:232: RuntimeWarning: invalid value encountered in matmul
+  over.append(float(np.sum((FK.T @ Uk) ** 2) / kstar))
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:235: RuntimeWarning: divide by zero encountered in matmul
+  cap = np.cumsum(np.sum((FK.T @ U_all) ** 2, axis=0)) / kstar
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:235: RuntimeWarning: overflow encountered in matmul
+  cap = np.cumsum(np.sum((FK.T @ U_all) ** 2, axis=0)) / kstar
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:235: RuntimeWarning: invalid value encountered in matmul
+  cap = np.cumsum(np.sum((FK.T @ U_all) ** 2, axis=0)) / kstar
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:238: RuntimeWarning: divide by zero encountered in matmul
+  lg_fk = logits_all - neurons_all @ (W_L - (C + mean)).T
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:238: RuntimeWarning: overflow encountered in matmul
+  lg_fk = logits_all - neurons_all @ (W_L - (C + mean)).T
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:238: RuntimeWarning: invalid value encountered in matmul
+  lg_fk = logits_all - neurons_all @ (W_L - (C + mean)).T
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:50: RuntimeWarning: divide by zero encountered in matmul
+  return (U[:, :k] * S[:k]) @ Vt[:k]
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:50: RuntimeWarning: overflow encountered in matmul
+  return (U[:, :k] * S[:k]) @ Vt[:k]
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:50: RuntimeWarning: invalid value encountered in matmul
+  return (U[:, :k] * S[:k]) @ Vt[:k]
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:239: RuntimeWarning: divide by zero encountered in matmul
+  lg_wl = logits_all - neurons_all @ (W_L - (tk(usv_l, kstar) + mean)).T
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:239: RuntimeWarning: overflow encountered in matmul
+  lg_wl = logits_all - neurons_all @ (W_L - (tk(usv_l, kstar) + mean)).T
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:239: RuntimeWarning: invalid value encountered in matmul
+  lg_wl = logits_all - neurons_all @ (W_L - (tk(usv_l, kstar) + mean)).T
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:247: RuntimeWarning: divide by zero encountered in matmul
+  PC_norm.append(float(np.linalg.norm(Uk @ (Uk.T @ C)))); PM_norm.append(float(np.linalg.norm(Uk @ (Uk.T @ M))))
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:247: RuntimeWarning: overflow encountered in matmul
+  PC_norm.append(float(np.linalg.norm(Uk @ (Uk.T @ C)))); PM_norm.append(float(np.linalg.norm(Uk @ (Uk.T @ M))))
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:247: RuntimeWarning: invalid value encountered in matmul
+  PC_norm.append(float(np.linalg.norm(Uk @ (Uk.T @ C)))); PM_norm.append(float(np.linalg.norm(Uk @ (Uk.T @ M))))
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:256: RuntimeWarning: divide by zero encountered in matmul
+  lc = logits_all - neurons_all @ delta.T
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:256: RuntimeWarning: overflow encountered in matmul
+  lc = logits_all - neurons_all @ delta.T
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:256: RuntimeWarning: invalid value encountered in matmul
+  lc = logits_all - neurons_all @ delta.T
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:90: RuntimeWarning: divide by zero encountered in matmul
+  W = A @ B
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:90: RuntimeWarning: overflow encountered in matmul
+  W = A @ B
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:90: RuntimeWarning: invalid value encountered in matmul
+  W = A @ B
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:55: RuntimeWarning: divide by zero encountered in matmul
+  return (U[:, -k:] * S[-k:]) @ Vt[-k:]
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:55: RuntimeWarning: overflow encountered in matmul
+  return (U[:, -k:] * S[-k:]) @ Vt[-k:]
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:55: RuntimeWarning: invalid value encountered in matmul
+  return (U[:, -k:] * S[-k:]) @ Vt[-k:]
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:266: RuntimeWarning: divide by zero encountered in matmul
+  resf[("w_l", k)] = split_stats(logits_all - neurons_all @ (W_L - (tk(usv_l, k) + mean)).T)
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:266: RuntimeWarning: overflow encountered in matmul
+  resf[("w_l", k)] = split_stats(logits_all - neurons_all @ (W_L - (tk(usv_l, k) + mean)).T)
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:266: RuntimeWarning: invalid value encountered in matmul
+  resf[("w_l", k)] = split_stats(logits_all - neurons_all @ (W_L - (tk(usv_l, k) + mean)).T)
+test pairs: 6587, clean (swap not in train): 4609
+clean test split: 2305 validation (rank selection) / 2304 report
+reference checkpoint for key frequencies: ckpt_48857.pt
+K chosen functionally: top-10 frequencies keep test acc 0.991 (full model 1.000)
+W_L Fourier power captured by these 10 freqs: 0.966
+zp97_f03_tf_s2: key freqs (final ckpt) = [39, 7, 2, 20, 40, 38, 18, 22, 27, 13], predicted k* = 20
+step      0  base te 0.010  @k=20: w_out 0.009 w_u 0.009 w_l 0.009 w_in 0.010 w_e 0.011 rand 0.010 bottom 0.010  overlap 0.207  s20(C) 0.20 ‖M‖ 0.64
+step     50  base te 0.022  @k=20: w_out 0.018 w_u 0.021 w_l 0.020 w_in 0.019 w_e 0.010 rand 0.012 bottom 0.014  overlap 0.241  s20(C) 0.34 ‖M‖ 1.56
+step    100  base te 0.256  @k=20: w_out 0.092 w_u 0.058 w_l 0.096 w_in 0.062 w_e 0.019 rand 0.016 bottom 0.038  overlap 0.264  s20(C) 0.95 ‖M‖ 4.09
+step    150  base te 0.280  @k=20: w_out 0.114 w_u 0.078 w_l 0.120 w_in 0.067 w_e 0.024 rand 0.013 bottom 0.039  overlap 0.262  s20(C) 1.21 ‖M‖ 5.68
+step    200  base te 0.281  @k=20: w_out 0.114 w_u 0.080 w_l 0.122 w_in 0.072 w_e 0.025 rand 0.014 bottom 0.036  overlap 0.262  s20(C) 1.25 ‖M‖ 5.95
+step    250  base te 0.282  @k=20: w_out 0.118 w_u 0.083 w_l 0.126 w_in 0.071 w_e 0.027 rand 0.016 bottom 0.032  overlap 0.265  s20(C) 1.29 ‖M‖ 6.33
+step    300  base te 0.284  @k=20: w_out 0.128 w_u 0.088 w_l 0.131 w_in 0.070 w_e 0.027 rand 0.012 bottom 0.032  overlap 0.267  s20(C) 1.32 ‖M‖ 6.61
+step    350  base te 0.284  @k=20: w_out 0.134 w_u 0.092 w_l 0.133 w_in 0.070 w_e 0.030 rand 0.012 bottom 0.031  overlap 0.271  s20(C) 1.34 ‖M‖ 6.96
+step    400  base te 0.286  @k=20: w_out 0.139 w_u 0.092 w_l 0.135 w_in 0.071 w_e 0.031 rand 0.013 bottom 0.030  overlap 0.274  s20(C) 1.37 ‖M‖ 7.33
+step    450  base te 0.286  @k=20: w_out 0.140 w_u 0.095 w_l 0.143 w_in 0.074 w_e 0.033 rand 0.013 bottom 0.032  overlap 0.276  s20(C) 1.41 ‖M‖ 7.77
+step    500  base te 0.287  @k=20: w_out 0.138 w_u 0.101 w_l 0.143 w_in 0.075 w_e 0.034 rand 0.012 bottom 0.032  overlap 0.275  s20(C) 1.46 ‖M‖ 8.25
+step    550  base te 0.287  @k=20: w_out 0.137 w_u 0.101 w_l 0.147 w_in 0.075 w_e 0.034 rand 0.012 bottom 0.031  overlap 0.277  s20(C) 1.50 ‖M‖ 8.72
+step    600  base te 0.288  @k=20: w_out 0.141 w_u 0.101 w_l 0.147 w_in 0.075 w_e 0.036 rand 0.013 bottom 0.029  overlap 0.279  s20(C) 1.56 ‖M‖ 9.30
+step    650  base te 0.290  @k=20: w_out 0.140 w_u 0.102 w_l 0.148 w_in 0.075 w_e 0.037 rand 0.012 bottom 0.029  overlap 0.281  s20(C) 1.63 ‖M‖ 9.90
+step    700  base te 0.289  @k=20: w_out 0.142 w_u 0.102 w_l 0.147 w_in 0.073 w_e 0.039 rand 0.014 bottom 0.030  overlap 0.282  s20(C) 1.69 ‖M‖ 10.46
+step    750  base te 0.290  @k=20: w_out 0.142 w_u 0.102 w_l 0.146 w_in 0.072 w_e 0.040 rand 0.013 bottom 0.030  overlap 0.283  s20(C) 1.75 ‖M‖ 11.03
+step    800  base te 0.289  @k=20: w_out 0.142 w_u 0.102 w_l 0.147 w_in 0.073 w_e 0.040 rand 0.011 bottom 0.029  overlap 0.284  s20(C) 1.81 ‖M‖ 11.58
+step    850  base te 0.290  @k=20: w_out 0.140 w_u 0.101 w_l 0.147 w_in 0.072 w_e 0.042 rand 0.012 bottom 0.029  overlap 0.284  s20(C) 1.87 ‖M‖ 12.10
+step    900  base te 0.290  @k=20: w_out 0.140 w_u 0.102 w_l 0.148 w_in 0.071 w_e 0.044 rand 0.011 bottom 0.028  overlap 0.284  s20(C) 1.93 ‖M‖ 12.61
+step    950  base te 0.290  @k=20: w_out 0.140 w_u 0.102 w_l 0.149 w_in 0.071 w_e 0.048 rand 0.014 bottom 0.028  overlap 0.285  s20(C) 1.98 ‖M‖ 13.11
+step   1000  base te 0.289  @k=20: w_out 0.140 w_u 0.101 w_l 0.150 w_in 0.071 w_e 0.047 rand 0.011 bottom 0.027  overlap 0.285  s20(C) 2.03 ‖M‖ 13.56
+step   1050  base te 0.290  @k=20: w_out 0.141 w_u 0.103 w_l 0.149 w_in 0.071 w_e 0.048 rand 0.010 bottom 0.028  overlap 0.285  s20(C) 2.08 ‖M‖ 14.00
+step   1100  base te 0.289  @k=20: w_out 0.143 w_u 0.103 w_l 0.149 w_in 0.072 w_e 0.049 rand 0.012 bottom 0.028  overlap 0.285  s20(C) 2.12 ‖M‖ 14.41
+step   1150  base te 0.289  @k=20: w_out 0.141 w_u 0.103 w_l 0.148 w_in 0.073 w_e 0.051 rand 0.011 bottom 0.028  overlap 0.285  s20(C) 2.16 ‖M‖ 14.79
+step   1200  base te 0.289  @k=20: w_out 0.142 w_u 0.106 w_l 0.148 w_in 0.073 w_e 0.052 rand 0.012 bottom 0.027  overlap 0.285  s20(C) 2.19 ‖M‖ 15.13
+step   1250  base te 0.289  @k=20: w_out 0.143 w_u 0.106 w_l 0.148 w_in 0.073 w_e 0.055 rand 0.010 bottom 0.027  overlap 0.285  s20(C) 2.21 ‖M‖ 15.42
+step   1300  base te 0.289  @k=20: w_out 0.145 w_u 0.106 w_l 0.150 w_in 0.074 w_e 0.057 rand 0.012 bottom 0.027  overlap 0.286  s20(C) 2.22 ‖M‖ 15.64
+step   1350  base te 0.289  @k=20: w_out 0.146 w_u 0.107 w_l 0.151 w_in 0.075 w_e 0.060 rand 0.009 bottom 0.027  overlap 0.286  s20(C) 2.23 ‖M‖ 15.81
+step   1400  base te 0.289  @k=20: w_out 0.147 w_u 0.107 w_l 0.152 w_in 0.075 w_e 0.062 rand 0.013 bottom 0.027  overlap 0.287  s20(C) 2.22 ‖M‖ 15.90
+step   1450  base te 0.289  @k=20: w_out 0.149 w_u 0.109 w_l 0.152 w_in 0.075 w_e 0.063 rand 0.011 bottom 0.026  overlap 0.287  s20(C) 2.21 ‖M‖ 15.94
+step   1500  base te 0.289  @k=20: w_out 0.152 w_u 0.110 w_l 0.153 w_in 0.076 w_e 0.065 rand 0.010 bottom 0.026  overlap 0.287  s20(C) 2.19 ‖M‖ 15.95
+step   1550  base te 0.289  @k=20: w_out 0.156 w_u 0.113 w_l 0.156 w_in 0.075 w_e 0.067 rand 0.014 bottom 0.026  overlap 0.288  s20(C) 2.17 ‖M‖ 15.91
+step   1600  base te 0.289  @k=20: w_out 0.157 w_u 0.114 w_l 0.158 w_in 0.076 w_e 0.071 rand 0.011 bottom 0.025  overlap 0.288  s20(C) 2.15 ‖M‖ 15.86
+step   1650  base te 0.288  @k=20: w_out 0.159 w_u 0.117 w_l 0.160 w_in 0.077 w_e 0.072 rand 0.010 bottom 0.026  overlap 0.288  s20(C) 2.13 ‖M‖ 15.80
+step   1700  base te 0.288  @k=20: w_out 0.161 w_u 0.118 w_l 0.162 w_in 0.077 w_e 0.075 rand 0.012 bottom 0.025  overlap 0.288  s20(C) 2.11 ‖M‖ 15.76
+step   1750  base te 0.288  @k=20: w_out 0.163 w_u 0.120 w_l 0.163 w_in 0.076 w_e 0.077 rand 0.011 bottom 0.026  overlap 0.288  s20(C) 2.10 ‖M‖ 15.73
+step   1800  base te 0.288  @k=20: w_out 0.165 w_u 0.123 w_l 0.165 w_in 0.076 w_e 0.080 rand 0.013 bottom 0.026  overlap 0.289  s20(C) 2.09 ‖M‖ 15.70
+step   1850  base te 0.288  @k=20: w_out 0.166 w_u 0.123 w_l 0.166 w_in 0.076 w_e 0.082 rand 0.012 bottom 0.026  overlap 0.289  s20(C) 2.08 ‖M‖ 15.69
+step   1900  base te 0.288  @k=20: w_out 0.167 w_u 0.124 w_l 0.168 w_in 0.076 w_e 0.083 rand 0.011 bottom 0.026  overlap 0.289  s20(C) 2.07 ‖M‖ 15.69
+step   1950  base te 0.288  @k=20: w_out 0.168 w_u 0.126 w_l 0.168 w_in 0.075 w_e 0.085 rand 0.011 bottom 0.026  overlap 0.290  s20(C) 2.06 ‖M‖ 15.70
+step   2000  base te 0.288  @k=20: w_out 0.168 w_u 0.126 w_l 0.169 w_in 0.074 w_e 0.089 rand 0.014 bottom 0.025  overlap 0.290  s20(C) 2.06 ‖M‖ 15.72
+step   2046  base te 0.288  @k=20: w_out 0.171 w_u 0.126 w_l 0.170 w_in 0.074 w_e 0.091 rand 0.011 bottom 0.025  overlap 0.290  s20(C) 2.05 ‖M‖ 15.74
+step   2093  base te 0.288  @k=20: w_out 0.172 w_u 0.127 w_l 0.171 w_in 0.075 w_e 0.093 rand 0.011 bottom 0.025  overlap 0.291  s20(C) 2.05 ‖M‖ 15.76
+step   2141  base te 0.288  @k=20: w_out 0.172 w_u 0.128 w_l 0.170 w_in 0.075 w_e 0.094 rand 0.012 bottom 0.025  overlap 0.291  s20(C) 2.04 ‖M‖ 15.79
+step   2191  base te 0.288  @k=20: w_out 0.173 w_u 0.129 w_l 0.172 w_in 0.076 w_e 0.095 rand 0.012 bottom 0.025  overlap 0.291  s20(C) 2.04 ‖M‖ 15.83
+step   2241  base te 0.288  @k=20: w_out 0.174 w_u 0.129 w_l 0.172 w_in 0.075 w_e 0.096 rand 0.013 bottom 0.025  overlap 0.291  s20(C) 2.03 ‖M‖ 15.87
+step   2293  base te 0.288  @k=20: w_out 0.175 w_u 0.132 w_l 0.173 w_in 0.074 w_e 0.098 rand 0.009 bottom 0.024  overlap 0.292  s20(C) 2.03 ‖M‖ 15.91
+step   2346  base te 0.287  @k=20: w_out 0.177 w_u 0.132 w_l 0.174 w_in 0.074 w_e 0.099 rand 0.012 bottom 0.025  overlap 0.292  s20(C) 2.03 ‖M‖ 15.95
+step   2400  base te 0.287  @k=20: w_out 0.177 w_u 0.133 w_l 0.174 w_in 0.072 w_e 0.100 rand 0.012 bottom 0.024  overlap 0.293  s20(C) 2.03 ‖M‖ 15.99
+step   2456  base te 0.287  @k=20: w_out 0.176 w_u 0.133 w_l 0.175 w_in 0.072 w_e 0.101 rand 0.014 bottom 0.025  overlap 0.293  s20(C) 2.03 ‖M‖ 16.03
+step   2512  base te 0.287  @k=20: w_out 0.177 w_u 0.133 w_l 0.176 w_in 0.074 w_e 0.102 rand 0.012 bottom 0.025  overlap 0.294  s20(C) 2.03 ‖M‖ 16.06
+step   2570  base te 0.288  @k=20: w_out 0.177 w_u 0.135 w_l 0.177 w_in 0.073 w_e 0.104 rand 0.013 bottom 0.025  overlap 0.294  s20(C) 2.02 ‖M‖ 16.09
+step   2630  base te 0.288  @k=20: w_out 0.178 w_u 0.136 w_l 0.177 w_in 0.072 w_e 0.105 rand 0.009 bottom 0.025  overlap 0.295  s20(C) 2.02 ‖M‖ 16.11
+step   2690  base te 0.287  @k=20: w_out 0.178 w_u 0.136 w_l 0.178 w_in 0.071 w_e 0.106 rand 0.011 bottom 0.025  overlap 0.296  s20(C) 2.02 ‖M‖ 16.14
+step   2753  base te 0.287  @k=20: w_out 0.179 w_u 0.136 w_l 0.178 w_in 0.070 w_e 0.106 rand 0.012 bottom 0.025  overlap 0.297  s20(C) 2.01 ‖M‖ 16.16
+step   2816  base te 0.287  @k=20: w_out 0.180 w_u 0.138 w_l 0.179 w_in 0.070 w_e 0.107 rand 0.009 bottom 0.025  overlap 0.297  s20(C) 2.00 ‖M‖ 16.18
+step   2881  base te 0.287  @k=20: w_out 0.180 w_u 0.138 w_l 0.179 w_in 0.070 w_e 0.109 rand 0.011 bottom 0.025  overlap 0.298  s20(C) 2.00 ‖M‖ 16.20
+step   2948  base te 0.287  @k=20: w_out 0.181 w_u 0.139 w_l 0.180 w_in 0.069 w_e 0.110 rand 0.010 bottom 0.024  overlap 0.299  s20(C) 1.99 ‖M‖ 16.22
+step   3016  base te 0.287  @k=20: w_out 0.182 w_u 0.139 w_l 0.180 w_in 0.070 w_e 0.110 rand 0.012 bottom 0.024  overlap 0.300  s20(C) 1.98 ‖M‖ 16.23
+step   3085  base te 0.287  @k=20: w_out 0.183 w_u 0.141 w_l 0.182 w_in 0.070 w_e 0.111 rand 0.010 bottom 0.024  overlap 0.301  s20(C) 1.97 ‖M‖ 16.25
+step   3157  base te 0.287  @k=20: w_out 0.183 w_u 0.141 w_l 0.183 w_in 0.069 w_e 0.112 rand 0.011 bottom 0.024  overlap 0.301  s20(C) 1.96 ‖M‖ 16.26
+step   3230  base te 0.287  @k=20: w_out 0.184 w_u 0.141 w_l 0.183 w_in 0.070 w_e 0.112 rand 0.012 bottom 0.024  overlap 0.302  s20(C) 1.95 ‖M‖ 16.27
+step   3304  base te 0.286  @k=20: w_out 0.183 w_u 0.142 w_l 0.183 w_in 0.070 w_e 0.113 rand 0.009 bottom 0.024  overlap 0.303  s20(C) 1.94 ‖M‖ 16.28
+step   3380  base te 0.286  @k=20: w_out 0.182 w_u 0.142 w_l 0.183 w_in 0.070 w_e 0.114 rand 0.009 bottom 0.024  overlap 0.304  s20(C) 1.93 ‖M‖ 16.28
+step   3459  base te 0.286  @k=20: w_out 0.181 w_u 0.142 w_l 0.181 w_in 0.070 w_e 0.115 rand 0.009 bottom 0.024  overlap 0.304  s20(C) 1.92 ‖M‖ 16.29
+step   3538  base te 0.286  @k=20: w_out 0.181 w_u 0.143 w_l 0.182 w_in 0.070 w_e 0.115 rand 0.010 bottom 0.024  overlap 0.305  s20(C) 1.92 ‖M‖ 16.29
+step   3620  base te 0.286  @k=20: w_out 0.182 w_u 0.144 w_l 0.182 w_in 0.070 w_e 0.116 rand 0.011 bottom 0.024  overlap 0.306  s20(C) 1.91 ‖M‖ 16.29
+step   3704  base te 0.286  @k=20: w_out 0.182 w_u 0.144 w_l 0.182 w_in 0.069 w_e 0.118 rand 0.010 bottom 0.024  overlap 0.306  s20(C) 1.91 ‖M‖ 16.28
+step   3789  base te 0.285  @k=20: w_out 0.182 w_u 0.144 w_l 0.183 w_in 0.068 w_e 0.118 rand 0.011 bottom 0.024  overlap 0.307  s20(C) 1.90 ‖M‖ 16.27
+step   3877  base te 0.285  @k=20: w_out 0.183 w_u 0.144 w_l 0.184 w_in 0.068 w_e 0.119 rand 0.011 bottom 0.024  overlap 0.308  s20(C) 1.90 ‖M‖ 16.27
+step   3966  base te 0.285  @k=20: w_out 0.184 w_u 0.146 w_l 0.183 w_in 0.069 w_e 0.119 rand 0.010 bottom 0.024  overlap 0.308  s20(C) 1.89 ‖M‖ 16.26
+step   4058  base te 0.285  @k=20: w_out 0.184 w_u 0.147 w_l 0.182 w_in 0.070 w_e 0.121 rand 0.011 bottom 0.024  overlap 0.309  s20(C) 1.89 ‖M‖ 16.24
+step   4152  base te 0.285  @k=20: w_out 0.183 w_u 0.147 w_l 0.181 w_in 0.069 w_e 0.122 rand 0.012 bottom 0.024  overlap 0.310  s20(C) 1.89 ‖M‖ 16.22
+step   4247  base te 0.285  @k=20: w_out 0.182 w_u 0.147 w_l 0.181 w_in 0.069 w_e 0.121 rand 0.014 bottom 0.024  overlap 0.311  s20(C) 1.88 ‖M‖ 16.21
+step   4346  base te 0.285  @k=20: w_out 0.183 w_u 0.146 w_l 0.182 w_in 0.071 w_e 0.121 rand 0.010 bottom 0.023  overlap 0.311  s20(C) 1.88 ‖M‖ 16.20
+step   4446  base te 0.284  @k=20: w_out 0.182 w_u 0.147 w_l 0.182 w_in 0.071 w_e 0.123 rand 0.012 bottom 0.023  overlap 0.312  s20(C) 1.87 ‖M‖ 16.18
+step   4549  base te 0.284  @k=20: w_out 0.182 w_u 0.146 w_l 0.182 w_in 0.073 w_e 0.123 rand 0.011 bottom 0.023  overlap 0.313  s20(C) 1.87 ‖M‖ 16.17
+step   4654  base te 0.284  @k=20: w_out 0.182 w_u 0.146 w_l 0.183 w_in 0.072 w_e 0.123 rand 0.010 bottom 0.022  overlap 0.313  s20(C) 1.86 ‖M‖ 16.14
+step   4761  base te 0.284  @k=20: w_out 0.182 w_u 0.147 w_l 0.183 w_in 0.072 w_e 0.123 rand 0.011 bottom 0.022  overlap 0.314  s20(C) 1.86 ‖M‖ 16.12
+step   4871  base te 0.284  @k=20: w_out 0.183 w_u 0.146 w_l 0.183 w_in 0.073 w_e 0.124 rand 0.011 bottom 0.021  overlap 0.315  s20(C) 1.86 ‖M‖ 16.10
+step   4983  base te 0.283  @k=20: w_out 0.183 w_u 0.146 w_l 0.183 w_in 0.073 w_e 0.125 rand 0.011 bottom 0.021  overlap 0.316  s20(C) 1.86 ‖M‖ 16.07
+step   5099  base te 0.283  @k=20: w_out 0.183 w_u 0.147 w_l 0.183 w_in 0.072 w_e 0.126 rand 0.010 bottom 0.021  overlap 0.316  s20(C) 1.87 ‖M‖ 16.03
+step   5216  base te 0.282  @k=20: w_out 0.183 w_u 0.147 w_l 0.183 w_in 0.073 w_e 0.126 rand 0.011 bottom 0.021  overlap 0.317  s20(C) 1.87 ‖M‖ 15.99
+step   5337  base te 0.282  @k=20: w_out 0.182 w_u 0.148 w_l 0.183 w_in 0.072 w_e 0.127 rand 0.012 bottom 0.022  overlap 0.318  s20(C) 1.87 ‖M‖ 15.95
+step   5460  base te 0.281  @k=20: w_out 0.184 w_u 0.148 w_l 0.184 w_in 0.071 w_e 0.127 rand 0.011 bottom 0.022  overlap 0.319  s20(C) 1.87 ‖M‖ 15.91
+step   5586  base te 0.281  @k=20: w_out 0.184 w_u 0.149 w_l 0.184 w_in 0.072 w_e 0.126 rand 0.011 bottom 0.022  overlap 0.320  s20(C) 1.88 ‖M‖ 15.87
+step   5715  base te 0.281  @k=20: w_out 0.184 w_u 0.149 w_l 0.185 w_in 0.073 w_e 0.126 rand 0.009 bottom 0.022  overlap 0.320  s20(C) 1.88 ‖M‖ 15.82
+step   5847  base te 0.280  @k=20: w_out 0.185 w_u 0.149 w_l 0.185 w_in 0.074 w_e 0.127 rand 0.013 bottom 0.022  overlap 0.321  s20(C) 1.88 ‖M‖ 15.78
+step   5982  base te 0.280  @k=20: w_out 0.183 w_u 0.148 w_l 0.185 w_in 0.075 w_e 0.127 rand 0.011 bottom 0.022  overlap 0.322  s20(C) 1.89 ‖M‖ 15.74
+step   6120  base te 0.280  @k=20: w_out 0.184 w_u 0.148 w_l 0.184 w_in 0.075 w_e 0.129 rand 0.013 bottom 0.022  overlap 0.323  s20(C) 1.88 ‖M‖ 15.69
+step   6261  base te 0.279  @k=20: w_out 0.182 w_u 0.148 w_l 0.184 w_in 0.075 w_e 0.129 rand 0.011 bottom 0.022  overlap 0.324  s20(C) 1.88 ‖M‖ 15.63
+step   6406  base te 0.279  @k=20: w_out 0.180 w_u 0.148 w_l 0.184 w_in 0.076 w_e 0.131 rand 0.011 bottom 0.022  overlap 0.326  s20(C) 1.88 ‖M‖ 15.57
+step   6554  base te 0.278  @k=20: w_out 0.175 w_u 0.145 w_l 0.184 w_in 0.076 w_e 0.131 rand 0.011 bottom 0.022  overlap 0.327  s20(C) 1.88 ‖M‖ 15.50
+step   6705  base te 0.277  @k=20: w_out 0.165 w_u 0.135 w_l 0.184 w_in 0.076 w_e 0.132 rand 0.011 bottom 0.022  overlap 0.328  s20(C) 1.87 ‖M‖ 15.40
+step   6860  base te 0.277  @k=20: w_out 0.136 w_u 0.071 w_l 0.184 w_in 0.077 w_e 0.131 rand 0.013 bottom 0.022  overlap 0.329  s20(C) 1.86 ‖M‖ 15.25
+step   7019  base te 0.276  @k=20: w_out 0.170 w_u 0.129 w_l 0.184 w_in 0.078 w_e 0.133 rand 0.010 bottom 0.022  overlap 0.330  s20(C) 1.84 ‖M‖ 15.04
+step   7181  base te 0.274  @k=20: w_out 0.173 w_u 0.130 w_l 0.184 w_in 0.079 w_e 0.135 rand 0.010 bottom 0.023  overlap 0.331  s20(C) 1.81 ‖M‖ 14.69
+step   7346  base te 0.271  @k=20: w_out 0.173 w_u 0.117 w_l 0.180 w_in 0.084 w_e 0.134 rand 0.014 bottom 0.022  overlap 0.333  s20(C) 1.73 ‖M‖ 13.99
+step   7516  base te 0.265  @k=20: w_out 0.162 w_u 0.070 w_l 0.169 w_in 0.094 w_e 0.130 rand 0.010 bottom 0.020  overlap 0.333  s20(C) 1.59 ‖M‖ 12.70
+step   7690  base te 0.263  @k=20: w_out 0.164 w_u 0.075 w_l 0.171 w_in 0.096 w_e 0.129 rand 0.011 bottom 0.020  overlap 0.333  s20(C) 1.20 ‖M‖ 9.52
+step   7867  base te 0.270  @k=20: w_out 0.178 w_u 0.073 w_l 0.176 w_in 0.096 w_e 0.123 rand 0.012 bottom 0.020  overlap 0.334  s20(C) 1.01 ‖M‖ 7.97
+step   8049  base te 0.269  @k=20: w_out 0.175 w_u 0.069 w_l 0.169 w_in 0.103 w_e 0.094 rand 0.012 bottom 0.018  overlap 0.337  s20(C) 0.97 ‖M‖ 7.63
+step   8235  base te 0.269  @k=20: w_out 0.169 w_u 0.070 w_l 0.161 w_in 0.100 w_e 0.088 rand 0.012 bottom 0.018  overlap 0.339  s20(C) 0.97 ‖M‖ 7.64
+step   8425  base te 0.269  @k=20: w_out 0.156 w_u 0.070 w_l 0.154 w_in 0.094 w_e 0.085 rand 0.011 bottom 0.018  overlap 0.339  s20(C) 0.99 ‖M‖ 7.87
+step   8619  base te 0.268  @k=20: w_out 0.131 w_u 0.071 w_l 0.150 w_in 0.091 w_e 0.087 rand 0.012 bottom 0.017  overlap 0.340  s20(C) 1.04 ‖M‖ 8.28
+step   8818  base te 0.267  @k=20: w_out 0.081 w_u 0.066 w_l 0.150 w_in 0.090 w_e 0.089 rand 0.011 bottom 0.018  overlap 0.341  s20(C) 1.12 ‖M‖ 8.93
+step   9022  base te 0.266  @k=20: w_out 0.071 w_u 0.052 w_l 0.158 w_in 0.097 w_e 0.095 rand 0.011 bottom 0.016  overlap 0.342  s20(C) 1.23 ‖M‖ 9.94
+step   9230  base te 0.265  @k=20: w_out 0.160 w_u 0.102 w_l 0.174 w_in 0.094 w_e 0.108 rand 0.009 bottom 0.017  overlap 0.344  s20(C) 1.34 ‖M‖ 10.95
+step   9443  base te 0.262  @k=20: w_out 0.168 w_u 0.112 w_l 0.174 w_in 0.095 w_e 0.123 rand 0.010 bottom 0.016  overlap 0.346  s20(C) 1.38 ‖M‖ 11.43
+step   9661  base te 0.260  @k=20: w_out 0.166 w_u 0.102 w_l 0.173 w_in 0.097 w_e 0.128 rand 0.010 bottom 0.017  overlap 0.347  s20(C) 1.31 ‖M‖ 11.13
+step   9885  base te 0.259  @k=20: w_out 0.165 w_u 0.102 w_l 0.174 w_in 0.094 w_e 0.136 rand 0.012 bottom 0.017  overlap 0.349  s20(C) 1.27 ‖M‖ 10.96
+step  10113  base te 0.259  @k=20: w_out 0.163 w_u 0.100 w_l 0.175 w_in 0.091 w_e 0.139 rand 0.010 bottom 0.016  overlap 0.351  s20(C) 1.24 ‖M‖ 10.93
+  greedy @ 0.5 (step 10346): none:0 va 0.002 rp 0.000 -> w_u:8 va 0.013 rp 0.010 -> attn_k:1 va 0.015 rp 0.011 -> attn_v:12 va 0.017 rp 0.008 -> w_e:12 va 0.019 rp 0.006 -> w_out:24 va 0.020 rp 0.006
+step  10346  base te 0.256  @k=20: w_out 0.160 w_u 0.096 w_l 0.175 w_in 0.088 w_e 0.139 rand 0.009 bottom 0.016  overlap 0.353  s20(C) 1.21 ‖M‖ 10.78
+step  10585  base te 0.249  @k=20: w_out 0.163 w_u 0.114 w_l 0.173 w_in 0.087 w_e 0.136 rand 0.011 bottom 0.017  overlap 0.354  s20(C) 0.96 ‖M‖ 8.53
+step  10830  base te 0.260  @k=20: w_out 0.168 w_u 0.119 w_l 0.167 w_in 0.103 w_e 0.074 rand 0.014 bottom 0.015  overlap 0.354  s20(C) 0.81 ‖M‖ 7.31
+step  11080  base te 0.259  @k=20: w_out 0.158 w_u 0.121 w_l 0.151 w_in 0.107 w_e 0.069 rand 0.012 bottom 0.015  overlap 0.354  s20(C) 0.78 ‖M‖ 7.21
+step  11336  base te 0.259  @k=20: w_out 0.110 w_u 0.127 w_l 0.145 w_in 0.103 w_e 0.071 rand 0.013 bottom 0.014  overlap 0.356  s20(C) 0.79 ‖M‖ 7.38
+step  11597  base te 0.259  @k=20: w_out 0.128 w_u 0.128 w_l 0.145 w_in 0.106 w_e 0.073 rand 0.016 bottom 0.014  overlap 0.361  s20(C) 0.84 ‖M‖ 7.86
+step  11865  base te 0.257  @k=20: w_out 0.133 w_u 0.117 w_l 0.159 w_in 0.100 w_e 0.080 rand 0.012 bottom 0.015  overlap 0.369  s20(C) 0.97 ‖M‖ 9.14
+step  12139  base te 0.253  @k=20: w_out 0.171 w_u 0.143 w_l 0.174 w_in 0.104 w_e 0.123 rand 0.010 bottom 0.014  overlap 0.375  s20(C) 1.03 ‖M‖ 10.07
+step  12419  base te 0.251  @k=20: w_out 0.171 w_u 0.136 w_l 0.176 w_in 0.108 w_e 0.136 rand 0.012 bottom 0.015  overlap 0.380  s20(C) 0.97 ‖M‖ 9.54
+step  12706  base te 0.250  @k=20: w_out 0.171 w_u 0.130 w_l 0.176 w_in 0.109 w_e 0.141 rand 0.009 bottom 0.015  overlap 0.386  s20(C) 0.93 ‖M‖ 9.23
+step  12999  base te 0.244  @k=20: w_out 0.166 w_u 0.135 w_l 0.172 w_in 0.108 w_e 0.145 rand 0.013 bottom 0.014  overlap 0.391  s20(C) 0.76 ‖M‖ 7.69
+step  13300  base te 0.260  @k=20: w_out 0.179 w_u 0.148 w_l 0.173 w_in 0.127 w_e 0.099 rand 0.010 bottom 0.015  overlap 0.391  s20(C) 0.64 ‖M‖ 6.23
+step  13607  base te 0.263  @k=20: w_out 0.147 w_u 0.146 w_l 0.156 w_in 0.128 w_e 0.098 rand 0.009 bottom 0.014  overlap 0.393  s20(C) 0.66 ‖M‖ 6.17
+step  13921  base te 0.264  @k=20: w_out 0.128 w_u 0.142 w_l 0.153 w_in 0.131 w_e 0.099 rand 0.012 bottom 0.013  overlap 0.398  s20(C) 0.72 ‖M‖ 6.51
+step  14242  base te 0.261  @k=20: w_out 0.139 w_u 0.126 w_l 0.165 w_in 0.136 w_e 0.107 rand 0.010 bottom 0.014  overlap 0.407  s20(C) 0.84 ‖M‖ 7.77
+step  14571  base te 0.260  @k=20: w_out 0.193 w_u 0.157 w_l 0.180 w_in 0.146 w_e 0.147 rand 0.010 bottom 0.014  overlap 0.419  s20(C) 0.88 ‖M‖ 8.84
+step  14908  base te 0.264  @k=20: w_out 0.200 w_u 0.161 w_l 0.192 w_in 0.151 w_e 0.166 rand 0.011 bottom 0.012  overlap 0.423  s20(C) 0.82 ‖M‖ 8.52
+step  15252  base te 0.265  @k=20: w_out 0.200 w_u 0.163 w_l 0.198 w_in 0.153 w_e 0.175 rand 0.012 bottom 0.012  overlap 0.427  s20(C) 0.78 ‖M‖ 8.41
+step  15604  base te 0.271  @k=20: w_out 0.212 w_u 0.179 w_l 0.204 w_in 0.167 w_e 0.151 rand 0.010 bottom 0.013  overlap 0.426  s20(C) 0.55 ‖M‖ 5.78
+step  15964  base te 0.272  @k=20: w_out 0.190 w_u 0.184 w_l 0.196 w_in 0.170 w_e 0.116 rand 0.013 bottom 0.014  overlap 0.431  s20(C) 0.52 ‖M‖ 5.34
+  greedy @ 0.8 (step 16333): none:0 va 0.016 rp 0.020 -> w_u:8 va 0.051 rp 0.035 -> w_e:48 va 0.052 rp 0.035
+step  16333  base te 0.277  @k=20: w_out 0.163 w_u 0.191 w_l 0.194 w_in 0.177 w_e 0.119 rand 0.009 bottom 0.013  overlap 0.436  s20(C) 0.55 ‖M‖ 5.62
+step  16710  base te 0.280  @k=20: w_out 0.203 w_u 0.204 w_l 0.217 w_in 0.187 w_e 0.134 rand 0.012 bottom 0.012  overlap 0.445  s20(C) 0.72 ‖M‖ 7.40
+step  17096  base te 0.284  @k=20: w_out 0.247 w_u 0.222 w_l 0.234 w_in 0.201 w_e 0.193 rand 0.010 bottom 0.012  overlap 0.452  s20(C) 0.51 ‖M‖ 5.31
+step  17491  base te 0.303  @k=20: w_out 0.260 w_u 0.253 w_l 0.253 w_in 0.227 w_e 0.171 rand 0.009 bottom 0.012  overlap 0.463  s20(C) 0.42 ‖M‖ 4.07
+step  17895  base te 0.322  @k=20: w_out 0.245 w_u 0.290 w_l 0.272 w_in 0.255 w_e 0.192 rand 0.010 bottom 0.012  overlap 0.474  s20(C) 0.44 ‖M‖ 4.08
+  greedy @ 0.9 (step 18308): none:0 va 0.094 rp 0.101 -> w_u:16 va 0.140 rp 0.155 -> attn_o:32 va 0.145 rp 0.150 -> w_out:24 va 0.148 rp 0.150 -> w_e:32 va 0.149 rp 0.151 -> w_in:96 va 0.150 rp 0.151
+step  18308  base te 0.354  @k=20: w_out 0.246 w_u 0.336 w_l 0.323 w_in 0.303 w_e 0.227 rand 0.010 bottom 0.013  overlap 0.490  s20(C) 0.52 ‖M‖ 4.97
+step  18730  base te 0.386  @k=20: w_out 0.402 w_u 0.397 w_l 0.372 w_in 0.350 w_e 0.289 rand 0.011 bottom 0.014  overlap 0.502  s20(C) 0.41 ‖M‖ 3.84
+step  19163  base te 0.501  @k=20: w_out 0.538 w_u 0.543 w_l 0.419 w_in 0.480 w_e 0.443 rand 0.008 bottom 0.013  overlap 0.508  s20(C) 0.33 ‖M‖ 3.14
+  greedy @ 0.95 (step 19605): none:0 va 0.687 rp 0.692 -> w_u:16 va 0.779 rp 0.759 -> w_e:24 va 0.782 rp 0.764 -> w_in:48 va 0.784 rp 0.765
+step  19605  base te 0.783  @k=20: w_out 0.811 w_u 0.822 w_l 0.629 w_in 0.764 w_e 0.775 rand 0.012 bottom 0.013  overlap 0.523  s20(C) 0.28 ‖M‖ 2.62
+step  20058  base te 0.948  @k=20: w_out 0.959 w_u 0.960 w_l 0.946 w_in 0.931 w_e 0.930 rand 0.011 bottom 0.014  overlap 0.531  s20(C) 0.18 ‖M‖ 2.12
+step  20521  base te 0.992  @k=20: w_out 0.993 w_u 0.994 w_l 0.992 w_in 0.987 w_e 0.988 rand 0.016 bottom 0.020  overlap 0.523  s20(C) 0.09 ‖M‖ 1.46
+step  20995  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.016 bottom 0.034  overlap 0.518  s20(C) 0.05 ‖M‖ 1.30
+step  21480  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.010 bottom 0.039  overlap 0.517  s20(C) 0.02 ‖M‖ 1.04
+step  21976  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.012 bottom 0.044  overlap 0.507  s20(C) 0.02 ‖M‖ 1.44
+step  22483  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.009 bottom 0.036  overlap 0.511  s20(C) 0.01 ‖M‖ 1.24
+step  23002  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.012 bottom 0.044  overlap 0.506  s20(C) 0.01 ‖M‖ 1.50
+step  23533  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.016 bottom 0.049  overlap 0.498  s20(C) 0.01 ‖M‖ 1.54
+step  24077  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.013 bottom 0.050  overlap 0.499  s20(C) 0.01 ‖M‖ 1.42
+step  24633  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.009 bottom 0.058  overlap 0.508  s20(C) 0.01 ‖M‖ 1.90
+step  25202  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.015 bottom 0.049  overlap 0.517  s20(C) 0.01 ‖M‖ 1.35
+step  25783  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.013 bottom 0.065  overlap 0.512  s20(C) 0.01 ‖M‖ 2.25
+step  26379  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.012 bottom 0.046  overlap 0.510  s20(C) 0.01 ‖M‖ 1.74
+step  26988  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.017 bottom 0.077  overlap 0.519  s20(C) 0.01 ‖M‖ 1.78
+step  27611  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.012 bottom 0.078  overlap 0.519  s20(C) 0.01 ‖M‖ 1.25
+step  28249  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.016 bottom 0.080  overlap 0.522  s20(C) 0.01 ‖M‖ 2.04
+step  28901  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.018 bottom 0.077  overlap 0.530  s20(C) 0.01 ‖M‖ 1.66
+step  29568  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.012 bottom 0.080  overlap 0.551  s20(C) 0.01 ‖M‖ 1.89
+step  30251  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.013 bottom 0.058  overlap 0.545  s20(C) 0.01 ‖M‖ 1.57
+step  30949  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.011 bottom 0.093  overlap 0.525  s20(C) 0.01 ‖M‖ 2.09
+step  31664  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.015 bottom 0.076  overlap 0.529  s20(C) 0.01 ‖M‖ 1.34
+step  32395  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.017 bottom 0.090  overlap 0.531  s20(C) 0.01 ‖M‖ 2.15
+step  33143  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.018 bottom 0.105  overlap 0.539  s20(C) 0.01 ‖M‖ 1.61
+step  33908  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.017 bottom 0.102  overlap 0.551  s20(C) 0.01 ‖M‖ 1.78
+step  34691  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.015 bottom 0.096  overlap 0.545  s20(C) 0.01 ‖M‖ 1.94
+step  35492  base te 0.983  @k=20: w_out 0.983 w_u 0.984 w_l 0.982 w_in 0.983 w_e 0.983 rand 0.010 bottom 0.066  overlap 0.540  s20(C) 0.01 ‖M‖ 1.82
+step  36312  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.015 bottom 0.109  overlap 0.517  s20(C) 0.01 ‖M‖ 2.97
+step  37150  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.018 bottom 0.111  overlap 0.530  s20(C) 0.01 ‖M‖ 1.76
+step  38008  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.015 bottom 0.116  overlap 0.553  s20(C) 0.01 ‖M‖ 1.70
+step  38886  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.010 bottom 0.108  overlap 0.524  s20(C) 0.01 ‖M‖ 2.26
+step  39783  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.017 bottom 0.112  overlap 0.536  s20(C) 0.00 ‖M‖ 1.63
+step  40702  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.014 bottom 0.124  overlap 0.517  s20(C) 0.00 ‖M‖ 1.90
+step  41642  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.024 bottom 0.133  overlap 0.538  s20(C) 0.01 ‖M‖ 3.17
+step  42603  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.022 bottom 0.135  overlap 0.541  s20(C) 0.01 ‖M‖ 1.83
+step  43587  base te 0.991  @k=20: w_out 0.991 w_u 0.992 w_l 0.991 w_in 0.991 w_e 0.991 rand 0.010 bottom 0.101  overlap 0.528  s20(C) 0.00 ‖M‖ 1.72
+step  44593  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.012 bottom 0.124  overlap 0.529  s20(C) 0.01 ‖M‖ 2.44
+step  45623  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.019 bottom 0.123  overlap 0.525  s20(C) 0.01 ‖M‖ 2.41
+step  46676  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.014 bottom 0.123  overlap 0.511  s20(C) 0.01 ‖M‖ 2.49
+step  47754  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.015 bottom 0.113  overlap 0.525  s20(C) 0.00 ‖M‖ 1.62
+  greedy @ ref (step 48857): none:0 va 1.000 rp 1.000
+step  48857  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.014 bottom 0.101  overlap 0.523  s20(C) 0.01 ‖M‖ 1.87
+step  49985  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.012 bottom 0.120  overlap 0.520  s20(C) 0.01 ‖M‖ 2.16
+step  51139  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.020 bottom 0.142  overlap 0.548  s20(C) 0.01 ‖M‖ 2.47
+step  52320  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.012 bottom 0.129  overlap 0.526  s20(C) 0.01 ‖M‖ 2.13
+step  53528  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.016 bottom 0.122  overlap 0.535  s20(C) 0.01 ‖M‖ 1.73
+step  54764  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.020 bottom 0.131  overlap 0.545  s20(C) 0.01 ‖M‖ 2.94
+step  56028  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.014 bottom 0.154  overlap 0.539  s20(C) 0.00 ‖M‖ 2.27
+step  57322  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.015 bottom 0.151  overlap 0.531  s20(C) 0.00 ‖M‖ 1.90
+step  58645  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.022 bottom 0.156  overlap 0.541  s20(C) 0.00 ‖M‖ 2.50
+step  60000  base te 1.000  @k=20: w_out 1.000 w_u 1.000 w_l 1.000 w_in 1.000 w_e 1.000 rand 0.011 bottom 0.144  overlap 0.520  s20(C) 0.01 ‖M‖ 2.58

@@ -1,0 +1,29 @@
+[Wed Nov 11 01:16:02 EST 2026] train zp97_f03_tf_s0 (60000 steps)
+[Wed Nov 11 01:27:19 EST 2026] train zp97_f03_tf_s1 (60000 steps)
+[Wed Nov 11 01:38:42 EST 2026] train zp97_f03_tf_s2 (60000 steps)
+[Wed Nov 11 01:50:15 EST 2026] laser zp113_f03_tf_s0
+[Wed Nov 11 02:03:46 EST 2026] interp zp113_f03_tf_s0
+[Wed Nov 11 02:03:54 EST 2026] laser zp113_f03_tf_s1
+[Wed Nov 11 02:19:13 EST 2026] interp zp113_f03_tf_s1
+[Wed Nov 11 02:19:21 EST 2026] laser zp113_f03_tf_s2
+[Wed Nov 11 03:06:11 EST 2026] interp zp113_f03_tf_s2
+[Wed Nov 11 03:06:24 EST 2026] laser zp113_f03_wd0.3_s0
+[Wed Nov 11 03:23:36 EST 2026] interp zp113_f03_wd0.3_s0
+[Wed Nov 11 03:23:44 EST 2026] laser zp113_f03_wd0.3_s1
+[Wed Nov 11 03:38:01 EST 2026] interp zp113_f03_wd0.3_s1
+[Wed Nov 11 03:38:12 EST 2026] laser zp113_f03_wd0.3_s2
+[Wed Nov 11 03:55:11 EST 2026] interp zp113_f03_wd0.3_s2
+[Wed Nov 11 03:55:21 EST 2026] laser zp113_f03_wd3_s0
+[Wed Nov 11 04:12:16 EST 2026] interp zp113_f03_wd3_s0
+[Wed Nov 11 04:12:27 EST 2026] laser zp113_f03_wd3_s1
+[Wed Nov 11 04:29:22 EST 2026] interp zp113_f03_wd3_s1
+[Wed Nov 11 04:29:33 EST 2026] laser zp113_f03_wd3_s2
+[Wed Nov 11 04:46:23 EST 2026] interp zp113_f03_wd3_s2
+[Wed Nov 11 04:46:34 EST 2026] laser zp97_f03_tf_s0
+[Wed Nov 11 04:58:54 EST 2026] interp zp97_f03_tf_s0
+[Wed Nov 11 04:59:02 EST 2026] laser zp97_f03_tf_s1
+[Wed Nov 11 05:11:37 EST 2026] interp zp97_f03_tf_s1
+[Wed Nov 11 05:11:45 EST 2026] laser zp97_f03_tf_s2
+[Wed Nov 11 05:24:08 EST 2026] interp zp97_f03_tf_s2
+[Wed Nov 11 05:24:16 EST 2026] spectra
+[Wed Nov 11 05:24:49 EST 2026] ALL DONE

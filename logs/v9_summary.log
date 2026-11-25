@@ -1,0 +1,24 @@
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/v9_summary.py:26: RuntimeWarning: divide by zero encountered in matmul
+  WU = sd["unembed.weight"].double().numpy(); WL = WU @ sd["blocks.0.mlp_out.weight"].double().numpy()
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/v9_summary.py:26: RuntimeWarning: overflow encountered in matmul
+  WU = sd["unembed.weight"].double().numpy(); WL = WU @ sd["blocks.0.mlp_out.weight"].double().numpy()
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/v9_summary.py:26: RuntimeWarning: invalid value encountered in matmul
+  WU = sd["unembed.weight"].double().numpy(); WL = WU @ sd["blocks.0.mlp_out.weight"].double().numpy()
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/v9_summary.py:27: RuntimeWarning: divide by zero encountered in matmul
+  WL -= WL.mean(0, keepdims=True); bc = WU @ sd["blocks.0.mlp_out.bias"].double().numpy(); bc -= bc.mean()
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/v9_summary.py:27: RuntimeWarning: overflow encountered in matmul
+  WL -= WL.mean(0, keepdims=True); bc = WU @ sd["blocks.0.mlp_out.bias"].double().numpy(); bc -= bc.mean()
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/v9_summary.py:27: RuntimeWarning: invalid value encountered in matmul
+  WL -= WL.mean(0, keepdims=True); bc = WU @ sd["blocks.0.mlp_out.bias"].double().numpy(); bc -= bc.mean()
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/v9_summary.py:28: RuntimeWarning: divide by zero encountered in matmul
+  return p * p * float(bc @ bc) / float(np.linalg.norm(N @ WL.T) ** 2)
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/v9_summary.py:28: RuntimeWarning: overflow encountered in matmul
+  return p * p * float(bc @ bc) / float(np.linalg.norm(N @ WL.T) ** 2)
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/v9_summary.py:28: RuntimeWarning: invalid value encountered in matmul
+  return p * p * float(bc @ bc) / float(np.linalg.norm(N @ WL.T) ** 2)
+| zp113_f03_tf_s0 | 17897 | 17897 | 0.713 | 0.616 | 0.209 | 0.0000 |
+| nanda113_f03_s0 | 7389 | 7539 | 0.180 | 0.148 | 0.010 | 0 (frozen) |
+| zp113_f03_tf_s1 | 14346 | 14637 | 0.482 | 0.337 | 0.009 | 0.0000 |
+| nanda113_f03_s1 | 7848 | 8170 | 0.185 | 0.170 | 0.006 | 0 (frozen) |
+| zp113_f03_tf_s2 | 20602 | 20602 | 0.769 | 0.717 | 0.087 | 0.0000 |
+| nanda113_f03_s2 | 17541 | 17897 | 0.821 | 0.800 | 0.142 | 0 (frozen) |

@@ -1,0 +1,21 @@
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:80: RuntimeWarning: divide by zero encountered in matmul
+  return U[:, :k] @ np.diag(S[:k]) @ Vt[:k]
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:80: RuntimeWarning: overflow encountered in matmul
+  return U[:, :k] @ np.diag(S[:k]) @ Vt[:k]
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/laser.py:80: RuntimeWarning: invalid value encountered in matmul
+  return U[:, :k] @ np.diag(S[:k]) @ Vt[:k]
+zp113_f03_wd0.3_s2: k*=8, end point = ckpt_101760, t_gen=71192, clean test pairs=6341
+  t= 35817 (0.50 t_gen)  start=none   clean err: start 0.997 end 0.001  barrier 0.322
+  t= 35817 (0.50 t_gen)  start=w_out  clean err: start 0.992 end 0.001  barrier 0.324
+  t= 35817 (0.50 t_gen)  start=w_u    clean err: start 0.987 end 0.001  barrier 0.343
+  t= 57143 (0.80 t_gen)  start=none   clean err: start 0.975 end 0.001  barrier 0.129
+  t= 57143 (0.80 t_gen)  start=w_out  clean err: start 0.961 end 0.001  barrier 0.152
+  t= 57143 (0.80 t_gen)  start=w_u    clean err: start 0.942 end 0.001  barrier 0.148
+  t= 63782 (0.90 t_gen)  start=none   clean err: start 0.887 end 0.001  barrier 0.007
+  t= 63782 (0.90 t_gen)  start=w_out  clean err: start 0.916 end 0.001  barrier 0.027
+  t= 63782 (0.90 t_gen)  start=w_u    clean err: start 0.824 end 0.001  barrier 0.032
+  t= 67385 (0.95 t_gen)  start=none   clean err: start 0.653 end 0.001  barrier 0.000
+  t= 67385 (0.95 t_gen)  start=w_out  clean err: start 0.830 end 0.001  barrier 0.000
+  t= 67385 (0.95 t_gen)  start=w_u    clean err: start 0.619 end 0.001  barrier 0.000
+  FINAL ckpt 101760 cut w_out -> uncut: clean err start 0.262 max 0.262 end 0.001  barrier 0.000
+  FINAL ckpt 101760 cut w_u   -> uncut: clean err start 0.310 max 0.310 end 0.001  barrier 0.000

@@ -1,0 +1,29 @@
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/train.py:122: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  if it % 100 == 0 or it == 299: print(f"learn w_e: iter {it} training loss {float(loss):.4f}")
+learn w_e: iter 0 training loss 13.1286
+learn w_e: iter 100 training loss 6.8309
+learn w_e: iter 200 training loss 6.6126
+learn w_e: iter 299 training loss 6.5488
+learn w_e: rank 3 (auto, share 0.152); overlap of the 3 kept directions with constant + top-1 frequencies [35]: 0.259 (chance ~0.027)
+learn w_e k=3: rank-3 truncation keeps 0.052 of squared norm; norm 21.0762 -> 6.1176, rank 4
+step   7389  train 6.5487/0.021  test 7.0572/0.014  clean 0.012  (1s)
+step   7489  train 0.4239/0.961  test 2.8652/0.275  clean 0.086  (3s)
+step   7589  train 0.0366/1.000  test 2.4542/0.408  clean 0.181  (6s)
+step   7689  train 0.0102/1.000  test 2.0703/0.479  clean 0.266  (9s)
+step   7789  train 0.0030/1.000  test 1.5809/0.579  clean 0.403  (11s)
+step   7889  train 0.0009/1.000  test 1.0146/0.707  clean 0.582  (15s)
+step   7989  train 0.0002/1.000  test 0.5150/0.837  clean 0.768  (17s)
+step   8089  train 0.0001/1.000  test 0.1915/0.933  clean 0.904  (19s)
+step   8189  train 0.0000/1.000  test 0.0577/0.980  clean 0.972  (21s)
+step   8289  train 0.0000/1.000  test 0.0145/0.995  clean 0.993  (25s)
+step   8389  train 0.0000/1.000  test 0.0027/0.999  clean 0.999  (32s)
+step   8489  train 0.0000/1.000  test 0.0003/1.000  clean 1.000  (38s)
+step   8589  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (41s)
+step   8689  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (43s)
+step   8789  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (46s)
+step   8889  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (51s)
+step   8989  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (57s)
+step   9089  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (61s)
+step   9189  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (65s)
+step   9289  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (70s)

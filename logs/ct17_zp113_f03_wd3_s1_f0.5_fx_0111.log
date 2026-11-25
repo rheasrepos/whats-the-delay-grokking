@@ -1,0 +1,16 @@
+cut w_u k=6: rank-6 truncation keeps 0.251 of squared norm; norm 19.4391 -> 9.7378, rank 6
+cut w_out k=6: rank-6 truncation keeps 0.261 of squared norm; norm 24.5968 -> 12.5632, rank 6
+cut w_in k=6: rank-6 truncation keeps 0.212 of squared norm; norm 25.5394 -> 11.7688, rank 6
+step   1900  train 10.6533/0.020  test 11.4205/0.016  clean 0.014  (0s)
+step   2000  train 1.0949/0.800  test 1.7369/0.418  clean 0.282  (4s)
+step   2100  train 0.0586/1.000  test 0.1059/0.998  clean 0.996  (8s)
+step   2200  train 0.0168/1.000  test 0.0263/1.000  clean 1.000  (12s)
+step   2300  train 0.0054/1.000  test 0.0085/1.000  clean 1.000  (15s)
+step   2400  train 0.0019/1.000  test 0.0030/1.000  clean 1.000  (19s)
+step   2500  train 0.0007/1.000  test 0.0012/1.000  clean 1.000  (23s)
+step   2600  train 0.0002/1.000  test 0.0005/1.000  clean 1.000  (27s)
+step   2700  train 0.0001/1.000  test 0.0002/1.000  clean 1.000  (30s)
+step   2800  train 0.0000/1.000  test 0.0001/1.000  clean 1.000  (34s)
+step   2900  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (38s)
+step   3000  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (42s)
+step   3100  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (45s)

@@ -1,0 +1,21 @@
+{
+  "group": "zp",
+  "p": 113,
+  "model": "transformer",
+  "train_frac": 0.3,
+  "steps": 80000,
+  "lr": 0.001,
+  "wd": 0.3,
+  "seed": 1,
+  "name": "zp113_f03_wd0.3_s1",
+  "d_model": 128,
+  "d_mlp": 512,
+  "n_layers": 1,
+  "n_heads": 4,
+  "stop_after_grok": 0,
+  "no_trajectories": true,
+  "last_step": 80000,
+  "grok_step": null,
+  "wall_s": 1277.5993189811707,
+  "device": "mps"
+}

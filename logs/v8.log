@@ -1,0 +1,124 @@
+[Fri Nov 13 00:05:41 EST 2026] neuron_q3
+[Fri Nov 13 01:53:38 EST 2026] ct_zp113_f03_tf_s0_f0.5_restart
+[Fri Nov 13 01:59:05 EST 2026] ct_zp113_f03_tf_s0_f0.5_wu_val
+ct_zp113_f03_tf_s0_f0.5_wu_val FAILED
+[Fri Nov 13 01:59:06 EST 2026] ct_zp113_f03_tf_s0_f0.5_wout_val
+ct_zp113_f03_tf_s0_f0.5_wout_val FAILED
+[Fri Nov 13 01:59:07 EST 2026] ct_zp113_f03_tf_s0_f0.5_wu_2K
+ct_zp113_f03_tf_s0_f0.5_wu_2K FAILED
+[Fri Nov 13 01:59:09 EST 2026] ct_zp113_f03_tf_s0_f0.8_restart
+[Fri Nov 13 02:01:50 EST 2026] ct_zp113_f03_tf_s0_f0.8_wu_val
+ct_zp113_f03_tf_s0_f0.8_wu_val FAILED
+[Fri Nov 13 02:01:51 EST 2026] ct_zp113_f03_tf_s0_f0.8_wout_val
+ct_zp113_f03_tf_s0_f0.8_wout_val FAILED
+[Fri Nov 13 02:01:52 EST 2026] ct_zp113_f03_tf_s0_f0.8_wu_2K
+ct_zp113_f03_tf_s0_f0.8_wu_2K FAILED
+[Fri Nov 13 02:01:53 EST 2026] ct_zp113_f03_tf_s1_f0.5_restart
+[Fri Nov 13 02:06:10 EST 2026] ct_zp113_f03_tf_s1_f0.5_wu_val
+ct_zp113_f03_tf_s1_f0.5_wu_val FAILED
+[Fri Nov 13 02:06:11 EST 2026] ct_zp113_f03_tf_s1_f0.5_wout_val
+ct_zp113_f03_tf_s1_f0.5_wout_val FAILED
+[Fri Nov 13 02:06:12 EST 2026] ct_zp113_f03_tf_s1_f0.5_wu_2K
+ct_zp113_f03_tf_s1_f0.5_wu_2K FAILED
+[Fri Nov 13 02:06:13 EST 2026] ct_zp113_f03_tf_s1_f0.8_restart
+[Fri Nov 13 02:08:22 EST 2026] ct_zp113_f03_tf_s1_f0.8_wu_val
+ct_zp113_f03_tf_s1_f0.8_wu_val FAILED
+[Fri Nov 13 02:08:23 EST 2026] ct_zp113_f03_tf_s1_f0.8_wout_val
+ct_zp113_f03_tf_s1_f0.8_wout_val FAILED
+[Fri Nov 13 02:08:24 EST 2026] ct_zp113_f03_tf_s1_f0.8_wu_2K
+ct_zp113_f03_tf_s1_f0.8_wu_2K FAILED
+[Fri Nov 13 02:08:25 EST 2026] ct_zp113_f03_tf_s2_f0.5_restart
+[Fri Nov 13 02:14:13 EST 2026] ct_zp113_f03_tf_s2_f0.5_wu_val
+ct_zp113_f03_tf_s2_f0.5_wu_val FAILED
+[Fri Nov 13 02:14:14 EST 2026] ct_zp113_f03_tf_s2_f0.5_wout_val
+ct_zp113_f03_tf_s2_f0.5_wout_val FAILED
+[Fri Nov 13 02:14:15 EST 2026] ct_zp113_f03_tf_s2_f0.5_wu_2K
+ct_zp113_f03_tf_s2_f0.5_wu_2K FAILED
+[Fri Nov 13 02:14:17 EST 2026] ct_zp113_f03_tf_s2_f0.8_restart
+[Fri Nov 13 02:17:38 EST 2026] ct_zp113_f03_tf_s2_f0.8_wu_val
+ct_zp113_f03_tf_s2_f0.8_wu_val FAILED
+[Fri Nov 13 02:17:39 EST 2026] ct_zp113_f03_tf_s2_f0.8_wout_val
+ct_zp113_f03_tf_s2_f0.8_wout_val FAILED
+[Fri Nov 13 02:17:40 EST 2026] ct_zp113_f03_tf_s2_f0.8_wu_2K
+ct_zp113_f03_tf_s2_f0.8_wu_2K FAILED
+[Fri Nov 13 02:17:41 EST 2026] ct_zp113_f03_wd3_s0_f0.5_restart
+[Fri Nov 13 02:20:07 EST 2026] ct_zp113_f03_wd3_s0_f0.5_wu_val
+ct_zp113_f03_wd3_s0_f0.5_wu_val FAILED
+[Fri Nov 13 02:20:08 EST 2026] ct_zp113_f03_wd3_s0_f0.5_wout_val
+ct_zp113_f03_wd3_s0_f0.5_wout_val FAILED
+[Fri Nov 13 02:20:09 EST 2026] ct_zp113_f03_wd3_s0_f0.5_wu_2K
+ct_zp113_f03_wd3_s0_f0.5_wu_2K FAILED
+[Fri Nov 13 02:20:10 EST 2026] ct_zp113_f03_wd3_s0_f0.8_restart
+[Fri Nov 13 02:21:32 EST 2026] ct_zp113_f03_wd3_s0_f0.8_wu_val
+ct_zp113_f03_wd3_s0_f0.8_wu_val FAILED
+[Fri Nov 13 02:21:34 EST 2026] ct_zp113_f03_wd3_s0_f0.8_wout_val
+ct_zp113_f03_wd3_s0_f0.8_wout_val FAILED
+[Fri Nov 13 02:21:34 EST 2026] ct_zp113_f03_wd3_s0_f0.8_wu_2K
+ct_zp113_f03_wd3_s0_f0.8_wu_2K FAILED
+[Fri Nov 13 02:21:36 EST 2026] ct_zp113_f03_wd3_s1_f0.5_restart
+[Fri Nov 13 02:23:26 EST 2026] ct_zp113_f03_wd3_s1_f0.5_wu_val
+ct_zp113_f03_wd3_s1_f0.5_wu_val FAILED
+[Fri Nov 13 02:23:28 EST 2026] ct_zp113_f03_wd3_s1_f0.5_wout_val
+ct_zp113_f03_wd3_s1_f0.5_wout_val FAILED
+[Fri Nov 13 02:23:29 EST 2026] ct_zp113_f03_wd3_s1_f0.5_wu_2K
+ct_zp113_f03_wd3_s1_f0.5_wu_2K FAILED
+[Fri Nov 13 02:23:31 EST 2026] ct_zp113_f03_wd3_s1_f0.8_restart
+[Fri Nov 13 02:24:33 EST 2026] ct_zp113_f03_wd3_s1_f0.8_wu_val
+ct_zp113_f03_wd3_s1_f0.8_wu_val FAILED
+[Fri Nov 13 02:24:34 EST 2026] ct_zp113_f03_wd3_s1_f0.8_wout_val
+ct_zp113_f03_wd3_s1_f0.8_wout_val FAILED
+[Fri Nov 13 02:24:35 EST 2026] ct_zp113_f03_wd3_s1_f0.8_wu_2K
+ct_zp113_f03_wd3_s1_f0.8_wu_2K FAILED
+[Fri Nov 13 02:24:36 EST 2026] ct_zp113_f03_wd3_s2_f0.5_restart
+[Fri Nov 13 02:27:39 EST 2026] ct_zp113_f03_wd3_s2_f0.5_wu_val
+ct_zp113_f03_wd3_s2_f0.5_wu_val FAILED
+[Fri Nov 13 02:27:40 EST 2026] ct_zp113_f03_wd3_s2_f0.5_wout_val
+ct_zp113_f03_wd3_s2_f0.5_wout_val FAILED
+[Fri Nov 13 02:27:41 EST 2026] ct_zp113_f03_wd3_s2_f0.5_wu_2K
+ct_zp113_f03_wd3_s2_f0.5_wu_2K FAILED
+[Fri Nov 13 02:27:43 EST 2026] ct_zp113_f03_wd3_s2_f0.8_restart
+[Fri Nov 13 02:29:22 EST 2026] ct_zp113_f03_wd3_s2_f0.8_wu_val
+ct_zp113_f03_wd3_s2_f0.8_wu_val FAILED
+[Fri Nov 13 02:29:24 EST 2026] ct_zp113_f03_wd3_s2_f0.8_wout_val
+ct_zp113_f03_wd3_s2_f0.8_wout_val FAILED
+[Fri Nov 13 02:29:25 EST 2026] ct_zp113_f03_wd3_s2_f0.8_wu_2K
+ct_zp113_f03_wd3_s2_f0.8_wu_2K FAILED
+[Fri Nov 13 02:29:28 EST 2026] ALL DONE
+[Fri Nov 13 02:46:13 EST 2026] RERUN after MPS float64 fix
+[Fri Nov 13 02:46:13 EST 2026] ct_zp113_f03_tf_s0_f0.5_wu_val
+[Fri Nov 13 02:52:09 EST 2026] ct_zp113_f03_tf_s0_f0.5_wout_val
+[Fri Nov 13 02:58:04 EST 2026] ct_zp113_f03_tf_s0_f0.5_wu_2K
+[Fri Nov 13 03:04:41 EST 2026] ct_zp113_f03_tf_s0_f0.8_wu_val
+[Fri Nov 13 03:07:25 EST 2026] ct_zp113_f03_tf_s0_f0.8_wout_val
+[Fri Nov 13 03:10:01 EST 2026] ct_zp113_f03_tf_s0_f0.8_wu_2K
+[Fri Nov 13 03:11:45 EST 2026] ct_zp113_f03_tf_s1_f0.5_wu_val
+[Fri Nov 13 03:17:04 EST 2026] ct_zp113_f03_tf_s1_f0.5_wout_val
+[Fri Nov 13 03:23:21 EST 2026] ct_zp113_f03_tf_s1_f0.5_wu_2K
+[Fri Nov 13 03:44:35 EST 2026] ct_zp113_f03_tf_s1_f0.8_wu_val
+[Fri Nov 13 03:45:56 EST 2026] ct_zp113_f03_tf_s1_f0.8_wout_val
+[Fri Nov 13 03:47:33 EST 2026] ct_zp113_f03_tf_s1_f0.8_wu_2K
+[Fri Nov 13 03:48:38 EST 2026] ct_zp113_f03_tf_s2_f0.5_wu_val
+[Fri Nov 13 03:54:23 EST 2026] ct_zp113_f03_tf_s2_f0.5_wout_val
+[Fri Nov 13 04:00:39 EST 2026] ct_zp113_f03_tf_s2_f0.5_wu_2K
+[Fri Nov 13 04:06:17 EST 2026] ct_zp113_f03_tf_s2_f0.8_wu_val
+[Fri Nov 13 04:08:49 EST 2026] ct_zp113_f03_tf_s2_f0.8_wout_val
+[Fri Nov 13 04:11:41 EST 2026] ct_zp113_f03_tf_s2_f0.8_wu_2K
+[Fri Nov 13 04:13:38 EST 2026] ct_zp113_f03_wd3_s0_f0.5_wu_val
+[Fri Nov 13 04:15:17 EST 2026] ct_zp113_f03_wd3_s0_f0.5_wout_val
+[Fri Nov 13 04:16:55 EST 2026] ct_zp113_f03_wd3_s0_f0.5_wu_2K
+[Fri Nov 13 04:18:34 EST 2026] ct_zp113_f03_wd3_s0_f0.8_wu_val
+[Fri Nov 13 04:19:29 EST 2026] ct_zp113_f03_wd3_s0_f0.8_wout_val
+[Fri Nov 13 04:20:30 EST 2026] ct_zp113_f03_wd3_s0_f0.8_wu_2K
+[Fri Nov 13 04:21:25 EST 2026] ct_zp113_f03_wd3_s1_f0.5_wu_val
+[Fri Nov 13 04:22:26 EST 2026] ct_zp113_f03_wd3_s1_f0.5_wout_val
+[Fri Nov 13 04:23:28 EST 2026] ct_zp113_f03_wd3_s1_f0.5_wu_2K
+[Fri Nov 13 04:24:29 EST 2026] ct_zp113_f03_wd3_s1_f0.8_wu_val
+[Fri Nov 13 04:25:15 EST 2026] ct_zp113_f03_wd3_s1_f0.8_wout_val
+[Fri Nov 13 04:26:01 EST 2026] ct_zp113_f03_wd3_s1_f0.8_wu_2K
+[Fri Nov 13 04:26:47 EST 2026] ct_zp113_f03_wd3_s2_f0.5_wu_val
+[Fri Nov 13 04:28:57 EST 2026] ct_zp113_f03_wd3_s2_f0.5_wout_val
+[Fri Nov 13 04:31:10 EST 2026] ct_zp113_f03_wd3_s2_f0.5_wu_2K
+[Fri Nov 13 04:33:07 EST 2026] ct_zp113_f03_wd3_s2_f0.8_wu_val
+[Fri Nov 13 04:34:12 EST 2026] ct_zp113_f03_wd3_s2_f0.8_wout_val
+[Fri Nov 13 04:35:13 EST 2026] ct_zp113_f03_wd3_s2_f0.8_wu_2K
+[Fri Nov 13 04:36:15 EST 2026] ALL DONE

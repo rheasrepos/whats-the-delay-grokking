@@ -1,0 +1,17 @@
+[Tue Nov 24 14:48:21 EST 2026] ct36_zpmul113_f03_tf_s2_f0.5_logfourK4
+[Tue Nov 24 14:49:09 EST 2026] ct36_zpmul113_f03_wd3_s2_f0.5_logfourK4
+[Tue Nov 24 14:51:40 EST 2026] ct36_zpmul113_f03_tf_s0_f0.5_logfourK3
+[Tue Nov 24 14:52:50 EST 2026] ct36_zpmul113_f03_tf_s1_f0.5_logfourK3
+[Tue Nov 24 14:53:42 EST 2026] ct36_zpmul113_f03_wd3_s0_f0.5_logfourK3
+[Tue Nov 24 14:54:26 EST 2026] ct36_zpmul113_f03_wd3_s1_f0.5_logfourK3
+# K check (EXPLORATORY): multiplication, log-Fourier at start 0.5, K forced
+
+| base | K in rule 35 | T in rule 35 | forced K | T forced |
+|---|---|---|---|---|
+| zpmul113_f03_tf_s2 | 3 | 8710 | 4 | 380 |
+| zpmul113_f03_wd3_s2 | 3 | 4450 | 4 | 3740 |
+| zpmul113_f03_tf_s0 | 4-5 | 430 | 3 | 1160 |
+| zpmul113_f03_tf_s1 | 4-5 | 390 | 3 | 550 |
+| zpmul113_f03_wd3_s0 | 4-5 | 170 | 3 | 280 |
+| zpmul113_f03_wd3_s1 | 4-5 | 160 | 3 | 170 |
+[Tue Nov 24 14:55:07 EST 2026] ALL DONE

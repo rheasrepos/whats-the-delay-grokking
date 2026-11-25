@@ -1,0 +1,16 @@
+fourier w_e: frequencies [51, 41, 9] (strongest at this checkpoint)
+fourier w_e k=3: rank-3 truncation keeps 0.175 of squared norm; norm 18.8619 -> 8.3031, rank 8
+cut w_u k=6: rank-6 truncation keeps 0.258 of squared norm; norm 18.6148 -> 9.4533, rank 6
+step   7692  train 6.3826/0.072  test 6.6190/0.063  clean 0.061  (0s)
+step   7792  train 0.3344/0.993  test 0.5423/0.917  clean 0.888  (4s)
+step   7892  train 0.0407/1.000  test 0.0630/1.000  clean 1.000  (7s)
+step   7992  train 0.0129/1.000  test 0.0188/1.000  clean 1.000  (10s)
+step   8092  train 0.0045/1.000  test 0.0066/1.000  clean 1.000  (14s)
+step   8192  train 0.0016/1.000  test 0.0025/1.000  clean 1.000  (18s)
+step   8292  train 0.0006/1.000  test 0.0010/1.000  clean 1.000  (21s)
+step   8392  train 0.0002/1.000  test 0.0004/1.000  clean 1.000  (25s)
+step   8492  train 0.0001/1.000  test 0.0002/1.000  clean 1.000  (28s)
+step   8592  train 0.0000/1.000  test 0.0001/1.000  clean 1.000  (31s)
+step   8692  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (35s)
+step   8792  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (38s)
+step   8892  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (41s)

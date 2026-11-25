@@ -1,0 +1,22 @@
+/Users/rheamadhogarhia/Desktop/Science Of Deep Learning sharma/project-grokking-scaling/src/train.py:122: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  if it % 100 == 0 or it == 299: print(f"learn w_e: iter {it} training loss {float(loss):.4f}")
+learn w_e: iter 0 training loss 10.3891
+learn w_e: iter 100 training loss 4.8161
+learn w_e: iter 200 training loss 4.6553
+learn w_e: iter 299 training loss 4.6203
+learn w_e: rank 7; overlap of the 7 kept directions with constant + top-3 frequencies [35, 11, 16]: 0.544 (chance ~0.062)
+learn w_e k=7: rank-7 truncation keeps 0.180 of squared norm; norm 18.8085 -> 8.2096, rank 8
+step   1900  train 4.6201/0.180  test 6.8196/0.087  clean 0.064  (1s)
+step   2000  train 0.2935/0.999  test 1.1138/0.625  clean 0.471  (6s)
+step   2100  train 0.0429/1.000  test 0.1348/0.991  clean 0.987  (15s)
+step   2200  train 0.0115/1.000  test 0.0215/1.000  clean 1.000  (22s)
+step   2300  train 0.0037/1.000  test 0.0060/1.000  clean 1.000  (28s)
+step   2400  train 0.0013/1.000  test 0.0020/1.000  clean 1.000  (33s)
+step   2500  train 0.0005/1.000  test 0.0007/1.000  clean 1.000  (41s)
+step   2600  train 0.0002/1.000  test 0.0003/1.000  clean 1.000  (47s)
+step   2700  train 0.0001/1.000  test 0.0001/1.000  clean 1.000  (54s)
+step   2800  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (62s)
+step   2900  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (70s)
+step   3000  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (76s)
+step   3100  train 0.0000/1.000  test 0.0000/1.000  clean 1.000  (82s)
