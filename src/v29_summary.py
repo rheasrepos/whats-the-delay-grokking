@@ -35,7 +35,8 @@ fm = lambda x: "-" if x is None else ("never" if x == INF else f"{x:.0f}")
 out = ["# Rules 29-30: is W_E slow or blocked? and the W_E shrink control (start 0.5, old 6 bases, eval every 100)", ""]
 tests = [("Rule 29 A", "we_lr10", "restart", True, "W_E lr x10 sooner than restart"),
          ("Rule 29 B", "we_lr0", "restart", False, "W_E frozen LATER than restart (never counts as later)"),
-         ("Rule 30", "we_four", "we_scale", True, "Fourier cut sooner than norm-matched shrink of W_E")]
+         ("Rule 30", "we_four", "we_scale", True, "Fourier cut sooner than norm-matched shrink of W_E"),
+         ("Rule 20 addendum", "we_svd_nm", "we_four_rand0", True, "norm-matched SVD cut of W_E sooner than the random projection (removes rule 20's norm confound)")]
 for tag, a, vs, sooner, desc in tests:
     ok, bd, n, md = count(a, vs, sooner); v = "PASS" if n == 6 and ok >= 4 else ("FAIL" if n == 6 else "incomplete")
     out.append(f"- {tag} PRIMARY, {desc}: {ok}/{n} (beyond band {bd}/{n}; median steps {md:+.0f}) -> **{v}**")
@@ -44,7 +45,7 @@ for a, vs, sooner, desc in (("we_lr3", "restart", True, "W_E lr x3 sooner than r
                             ("we_lr10", "wu_lr10", True, "W_E x10 sooner than W_U x10"), ("we_scale", "restart", True, "shrink alone sooner than restart"),
                             ("we_lr10", "we_four", True, "W_E lr x10 sooner than the Fourier cut")):
     ok, bd, n, md = count(a, vs, sooner); out.append(f"- {desc}: {ok}/{n} (band {bd}/{n}; median {md:+.0f})")
-conds = ["we_lr10", "we_lr3", "we_lr0", "wu_lr10", "we_scale", "we_four", "we_four_rand0", "restart"]
+conds = ["we_lr10", "we_lr3", "we_lr0", "wu_lr10", "we_scale", "we_svd_nm", "we_four", "we_four_rand0", "restart"]
 out += ["", "| base | " + " | ".join(conds) + " | noise band |", "|---|" + "---|" * (len(conds) + 1)]
 for b in BASES: out.append(f"| {b} | " + " | ".join(fm(grok(b, c)) for c in conds) + f" | {fm(band(b))} |")
 open("notes/v29_rule29_30.md", "w").write("\n".join(out) + "\n"); print("\n".join(out))

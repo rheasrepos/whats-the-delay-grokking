@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 source .venv/bin/activate
 mkdir -p logs
 export CT_PREFIX=ct29
-CT_STARTS="0.5" CT_CONDS="we_lr10 we_lr3 we_lr0 wu_lr10 we_scale" python src/cut_train_plan.py | while IFS='|' read -r name cmd; do
+CT_STARTS="0.5" CT_CONDS="we_lr10 we_lr3 we_lr0 wu_lr10 we_scale we_svd_nm" python src/cut_train_plan.py | while IFS='|' read -r name cmd; do
   name=$(echo $name); [ -f runs/$name/metrics.npz ] && continue
   echo "[$(date)] $name"; $cmd > logs/$name.log 2>&1 || echo "$name FAILED"
 done
