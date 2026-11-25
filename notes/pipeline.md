@@ -1175,3 +1175,31 @@ roughly constant few hundred steps, whenever in the plateau the cut is made, on 
     ends share <= 2/3 of their key frequencies. Lines with key overlap 1.00 have barrier <= 0.37 (wd3_s0 we_four 0.37,
     rand0 0.26; others <= 0.009); overlap 0.75 lines <= 0.12. Post hoc pattern, 12 lines; the ends also differ in training
     length and weight norm (e.g. tf_s0: base step 19010 vs cut run 10434).
+
+## Nov 25: rule 43 (mode-connectivity replication on fresh seeds; saved checkpoints only, no training), fixed BEFORE any run. Decisions by Rhea (Q&A with Claude), wording by Claude
+- Why: rule 42 (seeds 0-2, exploratory, post hoc) found that the 4 edited lines with a loss barrier > 1 were exactly the 4
+  whose ends shared <= 2/3 of their key frequencies; overlap >= 0.75 lines had barrier <= 0.37. This tests it on new seeds.
+- Lines (Rhea: all 3 starts): fresh bases tf_s3-5 and wd3_s3-5, rule-32 continuations ct32_<base>_f{0.25,0.5,0.8}.
+  CORRECTION to the Q&A option text: ct32 has no rand0 runs (rule 32 ran we_four and restart only), so there are 18 edited
+  (we_four) lines, not 36. Restart lines are a sanity check only. Endpoints as in rule 42.
+- Keys: definition-B ranking; K = definition-B count at the base endpoint, computed in the script (seeds 3-5 are not in
+  notes/key_check.md); overlap = shared / K.
+- Prediction (Rhea: threshold 0.5): a line follows it if (overlap <= 2/3 and barrier > 0.5) or (overlap > 2/3 and
+  barrier <= 0.5). ("> 2/3" rather than ">= 0.75" so that no overlap value falls in a gap; identical for K <= 6.)
+- Pass mark (Rhea): PASS if >= 80% of the edited lines follow it AND >= 3 edited lines have overlap <= 2/3; fewer than 3
+  low-overlap lines -> INCONCLUSIVE; otherwise FAIL.
+- Exploratory (Rhea: report norm ratio): ||W_cont|| / ||W_base|| per line and its Spearman correlation with the barrier,
+  next to overlap vs barrier.
+- Code: src/mode_conn.py (smoke-tested in the cloud workspace on tf_s0 / ct15b with only two base checkpoints, so the
+  smoke numbers are meaningless and were not used). Output: notes/mode_conn.md, figures/mode_conn.png.
+- Nov 25, rule 43 RESULTS (src/mode_conn.py -> notes/mode_conn.md, figures/mode_conn.png):
+  - PRE-REGISTERED TEST: 15/18 edited lines follow the prediction (83%, mark 80%); 7 low-overlap lines -> PASS. Narrow:
+    one more miss (14/18 = 78%) would have been a FAIL.
+  - Low overlap (<= 2/3), 7 lines: 5 have barrier > 0.5 (0.74-2.11). The 2 misses are tf_s3 at 0.5 and 0.8 (barriers 0.17,
+    0.11), both ending with keys [11, 23, 29] vs base [11, 29, 41]: one frequency swapped, which with K = 3 already counts as
+    overlap 0.67. High overlap (> 2/3), 11 lines: 10 have barrier <= 0.5; miss wd3_s4 at 0.25 (overlap 1.00, barrier 0.58).
+  - EXPLORATORY (Spearman over the 18 edited lines): key overlap vs barrier -0.56; norm ratio vs barrier +0.15; overlap vs
+    norm ratio +0.24. The weight-norm difference between the ends does not account for the barrier.
+  - Sanity checks: restart lines max barrier 0.126 (tf_s4 at 0.5; seeds 0-2: <= 0.006). One restart line (wd3_s4 at 0.8)
+    shows key overlap 0.67 with barrier 0.0004, so the key-set estimate itself can flip one frequency at the margin.
+  - Caveats: the 18 lines come from 6 bases (3 cut times each), so they are not independent; ends differ in training length.
