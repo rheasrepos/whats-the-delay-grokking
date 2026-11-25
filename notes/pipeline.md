@@ -855,3 +855,323 @@ training-time constraint", the after-memorisation cousin of Mehendale & Chopra's
   rank of W_L, attention to a and b, share of alive neurons whose dominant 2-D Fourier mode is a key frequency, clean
   accuracy; and (we_four only) training loss and clean accuracy along the straight line in W_E from uncut to cut.
 - Descriptive, no pass mark (Rhea chose all four traces). Written out: notes/postcut_trace.md, figures/postcut_trace.png.
+- Nov 23: rule 20 ADDENDUM, fixed before running (added to the v29 batch; Claude proposed, Rhea asked for every
+  reviewer-facing gap to be closed): we_svd_nm = the rank-(2K+1) SVD cut of W_E's token rows rescaled to the Fourier
+  projection's norm, so it is norm-matched to we_four_rand0. Primary A of rule 20 is re-judged with it: we_svd_nm sooner
+  than we_four_rand0 in >= 4/6 at start 0.5. The original rule 20 verdict stands as recorded; this only removes the
+  norm confound noted on Nov 19.
+- Nov 23: git snapshot committed (a378545); git lock files and _to_delete/ removed with Rhea's delete approval;
+  .gitignore now excludes _to_delete/, smoke runs and notes/apple-notes-relevant.md (personal notes, not project record).
+- Nov 23: v22/v24 results. (Mac crashed ~11:55 EST Nov 23: 44 ct23 runs aborted at Python start ("Abort trap: 6"),
+  folders held only config.json; run_v22.sh relaunched after a restart and redid exactly those 44 with 0 failures.)
+  (1) RULE 22 AT p = 97 (notes/v22_rule22_p97.md; ct22; 3 runs, pass >= 2 of 3 as fixed on Nov 22; the summary
+  file's ">= 4 of 6 / incomplete" wording and "seeds 3-5" title are the reused script's defaults, not the rule):
+  all four primaries 3/3 -> PASS. tmem vs restart median 13460 steps saved, vs rand0 8620; four vs restart 13210, vs
+  rand0 8290. Recipe groks 370-480 steps after the cut (rand0 7640-9920; restart 10510-15170).
+  (2) RULE 27, 2-LAYER (notes/v27_rule27_2layer.md; ct27; 1-layer calibration unchanged): all four primaries 6/6 ->
+  PASS. Recipe groks 110-440 steps after the cut. The strongest finding persists to 2 layers.
+  (3) RULE 28, MULTIPLICATION Z_113^* (notes/v28_rule28_mult.md; ct28). tmem trigger: prediction (1) "recipe NOT
+  sooner than rand0" HOLDS (2/6 sooner; median -270 steps: rand0 is faster in the 3 wd 3 runs); prediction (2) "recipe
+  sooner than restart" HOLDS (6/6, median 3510). four trigger: W_E's index-Fourier concentration never reached tau in
+  6/6 runs, so neither primary can be judged; by rule 22's convention both count as not passing. The never-firing is
+  itself consistent with the misalignment reasoning written before running. Recipe groks 930-13050 steps after the cut
+  (vs 70-480 on addition).
+  (4) RULE 21 AT 10-STEP EVALUATION (notes/v23_rule21_fine.md; ct23; 96 runs): PRIMARY 3/6 -> FAIL, same split as at
+  100-step evaluation: wd 1 synergy (I_EU -0.25 to -0.43), wd 3 redundancy (+0.21 to +0.53), all beyond the log noise
+  band. With the floor removed the split stands, so it is not an evaluation artifact. Main effect of E: log T -1.3 to
+  -3.6. POST HOC (same definition as Nov 19): U, O, I pairwise interactions with E off, 16/18 negative (synergy) -
+  the exploratory observation replicates on the fresh 10-step runs; still post hoc.
+  (5) wd3_s0 re-init plateau, EXPLORATORY (ct20x): re-init seeds 2000 and 3000 with K = 3 also stall (max clean 0.42,
+  0.79 over 3 x t_gen); with K = 4 the same re-init groks (T = 3240). The stall comes from keeping only 3 frequencies
+  with a fresh downstream network, not from one unlucky re-init seed.
+- Nov 23: POST HOC SYNTHESIS (Rhea asked for an interpretation ignoring the preset rules; nothing below is a registered
+  result). Pattern read from existing runs (ct15/ct14/ct): steps from the cut to the clean grok for we_four are 200-400
+  at EVERY start (0.25, 0.5, 0.8) in 6/6 runs, while the restart's T shrinks with the time remaining (700-13900) and
+  rand0 cuts it by a fraction (200-9500). Reading: after the Fourier edit the rest of training takes a roughly constant
+  few hundred steps, so the plateau's length is set almost entirely by W_E's frequency structure; the random projection
+  only speeds the same slow process. Supporting: rule 24 reinit_only (trained W_E + fresh rest groks 4-43x faster than
+  from scratch); the post-cut circuit uses exactly the projected frequencies (Nov 22) and stays on them (rule 25);
+  2-layer and p = 97 show the same 110-480-step T; multiplication (misaligned basis) does not.
+
+## Nov 23 (evening): rule 32 (v32), fixed BEFORE any run. Decisions by Rhea (Q&A with Claude), wording by Claude
+Question: the post hoc pattern of Nov 23, made confirmatory. Is the time from the W_E Fourier cut to the clean grok a
+roughly constant few hundred steps, whenever in the plateau the cut is made, on seeds never used for this pattern?
+- Bases: the rule-22 fresh seeds zp113_f03_{tf,wd3}_s3-5 (6 runs; checkpoint every 100 steps). Starts: checkpoint nearest
+  0.25, 0.5 and 0.8 of each base run's clean grok step. K: rule 22's spectrum-share rule (s* = 0.152) on W_E at the cut
+  (no hindsight). Conditions: we_four and restart at each start (36 runs, prefix ct32), evaluation every 10 steps.
+- PRIMARY: T(we_four) < 600 steps at ALL THREE starts in >= 4 of 6 runs -> PASS (Rhea: absolute window, >= 4/6).
+- Secondary: restart T shrinks strictly from 0.25 to 0.5 to 0.8 in how many runs (the contrast is shown, not assumed).
+- Note: these seeds were used once in rule 22 (start chosen by trigger, not by fraction); the constancy pattern itself
+  was noticed only on seeds 0-2.
+- Code: src/const_plan.py, src/v32_summary.py, run_v32.sh.
+- Nov 23: related work found (read, not run): Liu, Kitouni, Nolte, Michaud, Tegmark & Williams, "Towards Understanding
+  Grokking: An Effective Theory of Representation Learning" (NeurIPS 2022, arXiv 2205.10343). Already argues that
+  generalization comes from structured EMBEDDING representations, ties the grokking delay to the slowest mode of the
+  embedding dynamics, and varies embedding vs decoder learning rate in a toy model (phase diagram: comprehension needs
+  representation learning faster, but not too much faster, than the decoder; Fig. 6). Transformer (p = 53) part is
+  analysis only (PCA circles); no mid-training projection, cut or reset of the embedding. CONSEQUENCE: the claim "the
+  plateau is the embedding converging" is a version of their hypothesis and must be presented as a test/extension of it,
+  not as new. Rule 29 (W_E lr x10 / frozen) is a transformer-scale causal version of their Fig. 6 manipulation; what
+  remains new is the one-shot mid-training edit, the constant post-cut time (rule 32), the no-hindsight trigger, the
+  LASER/random controls, and the transfer/boundary tests (p = 97, 2 layers, multiplication).
+- Nov 23: further related work (read, not run; abstracts + partial full text via a fetch agent):
+  * AlquBoj, AlQuabeh, Bojkovic, Nwadike & Inui, arXiv 2505.15624 (2025): "embeddings are central to grokking"; MLPs on
+    modular arithmetic (p = 97); embedding rows get sparse updates (only when the token is in the batch) + weight decay;
+    a separate embedding learning rate (Adam-LR, ratio 10) speeds generalization, frozen embeddings slow it - FROM STEP 0.
+    => rule 29 is a transformer, mid-training replication of their manipulation, not a new idea; cite it in rule 29's
+    write-up. (Our runs are full-batch, so the sparse-sampling argument applies only as "each row's gradient comes from
+    the pairs containing that token", not batch sampling.)
+  * Xu, Ni, Wang & Hu, "Let Me Grok for You" (GrokTransfer), ICLR 2025, arXiv 2504.13292: initialising the target's
+    embedding from a weaker model that has started to generalize removes most of the delay (FNNs, 8-layer transformer).
+    => rule 24's reinit_only finding (trained W_E + fresh rest groks 4-43x faster) is the same phenomenon within one model.
+  * Howe, arXiv 2607.04333 (Jul 2026): same 1-layer setup (p = 97); auxiliary contrastive loss with the TRUE structure
+    speeds grokking (up to 2.75x), wrong structure does not; "the grokking delay is, causally, the time to form the right
+    representational structure". => close to our core claim and to the multiplication boundary result.
+  * Yildirim, arXiv 2603.05228 (2026): spherical residual stream removes the plateau; Fourier-initialised embeddings add
+    little beyond it. Minegishi, Iwasawa & Matsuo, arXiv 2310.19470: grokked lottery tickets ("good structure", not norm).
+  NONE of these: mid-training one-shot projection of the embedding onto its own current frequencies; constant post-edit
+  time across cut times (rule 32, pending); SVD/LASER vs random-subspace vs norm-matched comparison; a no-hindsight
+  trigger and sizing rule transferred to unseen seeds, p = 97 and 2 layers; the edit choosing the final circuit's
+  frequencies; the weight-decay-dependent interaction of embedding and readout edits.
+
+## Nov 23 (night): rule 33 (analyses on saved checkpoints; no training), fixed BEFORE computing. Decisions by Rhea (Q&A with Claude), wording by Claude
+- 33a (src/we_stat_vs_T.py), EXPLORATORY by Rhea's choice (no pass mark: "just see what happens"); definitions fixed
+  now. Does one W_E statistic right after an intervention predict the time to grok across interventions? Statistic:
+  four/w_e (primary) and the run's key-frequency share (hindsight), at the continuation's first checkpoint. Included:
+  p = 113 1-layer continuations whose only step-0 change is to W_E (or none); excluded and counted: runs that changed
+  another weight at the start, or whose intervention is not visible at step 0 (lr scaling, repeated cuts); deterministic
+  duplicates counted once. Explore = prefixes ct, ct14, ct15, ct15b, ct16, ct17, ct19, ct20, ct23, ct29; held-out = ct32.
+  Reported: Spearman rho(stat, T), within-condition rho, and rho(start fraction, T) as the confound.
+- 33b (src/two_timescale_fig.py), descriptive: T after the cut vs cut time for we_four / rand0 / restart, seeds 0-2
+  and 3-5 (rule 32 is the test; this is the figure).
+- 33c (src/laser_timing.py): when does LASER's premise hold? Overlap of the top-(2K+1) SVD subspace of W_E and of W_U
+  with the constant + final-key-frequency subspace, at every checkpoint of the 12 base runs. PREDICTION (Rhea): overlap
+  < 0.5 at every checkpoint from t_mem to 0.9 t_gen AND > 0.5 at every checkpoint from 1.1 t_gen on; PASS per matrix in
+  >= 4 of 6 held-out runs (wd 0.3, wd 3).
+- Nov 24: v29 results (notes/v29_rule29_30.md; 36 runs, 0 failed) and rule 31 (notes/postcut_trace.md).
+  RULE 29 A (W_E lr x10 sooner than restart): 4/6 -> PASS, but weak: beyond the noise band 2/6, median 350 steps saved
+  (vs 4900 for the Fourier cut). RULE 29 B (W_E frozen later than restart): 6/6 -> PASS, strongly: frozen W_E NEVER
+  groks within the budget in 6/6. Reported: W_U lr x10 helps MORE than W_E lr x10 (6/6 sooner than restart, median 1100;
+  W_E x10 sooner than W_U x10 0/6). Reading: W_E's change is necessary (freezing it at 0.5 t_gen blocks the grok), but
+  the plateau is not limited by W_E's learning rate; in this transformer, mid-training and full-batch, the AlquBoj et al.
+  (2025) embedding-lr speedup is small and smaller than speeding the readout.
+  RULE 30 (Fourier cut sooner than norm-matched full-rank shrink of W_E): 6/6, beyond band 6/6, median 4050 -> PASS.
+  Shrink alone helps a little (5/6 vs restart, median 600).
+  RULE 20 ADDENDUM (norm-matched SVD cut of W_E sooner than the random projection): 0/6 -> FAIL. With norm matched, SVD
+  is still slower than random in 6/6 (median 1850 steps): the rule-20 result was not a norm artifact; SVD's top
+  directions of W_E are worse than random ones during the plateau.
+  RULE 31 (descriptive, medians over 6 bases, ct15b at 0.5): after the Fourier cut clean accuracy goes 0.04 -> 0.50
+  (+100) -> 0.96 (+200); four/w_u rises steadily 0.20 -> 0.51 (+300) -> 0.79 (+1000) and W_L's effective rank falls
+  49 -> 34 (+300) -> 14 (+1000), so the readout reorganises AFTER the embedding and keeps cleaning after the grok; the
+  restart stays flat on all of these. Attention to a and b is ~1.0 throughout in every condition (not involved).
+  Share of neurons dominated by a key frequency: 0.89 right after the Fourier cut (largely by construction), 0.44 for
+  the restart; after the RANDOM projection it starts at 0.09 and is back to 0.76 within 100 steps, though accuracy only
+  reaches 0.63 at +600: the key-frequency structure is quickly restored but generalization still takes hundreds of
+  steps. Loss along the straight W_E line uncut -> cut rises from 0 to 8-10 (clean accuracy 0 -> 0.03-0.05): the cut
+  is not a jump into a low-loss basin; training from a high-loss but well-structured point is fast.
+- Nov 24: v32 / v33 results (0 failures; one duplicate v32 launch was killed and the shared run redone; the first v32
+  run took ~2 h wall clock for ~1500 steps, apparently the Mac sleeping/throttled; result unaffected).
+  RULE 32 (notes/v32_rule32.md): T(we_four) < 600 at all three starts in 5/6 -> PASS. Miss: tf_s5 at 0.8, T = 610.
+  T(we_four) range 130-610 at starts 0.25/0.5/0.8; restart T shrinks strictly with later starts in 6/6 (650-21150).
+  The post hoc two-timescale pattern from seeds 0-2 holds on fresh seeds. Figure: figures/two_timescale.png.
+  RULE 33a (EXPLORATORY, no pass mark; notes/we_stat_vs_T.md, figures/we_stat_vs_T.png): Spearman rho(four/w_e after
+  the intervention, T) = -0.64 on explore (138 runs, 12 conditions) and -0.87 on held-out (36 runs). Caveats read from
+  the same table: (i) held-out has only two conditions (we_four, whose four/w_e is ~1.0 by construction, and restart),
+  so most of its rho is the cut-vs-no-cut split; (ii) inside we_four rho is -0.16/-0.25 (T is already near-constant);
+  (iii) inside the other conditions rho is -0.71 to -0.89 but those conditions vary start time, and rho(start fraction,
+  T) = -0.40/-0.33, so start time is a partial confound; a partial correlation controlling start time was not computed.
+  Supports "W_E's frequency concentration after an intervention tracks the time to grok across intervention types";
+  does not establish it as the single cause.
+  RULE 33c (notes/laser_timing.md, figures/laser_timing.png): FAIL for both matrices (W_E 3/6, W_U 1/6 held-out).
+  The failing half is the plateau half: SVD's top-(2K+1) subspace already overlaps the final circuit subspace by
+  0.5-0.88 at some checkpoint before 0.9 t_gen (W_U more than W_E). The post-grok half holds everywhere: overlap > 0.5
+  at every checkpoint after 1.1 t_gen in 12/12 runs for W_E (min 0.71) and 12/12 for W_U (min 0.64). Reading: SVD's
+  directions approach the circuit gradually through the plateau (rule 20 measured 0.11-0.38 at 0.5 t_gen for W_E), not
+  in a step at the grok; LASER's premise holds after cleanup, and partly in the late plateau.
+
+## Nov 24: rules 34-35 and the rule-33a confound check, fixed BEFORE running. Decisions by Rhea (Q&A with Claude), wording by Claude
+- Rule 34 (freezing specificity, prefix ct34): W_U frozen from start 0.5 (lr x0, no decay; train.py --lr_scale w_u:0),
+  6 old bases, eval every 100. PRIMARY (Rhea: freezing W_U still groks): groks within the budget in >= 4/6 -> PASS. A
+  pass means rule 29 B's "frozen W_E never groks" is specific to W_E, not generic to freezing a matrix.
+- Rule 35 (multiplication with the right basis, prefix ct35): Z_113^* is cyclic (generator 3); token a = 3^l(a). On the
+  six rule-28 multiplication bases at start 0.5 (nearest checkpoint to 0.5 of the clean grok), 10-step evaluation:
+  we_logfour = W_E onto constant + top-K_log frequencies over the discrete log l(a); we_logrand0 = constant + 2 K_log
+  random directions rescaled to we_logfour's norm; we_four = the index-Fourier projection (K_idx). K per basis by rule
+  22's s* share rule on that basis's spectrum. PRIMARY A: we_logfour sooner than we_logrand0 in >= 4/6. PRIMARY B:
+  we_logfour sooner than we_four in >= 4/6 (Rhea: both).
+- Rule 33a follow-up (EXPLORATORY, as 33a): partial Spearman rho(four/w_e, T | start fraction), and rho within each
+  start fraction, on explore and held-out.
+- Code: train.py modes logfourier / logrtok (+ perm_gen, log_order); cut_train_plan.py wu_lr0; src/mult_plan.py;
+  src/v34_summary.py; we_stat_vs_T.py partial(); run_v34.sh. Old versions in scripts/old/*_pre_v34.py.
+- Nov 24: v34 results (notes/v34_rule34_35.md; 24 runs, 0 failed).
+  RULE 34 (freeze W_U from 0.5 still groks): 2/6 -> FAIL. W_U frozen never groks in all 3 wd 1 runs and in wd3_s2; the
+  other two wd 3 runs grok late (13855 vs restart 6755; 6300 vs 3800). CORRECTION to the reading of rule 29 B: frozen
+  W_E's "never" (6/6) is NOT specific to W_E; freezing the readout blocks the grok about as often (4/6). Rule 29 B shows
+  W_E must keep changing, as must W_U; it does not single out the embedding. The embedding-specific evidence remains the
+  edits (rules 19, 22, 24 reinit_only, 30, 32), not freezing.
+  RULE 35 (multiplication, discrete-log Fourier): A (sooner than its matched random) 4/6 -> PASS; B (sooner than
+  index-Fourier) 4/6 -> PASS. Where it works, T = 160-430 steps (addition-like); the two misses (tf_s2: 8710; wd3_s2:
+  4450, both slower than random) are the same seed and the only runs where the s* rule picked K = 3 (log-frequencies
+  {12, 44, 46} in both); the four successes had K = 4-5. EXPLORATORY: echoes the wd3_s0 re-init plateau, where K = 3
+  stalled and K = 4 grokked. With rule 28 this makes the boundary two-sided: the wrong basis fails, the right basis works.
+  RULE 33a follow-up (EXPLORATORY): partial Spearman rho(four/w_e, T | start fraction) = -0.57 explore, -0.86 held-out
+  (raw -0.64 / -0.87); within start fraction: explore -0.60 (0.25), -0.61 (0.5), -0.32 (0.8), -0.09 (0.1, n = 6);
+  held-out -0.96, -0.84, -0.77. Start time does not explain the relation; the held-out within-start values still mostly
+  reflect the cut-vs-restart split (two conditions only).
+
+## Nov 24: K check (v36, EXPLORATORY; Rhea asked whether "K = 3 traps the network" is chance). Outcome rule fixed BEFORE running
+- Multiplication, log-Fourier projection at the same 0.5 checkpoints as rule 35, K forced: K = 4 on the two s2 runs
+  that failed with K = 3 (tf_s2, wd3_s2); K = 3 on four runs that succeeded with K = 4-5 (tf_s0, tf_s1, wd3_s0,
+  wd3_s1). 10-step evaluation, prefix ct36.
+- Reading fixed now: "K matters" if BOTH s2 runs with K = 4 grok within 600 steps AND >= 3 of the 4 forced-K = 3 runs
+  take more than 2 x their rule-35 T. "Seed/frequency-specific, not K" if the s2 runs stay slow (> 2000 steps) AND
+  <= 1 of the 4 forced-K = 3 runs slows by 2x. Anything else: "mixed, unresolved". Descriptive, not a registered rule.
+- Nov 24: K check result (v36, EXPLORATORY; notes/v36_kcheck.md; 6 runs, 0 failed). By the reading fixed beforehand:
+  MIXED, UNRESOLVED. K = 4 rescued tf_s2 completely (8710 -> 380 steps) but not wd3_s2 (4450 -> 3740); forcing K = 3
+  slowed 1 of 4 previously-fast runs by > 2x (tf_s0 430 -> 1160; the others 1.06-1.6x). The number of kept frequencies
+  can matter in a given run, but "K = 3 traps the network" is not a general rule. Report as such.
+- Nov 24: training-dynamics observation (EXPLORATORY, read from metrics.npz, no new runs): after every structure-
+  guided cut the network RE-FITS the training set first and generalizes afterwards - a small memorize-then-generalize
+  inside the post-cut window. Medians (range): Fourier cut ct32: train acc 0.07 at the cut, train >= 0.95 after 80 steps
+  (50-130), clean test >= 0.95 after 230 (130-610), train first in 18/18 [CORRECTED Nov 24: the first one-off count
+  missed one run because a file was being written; src/posthoc_checks.py section G is the reproducible version]; 2-layer ct27: 80 / 165, 6/6; p = 97 ct22:
+  100 / 460, 3/3; multiplication log-Fourier ct35: 100 / 410, 6/6. The post-cut window is itself a miniature grok:
+  ~80-100 steps to re-memorize, then ~100-400 steps to generalize.
+- Logs and metrics: 1130 log files (16 MB) and 968 metrics.npz + config.json (15 MB) are kept on disk; logs/ and runs/
+  are gitignored, so none of them are in the repository yet.
+- Nov 24: src/posthoc_checks.py now regenerates every number first computed by a one-off command (sections A-H in
+  notes/posthoc_checks.md; figure figures/remem_then_generalize.png). All match the logged values except the ct32 row of
+  the re-memorisation table, corrected above (median 230 not 210 steps, n 18 not 17). Rhea's standard from here: no
+  reported number without a saved script that produces it.
+- Nov 24: training-dynamics scan (EXPLORATORY; src/dynamics_scan.py -> notes/dynamics_scan.md, figures/dynamics_scan.png;
+  thresholds fixed in the script before its first run, matching the Honors ML scan's for comparability; no Honors ML file
+  read). 968 runs. (1) Late drops (final > 0.05 below a >= 0.95 peak): 4 runs, 3 of them 2-layer wd 3 RANDOM-projection
+  continuations (ct27 rand0: 0.996 -> 0.627, 0.984 -> 0.895, 0.990 -> 0.906), plus one factorial cell. (2) Train-loss
+  spikes (> 10x the previous 5 evaluations' median after fitting) are common; the 2-layer continuations are the most
+  unstable (35/36 runs with spikes, median lowest train acc after fitting 0.665) vs 1-layer (median 0.99-1.00).
+  (3) Test loss moves before accuracy: in the 1-layer wd >= 1 base runs (addition and multiplication) all-pairs test loss
+  falls below half its peak at 0.72-0.92 of t_gen; at wd 0.3, 2-layer wd 1 and p = 97 it does so far earlier (0.07-0.58),
+  so the loss curve shows progress well before accuracy there. Test-loss peak at 0.03-0.46 of t_gen.
+  Caveat: old base runs saved only all-pairs test accuracy, so their t_gen here (all-pairs) differs slightly from the
+  clean t_gen used in the rules.
+- Nov 24: read Jeong, Kim & Hwang, "Grokking as a Subspace Search" (arXiv 2611.30116, Nov 23 2026; PDF supplied by Rhea)
+  and Sager et al., "Grokking Can Be Steered" (arXiv 2611.19477). Jeong et al. overlap strongly with this project:
+  the "right subspace" of the embedding is computed from the group's table (for Z_n: one Fourier frequency); restricting
+  the embedding to it removes the delay (S5 median 64,050 -> 150 steps; transformers of 1-12 layers; 12 groups); a random
+  subspace never fits; top-16 principal directions of a converged net grok then stall at 0.97; projected once at init
+  groks; and (Sec. 5.4) a MID-TRAINING rotation of the embedding toward the right subspace at step 5k cuts the delay 2.2x,
+  at 30k only 1.4x; pushing alignment below chance is undone within 1,400 steps; a small planted alignment on another tied
+  block flips which block wins (cf. our finding that the cut chooses the circuit's frequencies). Their projector uses the
+  group table (oracle); they call it an instrument, not an accelerator. NOT in Jeong et al.: a projection onto the
+  embedding's OWN current top frequencies read from the weights (no oracle) with a live trigger and sizing rule; the
+  near-constant post-edit time across cut times (they report diminishing returns of a partial rotation); the LASER/SVD
+  vs norm-matched random comparison during the plateau; the specific Nanda transformer / Z_113 / Z_97 / 2-layer /
+  discrete-log results; re-memorise-then-generalise inside the post-edit window; the weight-decay-dependent factorial
+  interactions. Sager et al.: the learning rule (credit assignment + optimizer normalisation, incl. Adam) sets circuit
+  size without changing the Fourier algorithm - relevant to the Adam caveat in rule 29 and to Barlow R (concentrated
+  circuits = correlated neurons).
+- Nov 24: layer explorer (visual tool, no new claims), Rhea's choices: base run zp113_f03_tf_s0 only; four stacked layers
+  W_E, MLP neurons, logits (W_L), W_U, each in fixed axes taken from the final checkpoint's two strongest logit
+  frequencies, with the share of each layer's variance those axes hold; side panels: train/clean accuracy and loss,
+  four/w_e, SVD-circuit overlap (W_E, W_U), neuron key-frequency share, W_L effective rank, redundancy R; shareable page.
+  Export: src/export_layers.py (torch, run on the Mac) -> explore/layers_zp113_f03_tf_s0.json. A similar viewer exists in
+  the Honors ML project (built separately there); disclosed in both reports. No code was copied between the projects.
+
+## Nov 24 (evening): rules 36-38 ("how much can we strip out"), fixed BEFORE any run. Decisions by Rhea (Q&A with Claude), wording by Claude
+- Rule 36 (DESCRIPTIVE, no predictions by Rhea's choice; prefix ct36; start 0.5; 6 old bases; 10-step evaluation; reference
+  = ct20 we_four, the full Fourier cut at 10-step evaluation): after the W_E Fourier cut, (a) we_four_freezeE: the
+  projected W_E frozen (lr x0, no decay), everything else trains; (b) we_four_readout: ONLY W_U and W_out (+ its bias)
+  train, everything else frozen incl. the projected W_E; (c) we_four_uniattn: attention weights replaced by uniform causal
+  averaging (value and output projections still train). Reported: T and T / T(we_four).
+- Rule 37 (DESCRIPTIVE, no prediction): strip the edit. Partial projection W_E' = (1 - alpha) W_E + alpha P_K W_E with
+  alpha 0.25 / 0.5 / 0.75 (alpha 1 = we_four), and the full projection with K = 1 and K = 2. Same starts and reference.
+- Rule 38 (strip the data; prefix ct38): 6 new base runs, p = 113, wd 1, seeds 0-2, train fraction 0.2 and 0.15, otherwise
+  as before. Rule 22's recipe UNCHANGED (p = 113, 0.3-fraction calibration: m = 17.9, tau = 0.192, s* = 0.152) at the tmem
+  and four triggers, plus (Rhea) the MIDPOINT between the two triggers when both fire. Conditions recipe / rand0 / restart,
+  10-step evaluation. PRIMARIES (Rhea): recipe sooner than restart and than rand0 in >= 4 of 6, per trigger (tmem, four);
+  the midpoint is reported, not judged. A trigger that never fires counts as not passing. Whether the untouched base run
+  ever groks within 40k steps is reported.
+- Code: train.py --train_only, --uniform_attn, fourier partial (alpha as the 4th field); cut_train_plan.py "X CUT spec"
+  conditions; recipe_plan.py RECIPE_MID + train fraction from the base config; v18_summary.py midpoint rows;
+  src/v36_summary.py; run_v36.sh. Old versions in scripts/old/*_pre_v36 / _pre_v38.
+- Layer-explorer export finished on the Mac: explore/layers_zp113_f03_tf_s0.json, 190 frames, 4.9 MB.
+- Nov 25: v36b results (rules 36-38; 0 failures; notes/v36_rule36_37.md, notes/v38_rule38_lowdata.md).
+  RULE 36 (descriptive): after the Fourier cut at 0.5, (a) FREEZING the projected W_E changes nothing or helps:
+  T = 0.5-1.0 x T(we_four) in 6/6 (120-180 steps), so the edit itself is sufficient and W_E need not move afterwards;
+  (b) training ONLY the readout (W_U, W_out) never groks in 6/6: the MLP input side / attention values must reorganise;
+  (c) uniform attention: 0.8-1.5 x T(we_four) in 6/6 (190-260 steps): the attention pattern is not needed.
+  RULE 37 (descriptive): partial projection shows a steep dose-response; alpha 0.25 -> 7.9-32x slower than the full
+  projection (close to the restart), alpha 0.5 -> 5.6-28x, alpha 0.75 -> 3.3-16x, alpha 1 -> 1x. The speedup needs nearly
+  all of the non-Fourier part removed, not a nudge (cf. Jeong et al.'s alignment threshold of 0.85-0.93). K = 1: 1.2-6.1x
+  slower than the full K, K = 2: 0.9-4.6x; even one frequency beats the restart by 3-25x.
+  RULE 38: primaries FAIL by the pass mark (tmem vs restart 3/6, vs rand0 3/6; four trigger fired in only 2/6 runs ->
+  2/6, the other four count as not passing). By train fraction: at 20%, neither the untouched base run, the restart nor
+  the random projection groks within the 40k-step budget in 3/3, while the tmem recipe groks in 3/3 (1780-2620 steps
+  after the cut) and the four and midpoint cuts grok in 2/2 where they fired (3700-14040 steps). At 15%, the four trigger
+  never fires and nothing groks within the budget, recipe included (0/3). Reading: with too little data the right
+  embedding structure makes generalisation reachable within the budget where plain training does not reach it (20%);
+  below that (15%) it is not enough. "Never" means within the budget only.
+
+## Nov 25: rules 39-41 (causal tests), fixed BEFORE any run. Decisions by Rhea (Q&A with Claude), wording by Claude. All DESCRIPTIVE (no predictions, Rhea's choice)
+- Literature checked first (Nov 25 entry above in chat; papers read Nov 21-24): the time swap within one run is not in
+  GrokTransfer (cross-model, at init) or Jeong et al.; removal mid-training late in the plateau is not in Jeong et al.
+  (they remove from the start, or rotate below chance at step 5k, which "was undone within 1,400 steps"); W_in-only
+  training after the edit was not found.
+- Rule 39 (swap): on each of the 6 old bases, (a) start at 0.25 with W_E replaced by the W_E of the checkpoint nearest
+  0.9 t_gen; (b) start at 0.9 with W_E from the 0.25 checkpoint; plus fresh restarts at 0.25 and 0.9 for comparison.
+- Rule 40 (remove): at 0.8, project the top-K frequencies (strongest at that checkpoint; K = neuron-level key count) OUT
+  of W_E's token rows, keeping the constant and everything else; plus a fresh restart at 0.8.
+- Rule 41 (locate): after the Fourier cut at 0.5, train only W_in (blocks.0.mlp_in weight and bias); everything else
+  frozen, the projected W_E included. Reference: ct20 we_four.
+- All prefix ct39, 10-step evaluation, budget >= 1.5 x t_gen. Code: train.py --we_from and mode fourout;
+  cut_train_plan.py WEFROM / we_fourout / we_four_winonly; src/v39_summary.py; run_v39.sh. Written from the cloud
+  workspace and copied to the Mac (command access to the Mac was down Nov 25); old versions in scripts/old/*_pre_v39.py.
+- Nov 25 (logged here for completeness): rule 36-38 results are in the entry above this one.
+
+## Nov 25: rule 42 (sharpness + straight-line mode connectivity; saved checkpoints only, no training), fixed BEFORE the real run. Decisions by Rhea (Q&A with Claude), wording by Claude
+- Why: Power et al. 2022 App. A.5 (grokking in flatter regions) is an alternative explanation the project had not tested;
+  mode connectivity (Garipov et al. 2018) was suggested by the professor and TA.
+- Measures (Rhea: "also Adam-preconditioned"): plain top Hessian eigenvalue lam_max of the training cross-entropy (HVP +
+  Lanczos, float64, CPU) and the Hutchinson trace (30 probes). The Adam-preconditioned version is NOT possible: checkpoints
+  hold model weights only (no optimizer state), so it falls back to lam_max + trace, as the Q&A option said.
+- Runs (Rhea): the 6 old bases and their ct15b continuations at start 0.5 (we_four, we_four_rand0, restart).
+- Test (Rhea: mechanism), as REVISED before the real run: per base PASS if lam_max(we_four) < lam_max(rand0) at E1 (first
+  checkpoint after the cut with train loss <= 0.01) and at E2 (clean acc >= 0.95), and lam_max(we_four) < lam_max(restart)
+  at E2. Overall PASS if >= 4/6 (Claude's default threshold, the project's usual).
+- Why revised: the smoke test showed 'restart' is the UNCUT base continuing (train loss 3e-7 at the cut), so the original
+  E1 (train acc >= 0.95) put restart at step 0 with lam_max ~0 and the test would fail trivially; low cross-entropy loss
+  alone shrinks the Hessian (Cohen et al. 2021 App. C). Rhea chose "match on train loss". DISCLOSURE: before this change
+  Claude saw smoke numbers for ONE base (tf_s0), not at the event checkpoints: right after the cut lam_max 196 (Fourier)
+  vs 240 (rand0); at +200 steps 7.3 (Fourier, loss 0.018) vs 32 (rand0, loss 0.056).
+- Exploratory (labelled so): traces every 200 steps to +1000; lam_max at ~30 checkpoints of each base run; straight-line
+  interpolation between the base run's checkpoint nearest (its all-pairs grok + the continuation's post-grok offset) and the
+  continuation's last checkpoint (loss barrier, min clean acc, key-frequency overlap of the two ends).
+- Code: src/sharpness.py (written in the cloud workspace; smoke-tested there on tf_s0 with torch 2.15 CPU). Output:
+  notes/sharpness.md, figures/sharpness.png, per-run cache runs/<r>/sharpness.npz (resumable).
+- Nov 25, rules 39-41 RESULTS (descriptive, no predictions; src/v39_summary.py -> notes/v39_rule39_41.md; 'restart' = the
+  uncut base continuing; ratios = T / T of the restart at the same time):
+  - Rule 39 (swap): starting at 0.25 with the W_E from 0.9 reaches the clean grok in 0.29-0.37x the restart's time, 6/6
+    bases. Starting at 0.9 with the W_E from 0.25 is slower, 1.17-1.43x, 6/6. The late W_E alone does not reproduce the
+    late model: the 0.25 + late-W_E runs still take longer than the plain restart at 0.9 (e.g. tf_s0 3560 vs 1390), 6/6.
+  - Rule 40 (remove the top-K frequencies of W_E at 0.8): does not block the grok in any base. tf (wd 1): slower,
+    1.13-1.39x, 3/3. wd 3: not slower, 0.67-0.98x, 3/3. The split follows weight decay (as in rule 21); 3 bases per arm.
+  - Rule 41 (after the Fourier cut at 0.5, train only W_in and its bias): never reaches the grok, 6/6 (we_four with all
+    parameters trained: 170-280 steps). With rule 36 (readout-only: never), neither W_in alone nor the readout alone
+    finishes the grok after the edit.
+- Nov 25, rule 42 RESULTS (src/sharpness.py -> notes/sharpness.md, figures/sharpness.png):
+  - PRE-REGISTERED TEST: 0/6 bases pass -> FAIL. Every base fails the E2 comparison with the restart: the restart (uncut
+    base continuing) reaches the clean grok at train loss ~0 and lam_max 0.000-0.037, while the Fourier-cut runs grok at
+    train loss 0.004-0.064 and lam_max 1.5-25. The loss confound that the E1 revision removed is still present at E2.
+  - EXPLORATORY breakdown (not the tested result): at the loss-matched E1 (train loss <= 0.01) the Fourier cut has a lower
+    lam_max than rand0 in 4/6 bases (all 3 tf; wd3_s1), higher in wd3_s0 (2.45 vs 2.07) and wd3_s2 (4.55 vs 1.62).
+    In the wd 3 Fourier runs E2 comes BEFORE E1: they grok (clean acc >= 0.95) at +200 steps, before train loss falls to 0.01.
+  - EXPLORATORY, base runs: lam_max rises to ~13-29 during memorisation (steps 100-300), then falls with train loss and is
+    ~0 (< 0.01) from about step 1500, thousands of steps before the grok. In this setup lam_max mostly tracks the training
+    loss level; "flat before grokking" holds trivially here and does not single out the grok. Two late spikes in base runs
+    (tf_s1 step 40000: lam_max 50.5, loss 0.0014; tf_s2 step 21020: 0.93) coincide with nonzero train loss.
+  - EXPLORATORY, straight-line mode connectivity (18 lines; the 6 restart lines are a sanity check, since the restart is
+    the same uncut trajectory: barrier <= 0.006 in 6/6). For the 12 edited lines (we_four, rand0): barrier > 1 in 4 lines
+    (tf_s0 we_four 1.59, wd3_s1 we_four 1.55 and rand0 1.41, wd3_s2 we_four 1.17); these 4 are exactly the 4 lines whose two
+    ends share <= 2/3 of their key frequencies. Lines with key overlap 1.00 have barrier <= 0.37 (wd3_s0 we_four 0.37,
+    rand0 0.26; others <= 0.009); overlap 0.75 lines <= 0.12. Post hoc pattern, 12 lines; the ends also differ in training
+    length and weight norm (e.g. tf_s0: base step 19010 vs cut run 10434).
