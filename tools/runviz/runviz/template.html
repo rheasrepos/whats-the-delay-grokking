@@ -84,6 +84,7 @@ async function boot() {
   D.sweeps = [...new Set(RUNS.flatMap(r => Object.entries(r.sweeps||{}).flatMap(([w,e]) => Object.keys(e.series).map(k => w+"::"+k))))].sort();
   D.outcomeNames = [...new Set(RUNS.flatMap(r => Object.keys(r.outcomes)))].sort();
   D.events = D.outcomeNames.filter(k => D.eventNames.includes(k));
+  G = Object.assign({exact:{}, terms:{}, values:{}}, D.glossary || {});
   ST.metric ??= D.metrics.includes(D.defaults.metric) ? D.defaults.metric : D.metrics[0];
   ST.color ??= FIELDS.includes(D.defaults.color) ? D.defaults.color : FIELDS[0];
   ST.ox ??= FIELDS.includes(D.defaults.color) ? D.defaults.color : FIELDS[0];
@@ -112,7 +113,7 @@ function colorer(field, runs) {
   const num = vs.length > 12 && vs.every(v => typeof v === "number");
   if (!num) { const order = (D.fieldVals[field] || vs).filter(v => vs.includes(v === "null" ? null : v) || vs.includes(v));
     const map = new Map(order.map((v,i) => [String(v), PAL[i % PAL.length]]));
-    return {f: r => map.get(String(r.config[field] ?? "null")) || "#999", legend: [...map].map(([v,c]) => [v,c])}; }
+    return {f: r => map.get(String(r.config[field] ?? "null")) || "#999", legend: [...map].map(([v,c]) => [valText(field, v),c])}; }
   const lo = Math.min(...vs), hi = Math.max(...vs), lg = lo > 0 && hi / lo > 20;
   const t = v => lg ? (Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo)) : (v-lo)/((hi-lo)||1);
   const ramp = x => { const a=[[59,82,139],[33,145,140],[94,201,98],[253,231,37]], s=Math.min(2.999,Math.max(0,x)*3), i=Math.floor(s), u=s-i; return `rgb(${a[i].map((c,j)=>Math.round(c+(a[i+1][j]-c)*u)).join(",")})`; };
@@ -121,8 +122,20 @@ function colorer(field, runs) {
 
 // ---------- canvas plot ----------
 function niceTicks(lo, hi, n=5) { const span=hi-lo||1, s=Math.pow(10, Math.floor(Math.log10(span/n))), m=[1,2,5,10].find(m=>span/(s*m)<=n)*s; const t=[]; for (let v=Math.ceil(lo/m)*m; v<=hi+1e-12; v+=m) t.push(+v.toPrecision(12)); return t; }
+// ---------- plain-language labels (glossary from the project config) ----------
+let G = {exact:{}, terms:{}, values:{}};
+const toks = k => String(k).split(/::|[\/: ]+/).filter(Boolean);
+function exactHit(k) { if (G.exact[k]) return G.exact[k];
+  for (const [p, v] of Object.entries(G.exact)) if (p.includes("*") && new RegExp("^" + p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$").test(k)) return v; return null; }
+function nice(k) { const h = exactHit(k); if (h) return Array.isArray(h) ? h[0] : h;
+  const t = toks(k).map(x => { const v = G.terms[x] || G.exact[x]; return v ? (Array.isArray(v) ? v[0] : v) : x; }); return t.join(" "); }
+function about(k) { const h = exactHit(k); if (h && Array.isArray(h) && h[1]) return h[1];
+  const parts = toks(k).map(x => G.terms[x] || G.exact[x]).filter(v => Array.isArray(v) && v[1]).map(v => `${v[0]}: ${v[1]}.`); return parts.join(" "); }
+const optText = o => { const n = nice(o); return n === o ? o : `${n}  [${o}]`; };
+const valText = (field, v) => { const m = (G.values[field] || {})[String(v)]; return m ? `${v} = ${m}` : String(v); };
+
 function fmt(v) { if (v === null || v === undefined) return "–"; const a=Math.abs(v); return (a!==0 && (a<1e-3||a>=1e5)) ? v.toExponential(2) : +v.toPrecision(4) + ""; }
-function plot(wrap, {series, logx=false, logy=false, xlabel="", ylabel="", kind="line", height=360, xcats=null, vline=null}) {
+function plot(wrap, {series, logx=false, logy=false, xlabel="", ylabel="", kind="line", height=360, xcats=null, vline=null, xlim=null}) {
   wrap.replaceChildren(); const cv = el("canvas"), tip = el("div", {className:"tip"}); wrap.append(cv, tip);
   const W = wrap.clientWidth || 600, H = height, dpr = devicePixelRatio || 1; cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H+"px";
   const g = cv.getContext("2d"); g.scale(dpr, dpr);
@@ -130,6 +143,7 @@ function plot(wrap, {series, logx=false, logy=false, xlabel="", ylabel="", kind=
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
   for (const s of series) for (let i=0;i<s.x.length;i++) { const a=tx(s.x[i]), b=ty(s.y[i]); if (s.y[i]===null||!isFinite(a)||!isFinite(b)) continue; x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b); }
   if (!isFinite(x0)) { g.fillStyle=css("--muted"); g.font="13px system-ui"; g.fillText("no data for this selection", 20, 30); return; }
+  if (xlim) { const a=tx(xlim[0]), b=tx(xlim[1]); if (isFinite(a) && isFinite(b) && b > a) { x0=a; x1=b; } }
   if (x1===x0) {x0-=1;x1+=1;} if (y1===y0) {y0-=Math.abs(y0)*0.1||1; y1+=Math.abs(y1)*0.1||1;}
   const py=(y1-y0)*0.04; y0-=py; y1+=py; if (xcats) { x0=-0.6; x1=xcats.length-0.4; } else if (kind==="scatter") { const px=(x1-x0)*0.05; x0-=px; x1+=px; }
   const L=58,R=12,T=10,Bm=38, X=v=>L+(v-x0)/(x1-x0)*(W-L-R), Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-Bm);
@@ -163,15 +177,16 @@ function pick(name) { if (!ST.picked.includes(name)) ST.picked = [...ST.picked, 
 function flash(t) { const n=el("div",{className:"note"},t); $("#view").prepend(n); setTimeout(()=>n.remove(), 1800); }
 
 // ---------- sidebar ----------
-function sel(label, opts, val, on) {
+function sel(label, opts, val, on, plain=false) {
   // dropdown plus previous/next buttons; with the dropdown focused, left/right arrow keys also step through the options
   const go = v => { on(v); save(); render(); };
-  const s = el("select",{onchange:e=>go(e.target.value), title:"left/right arrow keys step through the options"}, ...opts.map(o => el("option",{value:o, selected:o===val}, o)));
+  const s = el("select",{onchange:e=>go(e.target.value), title:"left/right arrow keys step through the options"}, ...opts.map(o => el("option",{value:o, selected:o===val}, plain ? o : optText(o))));
   const step = d => { if (!opts.length) return; const i = Math.max(0, opts.indexOf(val)); go(opts[(i + d + opts.length) % opts.length]); };
   s.onkeydown = e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); STEPFOCUS = label; step(e.key === "ArrowRight" ? 1 : -1); } };
   if (STEPFOCUS === label) setTimeout(() => { s.focus(); STEPFOCUS = null; }, 0);
   const b = (txt, d, t) => el("button",{className:"tb", title:t, onclick:()=>step(d), style:"padding:4px 9px"}, txt);
-  return [el("label",{className:"f"}, `${label} (${opts.length})`), el("div",{style:"display:flex;gap:6px"}, b("◀",-1,"previous"), s, b("▶",1,"next"))];
+  const d = plain ? "" : about(val);
+  return [el("label",{className:"f"}, `${label} (${opts.length})`), el("div",{style:"display:flex;gap:6px"}, b("◀",-1,"previous"), s, b("▶",1,"next")), d ? el("div",{className:"small", style:"margin-top:4px"}, d) : el("span")];
 }
 let STEPFOCUS = null;
 // which config fields vary within a set of runs; the rest are listed once under the plot
@@ -182,7 +197,7 @@ function split(runs) {
 }
 function sameNote(runs, same) {
   if (!runs.length || !same.length) return el("span");
-  const txt = same.map(([k,v]) => `${k} = ${v}`).join(" · ");
+  const txt = same.map(([k,v]) => `${nice(k)} = ${valText(k, v)}`).join(" · ");
   return el("details",{style:"margin-top:8px"}, el("summary",{className:"small"}, `${same.length} settings are the same for all ${runs.length} runs shown (not offered as options)`), el("div",{className:"small", style:"padding-top:4px"}, txt));
 }
 function keep(cur, opts) { return opts.includes(cur) ? cur : (opts[0] ?? "(none)"); }
@@ -194,8 +209,8 @@ function filters() {
   for (const k of FIELDS) { const cur = ST.filt[k] || [];
     const base = RUNS.filter(r => pass(r, k)), vs = D.fieldVals[k].filter(v => base.some(r => String(r.config[k] ?? "null") === String(v)));
     if (vs.length > 80 || (vs.length < 2 && !cur.length)) continue;
-    box.append(el("details", {open: cur.length>0}, el("summary",{}, `${k}${cur.length?` (${cur.length})`:""}`),
-      el("div",{className:"opts"}, ...vs.map(v => el("label",{}, el("input",{type:"checkbox", checked:cur.includes(String(v)), onchange:e=>{ const s=new Set(ST.filt[k]||[]); e.target.checked?s.add(String(v)):s.delete(String(v)); ST.filt[k]=[...s]; save(); render(); }}), " "+v)))));
+    box.append(el("details", {open: cur.length>0}, el("summary",{title:about(k) || k}, `${nice(k)}${cur.length?` (${cur.length})`:""}`),
+      el("div",{className:"opts"}, ...vs.map(v => el("label",{}, el("input",{type:"checkbox", checked:cur.includes(String(v)), onchange:e=>{ const s=new Set(ST.filt[k]||[]); e.target.checked?s.add(String(v)):s.delete(String(v)); ST.filt[k]=[...s]; save(); render(); }}), " "+valText(k, v))))));
   }
   box.append(el("div",{className:"row"}, el("button",{className:"tb", onclick:()=>{ST.filt={}; ST.search=""; save(); render();}}, "clear filters")));
   return box;
@@ -219,13 +234,19 @@ function curves() {
     if (isProf) {}
     else if (ST.xmode === "steps since start") x = x.map(v => v - r.offset);
     else if (ST.xmode.startsWith("step / ")) { const e = r.outcomes[ST.xmode.slice(7)]; if (!e) continue; x = x.map(v => v / e); }
-    series.push({x, y:s.y, color:C.f(r), label:r.name, run:r.name, extra:`${ST.color}: ${r.config[ST.color]}`}); }
+    series.push({x, y:s.y, color:C.f(r), label:r.name, run:r.name, extra:`${nice(ST.color)}: ${valText(ST.color, r.config[ST.color])}`}); }
+  let xlim = null;
+  if (!isProf) { let a = Infinity, b = -Infinity;
+    for (const r of shown) { let x = r.main.step; if (ST.xmode === "steps since start") x = x.map(v => v - r.offset);
+      else if (ST.xmode.startsWith("step / ")) { const e = r.outcomes[ST.xmode.slice(7)]; if (!e) continue; x = x.map(v => v / e); }
+      for (const v of x) if (v !== null && (!ST.logx || v > 0)) { a = Math.min(a, v); b = Math.max(b, v); } }
+    if (isFinite(a)) xlim = [a, b]; }
   const w = el("div",{className:"plotwrap"}), card = el("div",{className:"card"},
     el("div",{className:"small"}, `${series.length} of ${runs.length} matching runs plotted${runs.length>300?" (first 300)":""} · hover for run, click to add it to Run detail`), w,
     el("div",{className:"legend"}, ...C.legend.map(([v,c]) => el("span",{}, el("i",{style:`background:${c}`}), v))), sameNote(shown, same));
   $("#view").replaceChildren(card);
   if (isProf) card.prepend(el("div",{className:"small"}, `profile: x = ${ST.metric.split("::")[0].split(":")[1]} (not training steps; the x-axis setting is ignored)`));
-  plot(w, {series, logx:ST.logx, logy:ST.logy, xlabel: isProf ? ST.metric.split("::")[0].split(":")[1] : ST.xmode, ylabel:ST.metric, vline: (!isProf && ST.xmode.startsWith("step / ")) ? 1 : null, height: Math.max(320, Math.min(560, innerHeight-260))});
+  plot(w, {series, logx:ST.logx, logy:ST.logy, xlabel: isProf ? nice(ST.metric.split("::")[0].split(":")[1]) : nice(ST.xmode), ylabel:nice(ST.metric), vline: (!isProf && ST.xmode.startsWith("step / ")) ? 1 : null, xlim, height: Math.max(320, Math.min(560, innerHeight-260))});
 }
 
 function outcome() {
@@ -239,12 +260,12 @@ function outcome() {
     el("p",{className:"small"}, "Runs where the outcome never happened (e.g. never grokked) are left out; their count is shown above the plot."), filters());
   const C = colorer(ST.ocolor, runs), numx = runs.every(r => typeof r.config[ST.ox] === "number");
   const cats = numx ? null : [...new Set(runs.map(r => String(r.config[ST.ox])))].sort();
-  const series = runs.map(r => ({x:[numx ? r.config[ST.ox] : cats.indexOf(String(r.config[ST.ox])) + (Math.random()-0.5)*0.3], y:[r.outcomes[ST.oy]], color:C.f(r), label:r.name, run:r.name, extra:`${ST.ocolor}: ${r.config[ST.ocolor]}`}));
+  const series = runs.map(r => ({x:[numx ? r.config[ST.ox] : cats.indexOf(String(r.config[ST.ox])) + (Math.random()-0.5)*0.3], y:[r.outcomes[ST.oy]], color:C.f(r), label:r.name, run:r.name, extra:`${nice(ST.ocolor)}: ${valText(ST.ocolor, r.config[ST.ocolor])}`}));
   const never = filtered().filter(r => r.outcomes[ST.oy] === null).length;
   const w = el("div",{className:"plotwrap"});
   $("#view").replaceChildren(el("div",{className:"card"}, el("div",{className:"small"}, `${runs.length} runs · ${never} where "${ST.oy}" never happened · click a point to add the run to Run detail`), w,
     el("div",{className:"legend"}, ...C.legend.map(([v,c]) => el("span",{}, el("i",{style:`background:${c}`}), v))), sameNote(withY, same)));
-  plot(w, {series, kind:"scatter", logx:ST.ologx && numx, logy:ST.ology, xlabel:ST.ox, ylabel:ST.oy, xcats:cats, height: Math.max(320, Math.min(560, innerHeight-260))});
+  plot(w, {series, kind:"scatter", logx:ST.ologx && numx, logy:ST.ology, xlabel:nice(ST.ox), ylabel:nice(ST.oy), xcats:cats, height: Math.max(320, Math.min(560, innerHeight-260))});
 }
 
 function detail() {
@@ -259,12 +280,16 @@ function detail() {
     ...Object.entries(r.profiles||{}).flatMap(([p,e]) => Object.keys(e.series).map(k=>p+"::"+k))]))];
   const keys = [...new Set(P.flatMap(r => Object.keys(r.config)))].filter(k => new Set(P.map(r => String(r.config[k]))).size > 1).sort();
   const tbl = el("table",{}, el("tr",{}, el("th",{},"field"), ...P.map((r,i) => el("th",{style:`color:${PAL[i]}`}, r.name))),
-    ...keys.map(k => el("tr",{}, el("td",{},k), ...P.map(r => el("td",{}, String(r.config[k] ?? "–"))))),
-    ...D.outcomeNames.filter(k => !k.startsWith("min ") && !k.startsWith("max ")).map(k => el("tr",{}, el("td",{},el("i",{},k)), ...P.map(r => el("td",{}, fmt(r.outcomes[k]))))));
+    ...keys.map(k => el("tr",{}, el("td",{title:k},nice(k)), ...P.map(r => el("td",{}, String(r.config[k] ?? "–"))))),
+    ...D.outcomeNames.filter(k => !k.startsWith("min ") && !k.startsWith("max ") && P.some(r => r.outcomes[k] !== undefined)).map(k => el("tr",{}, el("td",{title:k},el("i",{},nice(k))), ...P.map(r => el("td",{}, fmt(r.outcomes[k]))))));
   const grid = el("div",{className:"grid"});
   $("#view").replaceChildren(el("div",{className:"card", style:"overflow:auto;margin-bottom:12px"}, el("div",{className:"small"},"config fields that differ, then outcomes"), tbl, sameNote(P, split(P)[1])), grid);
-  for (const m of names) { const w = el("div",{className:"plotwrap"}); grid.append(el("div",{className:"card"}, el("h3",{},m), w));
-    plot(w, {series: P.map((r,i) => { const s = seriesOf(r, m); return s ? {x:s.x, y:s.y, color:PAL[i], label:r.name, width:1.6, alpha:0.9} : null; }).filter(Boolean), logy:ST.logy, xlabel: m.includes("::") ? m.split("::")[0].split(":")[1] : "step", ylabel:"", height:200}); }
+  let xa = Infinity, xb = -Infinity;
+  for (const r of P) for (const st of [r.main.step, ...Object.values(r.extra).map(e => e.step)]) for (const v of st) if (v !== null) { xa = Math.min(xa, v); xb = Math.max(xb, v); }
+  const xlim = isFinite(xa) ? [xa, xb] : null;
+  grid.before(el("div",{className:"small", style:"margin:0 0 8px"}, `All step panels share one x range (${fmt(xa)} to ${fmt(xb)}), so the same step is at the same place in every panel.`));
+  for (const m of names) { const w = el("div",{className:"plotwrap"}); grid.append(el("div",{className:"card"}, el("h3",{title:about(m)}, nice(m)), el("div",{className:"small"}, m), w));
+    plot(w, {series: P.map((r,i) => { const s = seriesOf(r, m); return s ? {x:s.x, y:s.y, color:PAL[i], label:r.name, width:1.6, alpha:0.9} : null; }).filter(Boolean), logy:ST.logy, xlabel: m.includes("::") ? nice(m.split("::")[0].split(":")[1]) : "step", ylabel:"", height:200, xlim: m.includes("::") ? null : xlim}); }
 }
 
 // ---------- sweeps: 2-D (checkpoint x k) arrays ----------
@@ -273,7 +298,7 @@ function sweeps() {
   ST.sweep = D.sweeps.includes(ST.sweep) ? ST.sweep : D.sweeps[0];
   const [wk, key] = ST.sweep.split("::"), have = filtered().filter(r => r.sweeps && r.sweeps[wk] && r.sweeps[wk].series[key]);
   if (!have.find(r => r.name === ST.srun)) ST.srun = have.length ? have[0].name : null;
-  $("#side").replaceChildren(...sel("sweep (file:axis :: array)", D.sweeps, ST.sweep, v=>ST.sweep=v), ...sel("run", have.map(r=>r.name), ST.srun, v=>ST.srun=v),
+  $("#side").replaceChildren(...sel("sweep (file:axis :: array)", D.sweeps, ST.sweep, v=>ST.sweep=v), ...sel("run", have.map(r=>r.name), ST.srun, v=>ST.srun=v, true),
     el("div",{className:"row"}, check("log colour", !!ST.slog, v=>ST.slog=v)),
     el("p",{className:"small"}, "Heatmap: one column per saved checkpoint (equal width, labelled by step), one row per k. Below: the value against k at the checkpoint under the slider."), filters());
   const r = have.find(r => r.name === ST.srun);
@@ -314,7 +339,7 @@ function layers() {
   const Ls = D.layers, Lr = Ls[Math.min(ST.layer, Ls.length-1)], n = Lr.frames.length; ST.frame = Math.min(ST.frame, n-1);
   const fr = Lr.frames[ST.frame];
   const slider = el("input",{type:"range", min:0, max:n-1, value:ST.frame, style:"width:100%", oninput:e=>{ST.frame=+e.target.value; draw();}});
-  $("#side").replaceChildren(...sel("run", Ls.map(l=>l.run), Lr.run, v=>{ST.layer=Ls.findIndex(l=>l.run===v); ST.frame=0;}),
+  $("#side").replaceChildren(...sel("run", Ls.map(l=>l.run), Lr.run, v=>{ST.layer=Ls.findIndex(l=>l.run===v); ST.frame=0;}, true),
     el("label",{className:"f"},"checkpoint"), slider, el("div",{className:"row"},
       el("button",{className:"tb", onclick:()=>{ if (PLAY) {clearInterval(PLAY); PLAY=null;} else PLAY=setInterval(()=>{ST.frame=(ST.frame+1)%n; slider.value=ST.frame; draw();}, 120); }}, "play / pause"),
       el("span",{className:"small", id:"stepl"}, "")),

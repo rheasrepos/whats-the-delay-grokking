@@ -22,6 +22,7 @@ DEFAULT = {
     "exclude_npz": [],                # file-name globs left out of the page (still on disk), e.g. old versions
     "profile_x": ["alphas"],          # 1-D arrays used as an x axis for 'profiles' (curves not over training steps)
     "sweep_axes": ["ks"],             # 1-D arrays used as the second axis of 2-D (step x k) 'sweeps'
+    "relative_steps": [],             # extra .npz stems whose 'step' counts from the run's start; shifted to absolute steps
     "scalars": True,                  # 0-d numbers in any .npz become per-run outcomes '<file>/<key>'
 }
 
@@ -144,6 +145,9 @@ def load_runs(root, cfg):
             if v == "missing": continue
             out[k] = v
             if v is not None: out[f"{k} since start"] = v - (off if isinstance(off, (int, float)) else 0)
+        if isinstance(off, (int, float)):
+            for stem in cfg["relative_steps"]:
+                if stem in extra: extra[stem]["step"] = [None if v is None else v + off for v in extra[stem]["step"]]
         out.update(scal)
         runs.append(dict(name=name, config=conf, main=S, extra=extra, profiles=profiles, sweeps=sweeps, outcomes=out,
                          offset=off if isinstance(off, (int, float)) else 0))
