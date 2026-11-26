@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "runviz"
+version = "0.1.0"
+description = "Self-contained HTML dashboard for comparing training runs across hyperparameters"
+requires-python = ">=3.9"
+dependencies = ["numpy"]
+
+[tool.setuptools]
+packages = ["runviz"]
+
+[tool.setuptools.package-data]
+runviz = ["template.html"]

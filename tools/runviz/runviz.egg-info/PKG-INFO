@@ -1,0 +1,6 @@
+Metadata-Version: 2.4
+Name: runviz
+Version: 0.1.0
+Summary: Self-contained HTML dashboard for comparing training runs across hyperparameters
+Requires-Python: >=3.9
+Requires-Dist: numpy
