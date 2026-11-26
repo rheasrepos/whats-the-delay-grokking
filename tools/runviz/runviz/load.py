@@ -19,6 +19,10 @@ DEFAULT = {
     "max_str_len": 80,                # config strings longer than this are dropped
     "note": "",                       # banner text shown at the top of the page
     "hide_fields": ["name", "wall_s", "device"],   # config fields not offered as filters / colours
+    "exclude_npz": [],                # file-name globs left out of the page (still on disk), e.g. old versions
+    "profile_x": ["alphas"],          # 1-D arrays used as an x axis for 'profiles' (curves not over training steps)
+    "sweep_axes": ["ks"],             # 1-D arrays used as the second axis of 2-D (step x k) 'sweeps'
+    "scalars": True,                  # 0-d numbers in any .npz become per-run outcomes '<file>/<key>'
 }
 
 
@@ -68,6 +72,35 @@ def _series(path, m):
     return {"step": r(st), "series": {k: r(v) for k, v in S.items()}}
 
 
+def _r(a): return [None if not np.isfinite(x) else float(f"{x:.5g}") for x in np.asarray(a, float).ravel()]
+
+
+def _scan(path, cfg):
+    """Everything plottable in one extra .npz: step series, profiles over a non-step axis, 2-D sweeps, scalars."""
+    try: Z = np.load(path, allow_pickle=False); files = Z.files
+    except Exception: return None, {}, {}, {}
+    num = lambda k: np.issubdtype(Z[k].dtype, np.number)
+    try:
+        ser = _series(path, cfg["max_points"])
+        prof, sw, sc = {}, {}, {}
+        for xk in cfg["profile_x"]:
+            if xk in files and Z[xk].ndim == 1 and num(xk):
+                x = Z[xk]; ys = {k: _r(Z[k]) for k in files if k != xk and num(k) and Z[k].ndim == 1 and len(Z[k]) == len(x)}
+                if ys: prof[xk] = {"x": _r(x), "series": ys}
+        if "step" in files and Z["step"].ndim == 1:
+            st = np.asarray(Z["step"], float); o = np.argsort(st, kind="stable")
+            for ak in cfg["sweep_axes"]:
+                if ak in files and Z[ak].ndim == 1 and num(ak):
+                    m = len(Z[ak]); keys = [k for k in files if num(k) and Z[k].ndim == 2 and Z[k].shape == (len(st), m)]
+                    if keys: sw[ak] = {"step": _r(st[o]), "k": _r(Z[ak]), "series": {k: [_r(row) for row in np.asarray(Z[k], float)[o]] for k in keys}}
+        if cfg["scalars"]:
+            for k in files:
+                if num(k) and Z[k].ndim == 0 and np.isfinite(float(Z[k])): sc[k] = float(f"{float(Z[k]):.6g}")
+    except Exception:
+        return None, {}, {}, {}
+    return ser, prof, sw, sc
+
+
 def _event(step, series, spec):
     m = re.match(r"^\s*([^<>=]+?)\s*(>=|<=)\s*([-+0-9.eE]+)\s*$", spec)
     if not m or m.group(1) not in series: return "missing"
@@ -91,13 +124,16 @@ def load_runs(root, cfg):
             if mm: conf.update({f"name.{k}": v for k, v in mm.groupdict().items() if v is not None}); break
         S = _series(main, cfg["max_points"])
         if S is None: skipped += 1; continue
-        extra = {}
+        extra, profiles, sweeps, scal = {}, {}, {}, {}
         files = cfg["extra_npz"]
         names = [os.path.basename(f) for f in glob.glob(os.path.join(d, "*.npz"))] if files == "auto" else list(files)
         for f in names:
-            if f == cfg["main"] or not os.path.exists(os.path.join(d, f)): continue
-            E = _series(os.path.join(d, f), cfg["max_points"])
-            if E: extra[f[:-4]] = E
+            if f == cfg["main"] or any(fnmatch.fnmatch(f, g) for g in cfg["exclude_npz"]) or not os.path.exists(os.path.join(d, f)): continue
+            E, P, W, C = _scan(os.path.join(d, f), cfg); stem = f[:-4]
+            if E: extra[stem] = E
+            for xk, v in P.items(): profiles[f"{stem}:{xk}"] = v
+            for ak, v in W.items(): sweeps[f"{stem}:{ak}"] = v
+            scal.update({f"{stem}/{k}": v for k, v in C.items()})
         ev = {k: _event(S["step"], S["series"], v) for k, v in cfg["events"].items()}
         off = conf.get(cfg["time_offset_field"]) if cfg["time_offset_field"] else None
         out = {}
@@ -108,6 +144,7 @@ def load_runs(root, cfg):
             if v == "missing": continue
             out[k] = v
             if v is not None: out[f"{k} since start"] = v - (off if isinstance(off, (int, float)) else 0)
-        runs.append(dict(name=name, config=conf, main=S, extra=extra, outcomes=out,
+        out.update(scal)
+        runs.append(dict(name=name, config=conf, main=S, extra=extra, profiles=profiles, sweeps=sweeps, outcomes=out,
                          offset=off if isinstance(off, (int, float)) else 0))
     return runs, skipped

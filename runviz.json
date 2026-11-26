@@ -1,14 +1,33 @@
 {
   "title": "Grokking project: all runs",
-  "exclude": ["smoke*"],
+  "exclude": [
+    "smoke*"
+  ],
   "name_fields": [
     "^(?P<prefix>ct\\d+[a-z]*)_(?P<base>zp(?:mul)?\\d+_f\\d+_[^_]+_s\\d+)_f(?P<start>[\\d.]+)_(?P<cond>.+)$",
     "^(?P<prefix>ct\\d+[a-z]*)_(?P<base>zp(?:mul)?\\d+_f\\d+_[^_]+_s\\d+)_(?P<cond>.+)$",
     "^(?P<task>zp(?:mul)?)(?P<pp>\\d+)_f(?P<frac>\\d+)_(?P<wdtag>[^_]+)_s(?P<seedtag>\\d+)$"
   ],
   "time_offset_field": "start_step",
-  "events": {"t_mem": "train_acc>=0.99", "t_gen_clean": "test_acc_clean>=0.95", "t_gen_all": "test_acc>=0.99"},
-  "defaults": {"metric": "test_acc", "color": "wd", "outcome": "t_gen_clean since start"},
+  "events": {
+    "t_mem": "train_acc>=0.99",
+    "t_gen_clean": "test_acc_clean>=0.95",
+    "t_gen_all": "test_acc>=0.99"
+  },
+  "defaults": {
+    "metric": "test_acc",
+    "color": "wd",
+    "outcome": "t_gen_clean since start"
+  },
   "note": "EXPLORATORY VIEWER. Anything noticed here is post hoc: it becomes a result only through a rule fixed before running (notes/pipeline.md, rule 5). Old base runs have no test_acc_clean; their t_gen_clean is missing, not 'never'.",
-  "layers_caption": "Axes are FIXED over training: W_E/W_U use cos/sin of the final model's two strongest logit frequencies; the logit panel is read along the same waves (nothing fitted); the MLP axes are least-squares directions fitted on the final checkpoint, i.e. a fitted probe (Hewitt & Liang 2019), so MLP structure early in training is partly what that probe can see."
+  "layers_caption": "Axes are FIXED over training: W_E/W_U use cos/sin of the final model's two strongest logit frequencies; the logit panel is read along the same waves (nothing fitted); the MLP axes are least-squares directions fitted on the final checkpoint, i.e. a fitted probe (Hewitt & Liang 2019), so MLP structure early in training is partly what that probe can see.",
+  "exclude_npz": [
+    "laser_v*"
+  ],
+  "profile_x": [
+    "alphas"
+  ],
+  "sweep_axes": [
+    "ks"
+  ]
 }

@@ -78,7 +78,9 @@ async function boot() {
   for (const r of RUNS) for (const [k,v] of Object.entries(r.config)) (vals[k] ??= new Set()).add(v === null ? "null" : v);
   FIELDS = Object.keys(vals).filter(k => vals[k].size > 1).sort();
   D.fieldVals = Object.fromEntries(FIELDS.map(k => [k, [...vals[k]].sort((a,b)=> (typeof a==="number"&&typeof b==="number") ? a-b : String(a).localeCompare(String(b)))]));
-  D.metrics = [...new Set(RUNS.flatMap(r => [...Object.keys(r.main.series), ...Object.entries(r.extra).flatMap(([f,e]) => Object.keys(e.series).map(k => f+"/"+k))]))].sort();
+  D.metrics = [...new Set(RUNS.flatMap(r => [...Object.keys(r.main.series), ...Object.entries(r.extra).flatMap(([f,e]) => Object.keys(e.series).map(k => f+"/"+k)),
+    ...Object.entries(r.profiles||{}).flatMap(([p,e]) => Object.keys(e.series).map(k => p+"::"+k))]))].sort((a,b) => (a.includes("::")-b.includes("::")) || a.localeCompare(b));
+  D.sweeps = [...new Set(RUNS.flatMap(r => Object.entries(r.sweeps||{}).flatMap(([w,e]) => Object.keys(e.series).map(k => w+"::"+k))))].sort();
   D.outcomeNames = [...new Set(RUNS.flatMap(r => Object.keys(r.outcomes)))].sort();
   D.events = D.outcomeNames.filter(k => D.eventNames.includes(k));
   ST.metric ??= D.metrics.includes(D.defaults.metric) ? D.defaults.metric : D.metrics[0];
@@ -87,7 +89,8 @@ async function boot() {
   ST.oy ??= D.outcomeNames.includes(D.defaults.outcome) ? D.defaults.outcome : D.outcomeNames[0];
   ST.ocolor ??= ST.color;
   if (!D.metrics.includes(ST.metric)) ST.metric = D.metrics[0];
-  const tabs = [["curves","Curves"],["outcome","Hyperparameter → outcome"],["detail","Run detail"]].concat(D.layers.length ? [["layers","Layer explorer"]] : []);
+  const tabs = [["curves","Curves"],["outcome","Hyperparameter → outcome"],["detail","Run detail"]].concat(D.sweeps.length ? [["sweeps","Sweeps (step × k)"]] : [], D.layers.length ? [["layers","Layer explorer"]] : []);
+  D.tabKeys = tabs.map(t => t[0]);
   $("#tabs").replaceChildren(...tabs.map(([k,t]) => el("button", {className: ST.tab===k?"on":"", onclick: () => {ST.tab=k; save(); render();}}, t)));
   if (!tabs.find(t=>t[0]===ST.tab)) ST.tab = "curves";
   render(); addEventListener("resize", () => render());
@@ -95,6 +98,7 @@ async function boot() {
 
 // ---------- run data helpers ----------
 function seriesOf(r, m) {
+  if (m.includes("::")) { const [pk, k] = m.split("::"); const P = (r.profiles||{})[pk]; return P && P.series[k] ? {x:P.x, y:P.series[k], prof:pk.split(":")[1]} : null; }
   if (m.includes("/")) { const i=m.indexOf("/"), f=m.slice(0,i), k=m.slice(i+1); const e=r.extra[f]; return e && e.series[k] ? {x:e.step, y:e.series[k]} : null; }
   return r.main.series[m] ? {x:r.main.step, y:r.main.series[m]} : null;
 }
@@ -171,8 +175,8 @@ function filters() {
 }
 
 // ---------- views ----------
-function render() { if (!D) return; $("#tabs").querySelectorAll("button").forEach((b,i)=>b.className=(["curves","outcome","detail","layers"][i]===ST.tab)?"on":"");
-  ({curves, outcome, detail, layers})[ST.tab](); }
+function render() { if (!D) return; $("#tabs").querySelectorAll("button").forEach((b,i)=>b.className=(D.tabKeys[i]===ST.tab)?"on":"");
+  ({curves, outcome, detail, sweeps, layers})[ST.tab](); }
 
 function curves() {
   const runs = filtered(), shown = runs.filter(r => seriesOf(r, ST.metric)).slice(0, 300), C = colorer(ST.color, shown);
@@ -180,15 +184,18 @@ function curves() {
     ...sel("x axis", ["step","steps since start"].concat(D.events.map(e=>"step / "+e)), ST.xmode, v=>ST.xmode=v),
     el("div",{className:"row"}, check("log x", ST.logx, v=>ST.logx=v), check("log y", ST.logy, v=>ST.logy=v)), filters());
   const series = [];
+  const isProf = ST.metric.includes("::");
   for (const r of shown) { const s = seriesOf(r, ST.metric); let x = s.x;
-    if (ST.xmode === "steps since start") x = x.map(v => v - r.offset);
+    if (isProf) {}
+    else if (ST.xmode === "steps since start") x = x.map(v => v - r.offset);
     else if (ST.xmode.startsWith("step / ")) { const e = r.outcomes[ST.xmode.slice(7)]; if (!e) continue; x = x.map(v => v / e); }
     series.push({x, y:s.y, color:C.f(r), label:r.name, run:r.name, extra:`${ST.color}: ${r.config[ST.color]}`}); }
   const w = el("div",{className:"plotwrap"}), card = el("div",{className:"card"},
     el("div",{className:"small"}, `${series.length} of ${runs.length} matching runs plotted${runs.length>300?" (first 300)":""} · hover for run, click to add it to Run detail`), w,
     el("div",{className:"legend"}, ...C.legend.map(([v,c]) => el("span",{}, el("i",{style:`background:${c}`}), v))));
   $("#view").replaceChildren(card);
-  plot(w, {series, logx:ST.logx, logy:ST.logy, xlabel:ST.xmode, ylabel:ST.metric, vline: ST.xmode.startsWith("step / ") ? 1 : null, height: Math.max(320, Math.min(560, innerHeight-260))});
+  if (isProf) card.prepend(el("div",{className:"small"}, `profile: x = ${ST.metric.split("::")[0].split(":")[1]} (not training steps; the x-axis setting is ignored)`));
+  plot(w, {series, logx:ST.logx, logy:ST.logy, xlabel: isProf ? ST.metric.split("::")[0].split(":")[1] : ST.xmode, ylabel:ST.metric, vline: (!isProf && ST.xmode.startsWith("step / ")) ? 1 : null, height: Math.max(320, Math.min(560, innerHeight-260))});
 }
 
 function outcome() {
@@ -214,7 +221,8 @@ function detail() {
     el("div",{className:"row"}, check("log y", ST.logy, v=>ST.logy=v), el("button",{className:"tb", onclick:()=>{ST.picked=[]; save(); render();}}, "clear")), filters());
   const P = ST.picked.map(n => RUNS.find(r => r.name===n)).filter(Boolean);
   if (!P.length) { $("#view").replaceChildren(el("div",{className:"card"}, "Pick runs on the left, or click a line or point in the other tabs.")); return; }
-  const names = [...new Set(P.flatMap(r => [...Object.keys(r.main.series), ...Object.entries(r.extra).flatMap(([f,e]) => Object.keys(e.series).map(k=>f+"/"+k))]))];
+  const names = [...new Set(P.flatMap(r => [...Object.keys(r.main.series), ...Object.entries(r.extra).flatMap(([f,e]) => Object.keys(e.series).map(k=>f+"/"+k)),
+    ...Object.entries(r.profiles||{}).flatMap(([p,e]) => Object.keys(e.series).map(k=>p+"::"+k))]))];
   const keys = [...new Set(P.flatMap(r => Object.keys(r.config)))].filter(k => new Set(P.map(r => String(r.config[k]))).size > 1).sort();
   const tbl = el("table",{}, el("tr",{}, el("th",{},"field"), ...P.map((r,i) => el("th",{style:`color:${PAL[i]}`}, r.name))),
     ...keys.map(k => el("tr",{}, el("td",{},k), ...P.map(r => el("td",{}, String(r.config[k] ?? "–"))))),
@@ -222,7 +230,48 @@ function detail() {
   const grid = el("div",{className:"grid"});
   $("#view").replaceChildren(el("div",{className:"card", style:"overflow:auto;margin-bottom:12px"}, el("div",{className:"small"},"config fields that differ, then outcomes"), tbl), grid);
   for (const m of names) { const w = el("div",{className:"plotwrap"}); grid.append(el("div",{className:"card"}, el("h3",{},m), w));
-    plot(w, {series: P.map((r,i) => { const s = seriesOf(r, m); return s ? {x:s.x, y:s.y, color:PAL[i], label:r.name, width:1.6, alpha:0.9} : null; }).filter(Boolean), logy:ST.logy, xlabel:"step", ylabel:"", height:200}); }
+    plot(w, {series: P.map((r,i) => { const s = seriesOf(r, m); return s ? {x:s.x, y:s.y, color:PAL[i], label:r.name, width:1.6, alpha:0.9} : null; }).filter(Boolean), logy:ST.logy, xlabel: m.includes("::") ? m.split("::")[0].split(":")[1] : "step", ylabel:"", height:200}); }
+}
+
+// ---------- sweeps: 2-D (checkpoint x k) arrays ----------
+function ramp(x) { const a=[[59,82,139],[33,145,140],[94,201,98],[253,231,37]], s=Math.min(2.999,Math.max(0,x)*3), i=Math.floor(s), u=s-i; return `rgb(${a[i].map((c,j)=>Math.round(c+(a[i+1][j]-c)*u)).join(",")})`; }
+function sweeps() {
+  ST.sweep = D.sweeps.includes(ST.sweep) ? ST.sweep : D.sweeps[0];
+  const [wk, key] = ST.sweep.split("::"), have = filtered().filter(r => r.sweeps && r.sweeps[wk] && r.sweeps[wk].series[key]);
+  if (!have.find(r => r.name === ST.srun)) ST.srun = have.length ? have[0].name : null;
+  $("#side").replaceChildren(...sel("sweep (file:axis :: array)", D.sweeps, ST.sweep, v=>ST.sweep=v), ...sel("run", have.map(r=>r.name), ST.srun, v=>ST.srun=v),
+    el("div",{className:"row"}, check("log colour", !!ST.slog, v=>ST.slog=v)),
+    el("p",{className:"small"}, "Heatmap: one column per saved checkpoint (equal width, labelled by step), one row per k. Below: the value against k at the checkpoint under the slider."), filters());
+  const r = have.find(r => r.name === ST.srun);
+  if (!r) { $("#view").replaceChildren(el("div",{className:"card"}, "No run with this sweep matches the filters.")); return; }
+  const W_ = r.sweeps[wk], M = W_.series[key], st = W_.step, ks = W_.k, nT = st.length, nK = ks.length;
+  ST.scol = Math.min(ST.scol ?? nT-1, nT-1);
+  const tv = v => (ST.slog ? (v > 0 ? Math.log10(v) : NaN) : v);
+  let lo = Infinity, hi = -Infinity; for (const row of M) for (const v of row) { const t = tv(v); if (v !== null && isFinite(t)) { lo = Math.min(lo,t); hi = Math.max(hi,t); } }
+  const cv = el("canvas"), tip = el("div",{className:"tip"}), wrap = el("div",{className:"plotwrap"}, cv, tip);
+  const slider = el("input",{type:"range", min:0, max:nT-1, value:ST.scol, style:"width:100%", oninput:e=>{ST.scol=+e.target.value; drawSlice(); drawHeat();}});
+  const sw = el("div",{className:"plotwrap"});
+  $("#view").replaceChildren(el("div",{className:"card"}, el("h3",{}, `${r.name} · ${ST.sweep}`), wrap,
+    el("div",{className:"legend"}, el("span",{}, el("i",{style:`background:${ramp(0)}`}), fmt(ST.slog?10**lo:lo)), el("span",{}, el("i",{style:`background:${ramp(1)}`}), fmt(ST.slog?10**hi:hi)+(ST.slog?" (log colour)":"")))),
+    el("div",{style:"height:12px"}), el("div",{className:"card"}, el("div",{className:"small",id:"slab"}), slider, sw));
+  function drawHeat() {
+    const Wd = wrap.clientWidth || 600, H = 320, dpr = devicePixelRatio||1, L=58, R=10, T=8, Bm=34; cv.width=Wd*dpr; cv.height=H*dpr; cv.style.height=H+"px";
+    const g = cv.getContext("2d"); g.scale(dpr,dpr); const cw=(Wd-L-R)/nT, ch=(H-T-Bm)/nK;
+    for (let i=0;i<nT;i++) for (let j=0;j<nK;j++) { const v=M[i][j], t=tv(v); g.fillStyle = (v===null||!isFinite(t)) ? css("--grid") : ramp((t-lo)/((hi-lo)||1)); g.fillRect(L+i*cw, T+(nK-1-j)*ch, Math.ceil(cw), Math.ceil(ch)); }
+    g.strokeStyle=css("--ink"); g.lineWidth=1.5; g.strokeRect(L+ST.scol*cw, T, Math.max(cw,1.5), H-T-Bm);
+    g.fillStyle=css("--muted"); g.font="11px system-ui"; g.textAlign="right";
+    for (let j=0;j<nK;j+=Math.max(1,Math.ceil(nK/8))) g.fillText(fmt(ks[j]), L-6, T+(nK-1-j+0.5)*ch+4);
+    g.textAlign="center"; for (let i=0;i<nT;i+=Math.max(1,Math.ceil(nT/7))) g.fillText(fmt(st[i]), L+(i+0.5)*cw, H-Bm+15);
+    g.fillText("step (one column per checkpoint)", (L+Wd-R)/2, H-4); g.save(); g.translate(12,(T+H-Bm)/2); g.rotate(-Math.PI/2); g.fillText(wk.split(":")[1], 0, 0); g.restore();
+    cv.onmousemove = e => { const b=cv.getBoundingClientRect(), i=Math.floor((e.clientX-b.left-L)/cw), j=nK-1-Math.floor((e.clientY-b.top-T)/ch);
+      if (i<0||i>=nT||j<0||j>=nK) { tip.style.display="none"; return; }
+      tip.innerHTML=`step ${fmt(st[i])} · ${wk.split(":")[1]} ${fmt(ks[j])}<br>${key}: ${fmt(M[i][j])}`; tip.style.display="block"; tip.style.left=Math.min(e.clientX-b.left+12, Wd-150)+"px"; tip.style.top=(e.clientY-b.top-10)+"px"; };
+    cv.onmouseleave = () => tip.style.display="none";
+    cv.onclick = e => { const b=cv.getBoundingClientRect(), i=Math.floor((e.clientX-b.left-L)/cw); if (i>=0&&i<nT) { ST.scol=i; slider.value=i; drawSlice(); drawHeat(); } };
+  }
+  function drawSlice() { $("#slab").textContent = `value against ${wk.split(":")[1]} at step ${fmt(st[ST.scol])} (click the heatmap or drag the slider)`;
+    plot(sw, {series:[{x:ks, y:M[ST.scol], color:PAL[0], label:`step ${st[ST.scol]}`, width:1.8}], kind:"line", logy:ST.slog, xlabel:wk.split(":")[1], ylabel:key, height:220}); }
+  drawHeat(); drawSlice();
 }
 
 // ---------- layer explorer ----------
