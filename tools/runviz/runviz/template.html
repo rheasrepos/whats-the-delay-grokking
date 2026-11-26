@@ -30,7 +30,16 @@ details summary{cursor:pointer;font-size:13px}
 details .opts{max-height:180px;overflow:auto;padding:4px 0 2px 4px;font-size:12.5px}
 details .opts label{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .small{font-size:12px;color:var(--muted)}
-canvas{width:100%;display:block}
+canvas{width:100%;display:block;border-radius:6px}
+.ctx{display:grid;grid-template-columns:1fr;gap:6px;margin:4px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ctx .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ctx .what{font-size:15px;font-weight:600}
+.ctx .formula{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:pre-wrap}
+.strip{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}
+.strip span.b{padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.strip span.b.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.strip span.a{color:var(--muted)}
+optgroup{font-weight:600}
 .plotwrap{position:relative}
 .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:2}
 .legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:8px}
@@ -59,6 +68,7 @@ const B64 = "__DATA__";
 const PAL = ["#3a5bd9","#d9483a","#2f9e6b","#c98a12","#8a4fd0","#1a9bb0","#d04f98","#6d7a1c","#7a5230","#4d6680","#e07b39","#5aa1e3"];
 const $ = (s, r=document) => r.querySelector(s), el = (t, a={}, ...k) => {const e=document.createElement(t); for (const [x,v] of Object.entries(a)) (x in e && x!=="style") ? e[x]=v : e.setAttribute(x,v); k.flat().forEach(c=>e.append(c)); return e;};
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const PC = {bg:"#ffffff", ink:"#2a2a2e", muted:"#5f5f66", grid:"#e8e8ea", none:"#f0f0f2"};   // plot colours: always a white background
 let D, RUNS, FIELDS = [], ST = {tab:"curves", metric:null, color:null, xmode:"step", xevent:null, logx:false, logy:false, filt:{}, search:"",
   ox:null, oy:null, ocolor:null, ologx:false, ology:false, picked:[], layer:0, frame:0};
 try { const s = JSON.parse(localStorage.getItem("runviz:" + document.title) || "{}"); Object.assign(ST, s, {picked: s.picked || []}); } catch(e) {}
@@ -134,27 +144,57 @@ function about(k) { const h = exactHit(k); if (h && Array.isArray(h) && h[1]) re
 const optText = o => { const n = nice(o); return n === o ? o : `${n}  [${o}]`; };
 const valText = (field, v) => { const m = (G.values[field] || {})[String(v)]; return m ? `${v} = ${m}` : String(v); };
 
+
+// ---------- "what am I looking at": model part, stage of training, formula, data source ----------
+const PARTS = [["tokens","input a, b, ="],["embed","W_E embedding (+ position)"],["attn","attention"],["mlp","MLP: W_in → ReLU → W_out"],["unembed","W_U readout"],["output","logits → answer"]];
+const STAGES = [["init","initialisation"],["mem","memorise (t_mem)"],["plateau","plateau"],["edit","edit at the cut (start step)"],["rememo","re-memorise"],["grok","grok (t_gen)"],["after","after the grok"]];
+function lookup(table, k) { const T = G[table] || {}; if (T[k] !== undefined) return T[k]; for (const x of toks(k)) if (T[x] !== undefined) return T[x]; return undefined; }
+function partsOf(k) { const P = G.parts || {}, s = new Set(); if (P[k]) P[k].forEach(x => s.add(x)); else toks(k).forEach(x => (P[x] || []).forEach(y => s.add(y))); return s; }
+function sourceOf(k) { const F = G.files || {}; const stem = k.includes("::") ? k.split("::")[0].split(":")[0] : (k.includes("/") ? k.split("/")[0] : null);
+  if (stem && F[stem]) return `${stem}.npz, ${F[stem]}`; if (stem && !k.startsWith("final") && !k.startsWith("max") && !k.startsWith("min")) return `${stem}.npz`; return F._main || "metrics.npz (written during training by train.py)"; }
+function ctxPanel(k, {stages=null, runs=null, role="plotted"} = {}) {
+  if (!k) return el("span");
+  const parts = partsOf(k), st = new Set(stages || lookup("stages", k) || []), f = lookup("formula", k), n = runs ? runs.length : null;
+  const strip = (items, on, sep) => el("div",{className:"strip"}, ...items.flatMap(([id, txt], i) => [i ? el("span",{className:"a"}, sep) : "", el("span",{className:"b" + (on.has(id) ? " on" : "")}, txt)]).filter(Boolean));
+  return el("div",{className:"ctx"},
+    el("div",{}, el("div",{className:"lbl"}, `${role}`), el("div",{className:"what"}, nice(k)), el("div",{className:"small"}, about(k) || `raw name: ${k}`)),
+    f ? el("div",{}, el("div",{className:"lbl"}, "formula"), el("div",{className:"formula"}, f)) : el("span"),
+    el("div",{}, el("div",{className:"lbl"}, "where in the model"), strip(PARTS, parts, "→"), parts.size ? el("span") : el("div",{className:"small"}, "the whole model / training run (not one part)")),
+    el("div",{}, el("div",{className:"lbl"}, "where in training"), strip(STAGES, st.size ? st : new Set(STAGES.map(s => s[0])), "·"), el("div",{className:"small"}, st.size ? "the highlighted stage(s)" : "measured over the whole run (all stages highlighted)")),
+    el("div",{}, el("div",{className:"lbl"}, "data"), el("div",{className:"small"}, `${sourceOf(k)} · raw name: ${k}` + (n !== null ? ` · ${n} runs have it` : ""))));
+}
+function groupOf(k) { const p = partsOf(k); if (k.includes("::")) return "profiles (not over training steps)";
+  for (const [id, txt] of [["embed","embedding W_E"],["attn","attention"],["mlp","MLP"],["unembed","readout W_U"]]) if (p.has(id)) return txt;
+  if (p.has("output")) return "output: losses and accuracies"; return "other"; }
+function selG(label, opts, val, on) {   // like sel, but options grouped by model part
+  const order = ["output: losses and accuracies","embedding W_E","attention","MLP","readout W_U","other","profiles (not over training steps)"];
+  const by = {}; for (const o of opts) (by[groupOf(o)] ??= []).push(o);
+  const flat = order.flatMap(g => by[g] || []); const out = sel(label, flat, val, on);
+  const s = out[1].querySelector("select"); s.replaceChildren(...order.filter(g => by[g]).map(g => el("optgroup",{label:g}, ...by[g].map(o => el("option",{value:o, selected:o===val}, optText(o))))));
+  return out;
+}
+
 function fmt(v) { if (v === null || v === undefined) return "–"; const a=Math.abs(v); return (a!==0 && (a<1e-3||a>=1e5)) ? v.toExponential(2) : +v.toPrecision(4) + ""; }
 function plot(wrap, {series, logx=false, logy=false, xlabel="", ylabel="", kind="line", height=360, xcats=null, vline=null, xlim=null}) {
   wrap.replaceChildren(); const cv = el("canvas"), tip = el("div", {className:"tip"}); wrap.append(cv, tip);
   const W = wrap.clientWidth || 600, H = height, dpr = devicePixelRatio || 1; cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H+"px";
-  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.fillStyle = PC.bg; g.fillRect(0, 0, W, H);
   const tx = v => logx ? (v > 0 ? Math.log10(v) : NaN) : v, ty = v => logy ? (v > 0 ? Math.log10(v) : NaN) : v;
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
   for (const s of series) for (let i=0;i<s.x.length;i++) { const a=tx(s.x[i]), b=ty(s.y[i]); if (s.y[i]===null||!isFinite(a)||!isFinite(b)) continue; x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b); }
-  if (!isFinite(x0)) { g.fillStyle=css("--muted"); g.font="13px system-ui"; g.fillText("no data for this selection", 20, 30); return; }
+  if (!isFinite(x0)) { g.fillStyle=PC.muted; g.font="13px system-ui"; g.fillText("no data for this selection", 20, 30); return; }
   if (xlim) { const a=tx(xlim[0]), b=tx(xlim[1]); if (isFinite(a) && isFinite(b) && b > a) { x0=a; x1=b; } }
   if (x1===x0) {x0-=1;x1+=1;} if (y1===y0) {y0-=Math.abs(y0)*0.1||1; y1+=Math.abs(y1)*0.1||1;}
   const py=(y1-y0)*0.04; y0-=py; y1+=py; if (xcats) { x0=-0.6; x1=xcats.length-0.4; } else if (kind==="scatter") { const px=(x1-x0)*0.05; x0-=px; x1+=px; }
   const L=58,R=12,T=10,Bm=38, X=v=>L+(v-x0)/(x1-x0)*(W-L-R), Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-Bm);
-  g.font="11px system-ui"; g.strokeStyle=css("--grid"); g.fillStyle=css("--muted"); g.lineWidth=1;
+  g.font="11px system-ui"; g.strokeStyle=PC.grid; g.fillStyle=PC.muted; g.lineWidth=1;
   const ticks = (lo,hi,lg) => lg ? (()=>{const t=[]; for(let e=Math.ceil(lo);e<=Math.floor(hi);e++) t.push(e); return t.length>=2?t:niceTicks(lo,hi);})() : niceTicks(lo,hi);
   const lab = (v,lg) => lg ? fmt(Math.pow(10,v)) : fmt(v);
   for (const v of ticks(y0,y1,logy)) { const yy=Y(v); g.beginPath(); g.moveTo(L,yy); g.lineTo(W-R,yy); g.stroke(); g.textAlign="right"; g.fillText(lab(v,logy), L-6, yy+4); }
   if (xcats) xcats.forEach((c,i)=>{ g.textAlign="center"; g.fillText(String(c).slice(0,14), X(i), H-Bm+15); });
   else for (const v of ticks(x0,x1,logx)) { const xx=X(v); g.beginPath(); g.moveTo(xx,T); g.lineTo(xx,H-Bm); g.stroke(); g.textAlign="center"; g.fillText(lab(v,logx), xx, H-Bm+15); }
   g.textAlign="center"; g.fillText(xlabel, (L+W-R)/2, H-6); g.save(); g.translate(13,(T+H-Bm)/2); g.rotate(-Math.PI/2); g.fillText(ylabel,0,0); g.restore();
-  if (vline !== null && isFinite(tx(vline))) { g.strokeStyle=css("--muted"); g.setLineDash([4,4]); g.beginPath(); g.moveTo(X(tx(vline)),T); g.lineTo(X(tx(vline)),H-Bm); g.stroke(); g.setLineDash([]); }
+  if (vline !== null && isFinite(tx(vline))) { g.strokeStyle=PC.muted; g.setLineDash([4,4]); g.beginPath(); g.moveTo(X(tx(vline)),T); g.lineTo(X(tx(vline)),H-Bm); g.stroke(); g.setLineDash([]); }
   const pts = [];
   for (const s of series) {
     g.strokeStyle = s.color; g.fillStyle = s.color; g.globalAlpha = s.alpha ?? (series.length > 40 ? 0.45 : 0.85); g.lineWidth = s.width || 1.3;
@@ -225,7 +265,7 @@ function curves() {
   ST.metric = keep(ST.metric, mets);
   const shown = runs.filter(r => seriesOf(r, ST.metric)).slice(0, 300), [vary, same] = split(shown);
   ST.color = keep(ST.color, vary); const C = colorer(ST.color, shown);
-  $("#side").replaceChildren(...sel("metric", mets, ST.metric, v=>ST.metric=v), ...sel("colour by", vary, ST.color, v=>ST.color=v),
+  $("#side").replaceChildren(...selG("metric", mets, ST.metric, v=>ST.metric=v), ...sel("colour by", vary, ST.color, v=>ST.color=v),
     ...sel("x axis", ["step","steps since start"].concat(D.events.map(e=>"step / "+e)), ST.xmode, v=>ST.xmode=v),
     el("div",{className:"row"}, check("log x", ST.logx, v=>ST.logx=v), check("log y", ST.logy, v=>ST.logy=v)), filters());
   const series = [];
@@ -244,7 +284,7 @@ function curves() {
   const w = el("div",{className:"plotwrap"}), card = el("div",{className:"card"},
     el("div",{className:"small"}, `${series.length} of ${runs.length} matching runs plotted${runs.length>300?" (first 300)":""} · hover for run, click to add it to Run detail`), w,
     el("div",{className:"legend"}, ...C.legend.map(([v,c]) => el("span",{}, el("i",{style:`background:${c}`}), v))), sameNote(shown, same));
-  $("#view").replaceChildren(card);
+  $("#view").replaceChildren(ctxPanel(ST.metric, {runs: shown, role: "y axis (one line per run)"}), card);
   if (isProf) card.prepend(el("div",{className:"small"}, `profile: x = ${ST.metric.split("::")[0].split(":")[1]} (not training steps; the x-axis setting is ignored)`));
   plot(w, {series, logx:ST.logx, logy:ST.logy, xlabel: isProf ? nice(ST.metric.split("::")[0].split(":")[1]) : nice(ST.xmode), ylabel:nice(ST.metric), vline: (!isProf && ST.xmode.startsWith("step / ")) ? 1 : null, xlim, height: Math.max(320, Math.min(560, innerHeight-260))});
 }
@@ -263,7 +303,7 @@ function outcome() {
   const series = runs.map(r => ({x:[numx ? r.config[ST.ox] : cats.indexOf(String(r.config[ST.ox])) + (Math.random()-0.5)*0.3], y:[r.outcomes[ST.oy]], color:C.f(r), label:r.name, run:r.name, extra:`${nice(ST.ocolor)}: ${valText(ST.ocolor, r.config[ST.ocolor])}`}));
   const never = filtered().filter(r => r.outcomes[ST.oy] === null).length;
   const w = el("div",{className:"plotwrap"});
-  $("#view").replaceChildren(el("div",{className:"card"}, el("div",{className:"small"}, `${runs.length} runs · ${never} where "${ST.oy}" never happened · click a point to add the run to Run detail`), w,
+  $("#view").replaceChildren(ctxPanel(ST.oy, {runs, role: "y axis: one number per run"}), el("div",{className:"card"}, el("div",{className:"small"}, `${runs.length} runs · ${never} where "${ST.oy}" never happened · click a point to add the run to Run detail`), w,
     el("div",{className:"legend"}, ...C.legend.map(([v,c]) => el("span",{}, el("i",{style:`background:${c}`}), v))), sameNote(withY, same)));
   plot(w, {series, kind:"scatter", logx:ST.ologx && numx, logy:ST.ology, xlabel:nice(ST.ox), ylabel:nice(ST.oy), xcats:cats, height: Math.max(320, Math.min(560, innerHeight-260))});
 }
@@ -310,15 +350,15 @@ function sweeps() {
   const cv = el("canvas"), tip = el("div",{className:"tip"}), wrap = el("div",{className:"plotwrap"}, cv, tip);
   const slider = el("input",{type:"range", min:0, max:nT-1, value:ST.scol, style:"width:100%", oninput:e=>{ST.scol=+e.target.value; drawSlice(); drawHeat();}});
   const sw = el("div",{className:"plotwrap"});
-  $("#view").replaceChildren(el("div",{className:"card"}, el("h3",{}, `${r.name} · ${ST.sweep}`), wrap,
+  $("#view").replaceChildren(ctxPanel(key, {role: `heatmap colour (${nice(wk.split(":")[1])} on the vertical axis)`}), el("div",{className:"card"}, el("h3",{}, `${r.name} · ${ST.sweep}`), wrap,
     el("div",{className:"legend"}, el("span",{}, el("i",{style:`background:${ramp(0)}`}), fmt(ST.slog?10**lo:lo)), el("span",{}, el("i",{style:`background:${ramp(1)}`}), fmt(ST.slog?10**hi:hi)+(ST.slog?" (log colour)":"")))),
     el("div",{style:"height:12px"}), el("div",{className:"card"}, el("div",{className:"small",id:"slab"}), slider, sw));
   function drawHeat() {
     const Wd = wrap.clientWidth || 600, H = 320, dpr = devicePixelRatio||1, L=58, R=10, T=8, Bm=34; cv.width=Wd*dpr; cv.height=H*dpr; cv.style.height=H+"px";
-    const g = cv.getContext("2d"); g.scale(dpr,dpr); const cw=(Wd-L-R)/nT, ch=(H-T-Bm)/nK;
-    for (let i=0;i<nT;i++) for (let j=0;j<nK;j++) { const v=M[i][j], t=tv(v); g.fillStyle = (v===null||!isFinite(t)) ? css("--grid") : ramp((t-lo)/((hi-lo)||1)); g.fillRect(L+i*cw, T+(nK-1-j)*ch, Math.ceil(cw), Math.ceil(ch)); }
-    g.strokeStyle=css("--ink"); g.lineWidth=1.5; g.strokeRect(L+ST.scol*cw, T, Math.max(cw,1.5), H-T-Bm);
-    g.fillStyle=css("--muted"); g.font="11px system-ui"; g.textAlign="right";
+    const g = cv.getContext("2d"); g.scale(dpr,dpr); g.fillStyle = PC.bg; g.fillRect(0,0,Wd,H); const cw=(Wd-L-R)/nT, ch=(H-T-Bm)/nK;
+    for (let i=0;i<nT;i++) for (let j=0;j<nK;j++) { const v=M[i][j], t=tv(v); g.fillStyle = (v===null||!isFinite(t)) ? PC.none : ramp((t-lo)/((hi-lo)||1)); g.fillRect(L+i*cw, T+(nK-1-j)*ch, Math.ceil(cw), Math.ceil(ch)); }
+    g.strokeStyle=PC.ink; g.lineWidth=1.5; g.strokeRect(L+ST.scol*cw, T, Math.max(cw,1.5), H-T-Bm);
+    g.fillStyle=PC.muted; g.font="11px system-ui"; g.textAlign="right";
     for (let j=0;j<nK;j+=Math.max(1,Math.ceil(nK/8))) g.fillText(fmt(ks[j]), L-6, T+(nK-1-j+0.5)*ch+4);
     g.textAlign="center"; for (let i=0;i<nT;i+=Math.max(1,Math.ceil(nT/7))) g.fillText(fmt(st[i]), L+(i+0.5)*cw, H-Bm+15);
     g.fillText("step (one column per checkpoint)", (L+Wd-R)/2, H-4); g.save(); g.translate(12,(T+H-Bm)/2); g.rotate(-Math.PI/2); g.fillText(wk.split(":")[1], 0, 0); g.restore();
@@ -361,7 +401,7 @@ function layers() {
     const f = Lr.frames[ST.frame]; $("#stepl").textContent = `step ${f.step}` + (Lr.t_gen ? ` · ${(f.step/Lr.t_gen).toFixed(2)} × grok step` : "");
     for (const [k,c] of panes) {
       const W = c.parentElement.clientWidth - 24, H = 260, dpr = devicePixelRatio||1; c.width=W*dpr; c.height=H*dpr; c.style.height=H+"px";
-      const g = c.getContext("2d"); g.scale(dpr,dpr); g.clearRect(0,0,W,H);
+      const g = c.getContext("2d"); g.scale(dpr,dpr); g.fillStyle = PC.bg; g.fillRect(0,0,W,H);
       const cy=Math.cos(ROT.yaw), sy=Math.sin(ROT.yaw), cp=Math.cos(ROT.pitch), sp=Math.sin(ROT.pitch), s=Math.min(W,H)*0.42/scale[k];
       const P = f.layers[k], lab = (k==="w_e"||k==="w_u") ? P.map((_,i)=>i) : Lr.pairs.s, pr = [];
       P.forEach((p,i) => { const x=p[0]*cy - p[1]*sy, y0=p[0]*sy + p[1]*cy, y=y0*cp - p[2]*sp, z=y0*sp + p[2]*cp; pr.push([W/2 + x*s, H/2 - y*s, z, i]); });

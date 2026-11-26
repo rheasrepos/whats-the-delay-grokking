@@ -490,6 +490,170 @@
         "zp": "addition mod p",
         "zpmul": "multiplication mod p"
       }
+    },
+    "parts": {
+      "w_e": [
+        "embed"
+      ],
+      "pos": [
+        "embed"
+      ],
+      "attn_q": [
+        "attn"
+      ],
+      "attn_k": [
+        "attn"
+      ],
+      "attn_v": [
+        "attn"
+      ],
+      "attn_o": [
+        "attn"
+      ],
+      "attn_ab": [
+        "attn"
+      ],
+      "w_in": [
+        "mlp"
+      ],
+      "w_out": [
+        "mlp"
+      ],
+      "b_in": [
+        "mlp"
+      ],
+      "b_out": [
+        "mlp"
+      ],
+      "R": [
+        "mlp"
+      ],
+      "alive": [
+        "mlp"
+      ],
+      "neur": [
+        "mlp"
+      ],
+      "key": [
+        "mlp"
+      ],
+      "w_u": [
+        "unembed"
+      ],
+      "w_l": [
+        "mlp",
+        "unembed"
+      ],
+      "train_loss": [
+        "output"
+      ],
+      "test_loss": [
+        "output"
+      ],
+      "train_acc": [
+        "output"
+      ],
+      "test_acc": [
+        "output"
+      ],
+      "test_acc_clean": [
+        "output"
+      ],
+      "acc": [
+        "output"
+      ],
+      "loss": [
+        "output"
+      ],
+      "err": [
+        "output"
+      ],
+      "t_mem": [
+        "output"
+      ],
+      "t_gen_clean": [
+        "output"
+      ],
+      "t_gen_all": [
+        "output"
+      ],
+      "restricted": [
+        "output"
+      ],
+      "excluded": [
+        "output"
+      ],
+      "logit_key_frac": [
+        "output"
+      ]
+    },
+    "stages": {
+      "t_mem": [
+        "mem"
+      ],
+      "t_gen_clean": [
+        "grok"
+      ],
+      "t_gen_all": [
+        "grok"
+      ],
+      "t_gen_clean since start": [
+        "edit",
+        "rememo",
+        "grok"
+      ],
+      "t_gen_all since start": [
+        "edit",
+        "rememo",
+        "grok"
+      ],
+      "t_mem since start": [
+        "edit",
+        "rememo"
+      ],
+      "postcut_trace": [
+        "edit",
+        "rememo",
+        "grok"
+      ],
+      "final": [
+        "after"
+      ]
+    },
+    "formula": {
+      "test_acc_clean": "accuracy = mean over clean test pairs (a, b) of [ argmax_c logit_c(a, b) = (a + b) mod p ]     clean \u21d4 (b, a) \u2209 training set",
+      "test_acc": "accuracy = mean over all test pairs of [ argmax_c logit_c(a, b) = (a + b) mod p ]",
+      "train_acc": "accuracy = mean over training pairs of [ argmax_c logit_c(a, b) = (a + b) mod p ]",
+      "train_loss": "L_train = \u2212 mean over training pairs of log softmax(logits)[(a + b) mod p]",
+      "test_loss": "L_test = \u2212 mean over all test pairs of log softmax(logits)[(a + b) mod p]",
+      "erank": "erank(W) = exp( \u2212 \u03a3\u1d62 q\u1d62 log q\u1d62 ),   q\u1d62 = \u03c3\u1d62 / \u03a3\u2c7c \u03c3\u2c7c   (\u03c3 = singular values of W)",
+      "srank": "srank(W) = \u2016W\u2016\u00b2_F / \u03c3\u2081\u00b2",
+      "fro": "\u2016W\u2016_F = \u221a( \u03a3\u1d62\u2c7c W\u1d62\u2c7c\u00b2 )",
+      "s1": "\u03c3\u2081(W) = largest singular value",
+      "four": "four(W) = \u03a3 over the 5 strongest k of P(k)  /  \u03a3 over all k \u2265 1 of P(k),   P(k) = \u2016 FFT over token positions of W at frequency k \u2016\u00b2 (k and p \u2212 k combined)",
+      "sqnorm": "\u03a3 over every weight w of w\u00b2",
+      "grad": "\u2016 \u2207_\u03b8 L_train \u2016   (gradient norm, i.e. steepness)",
+      "laser_timing": "overlap = \u2016 F\u1d40 U \u2016\u00b2_F / (2K + 1),   U = top-(2K+1) left singular vectors of the matrix's token rows,   F = constant + cos/sin of the run's key frequencies   (chance \u2248 (2K + 1) / p)",
+      "t_gen_clean since start": "T = t_gen \u2212 start_step",
+      "t_gen_all since start": "T = t_gen(all pairs) \u2212 start_step",
+      "step / t_gen_clean": "x = step / t_gen",
+      "interp": "\u03b8(\u03b1) = (1 \u2212 \u03b1) \u03b8\u2080 + \u03b1 \u03b8\u2081,   \u03b1 \u2208 [0, 1];   barrier = max over \u03b1 of err(\u03b8(\u03b1)) \u2212 mean(err(\u03b8\u2080), err(\u03b8\u2081))",
+      "attn_ab": "mean over pairs of ( attention weight from '=' to a  +  to b )"
+    },
+    "files": {
+      "_main": "metrics.npz, written by src/train.py at every evaluation",
+      "open_search": "written by src/open_search.py (matrix statistics at every checkpoint of the base runs)",
+      "open_search_extra": "written by src/open_search_extra.py",
+      "barlow_r": "written by src/barlow_r.py (rule 26)",
+      "laser_timing": "written by src/laser_timing.py (rule 33c)",
+      "postcut_trace": "written by src/postcut_trace.py (rule 31; ct15b runs only)",
+      "rest_after_cut": "written by src/rest_after_cut.py",
+      "laser": "written by src/laser.py (LASER rank-cut sweeps over k)",
+      "interp": "written by src/interp.py (early straight-line interpolation, v6/v7/v13)",
+      "spectra": "written by src/spectra.py",
+      "measures": "written by src/measures.py",
+      "neuron_q3": "written by src/neuron_q3.py",
+      "recompute_k": "written by src/recompute_k.py"
     }
   }
 }

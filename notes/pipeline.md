@@ -1203,3 +1203,24 @@ roughly constant few hundred steps, whenever in the plateau the cut is made, on 
   - Sanity checks: restart lines max barrier 0.126 (tf_s4 at 0.5; seeds 0-2: <= 0.006). One restart line (wd3_s4 at 0.8)
     shows key overlap 0.67 with barrier 0.0004, so the key-set estimate itself can flip one frequency at the margin.
   - Caveats: the 18 lines come from 6 bases (3 cut times each), so they are not independent; ends differ in training length.
+
+## Nov 26: rules 44-45 (scale), fixed BEFORE any run. Decisions by Rhea (Q&A with Claude), wording by Claude
+- Source of the ideas (disclosed): the Honors ML project's width runs (notes/representations-widths.md there: steps to
+  50% test accuracy 20,112 / 8,560 / 4,614 / 3,513 at d_model 128 / 256 / 512 / 1024, one seed each) and its archived
+  Pythia behaviour measurements. Neither project's runs, code or results are used here; both reports disclose this.
+- Rule 44 (width): the rule-22 recipe UNCHANGED (Rhea: calibration from width 128 kept: m[wd 1] = 17.897, tau = 0.1920,
+  s* = 0.1522) on new base runs zp113_f03_tf_d{256,512}_s{6,7,8} (d_mlp = 4 x d_model, 4 heads, p = 113, wd 1,
+  train_frac 0.3, checkpoint every 100 steps, stop 2000 steps after the all-pairs grok). Conditions at each trigger
+  (tmem, four): recipe, rand0, restart; prefix ct44.
+  PASS (Rhea: "beats both controls"): at EACH width, for BOTH triggers and against BOTH rand0 and restart, the recipe
+  reaches the clean grok sooner in >= 2 of 3 seeds (8 cells, all must hold). A trigger that never fires counts as not
+  sooner. Speedup ratios T(recipe) / T(restart) and the cut time as a fraction of the base grok are reported, not tested.
+  Code: run_v44.sh, src/v44_summary.py (recipe_plan.py unchanged, via RECIPE_NEW / RECIPE_PREFIX).
+- Rule 45 (Pythia, DESCRIPTIVE, no prediction - Rhea: "a first try"): Pythia-160m at steps 1k, 4k, 8k, 16k, 33k, 66k,
+  100k, 143k; no training. Edit the input-embedding rows of the number tokens ' 0'..' 98': project onto constant +
+  periods 2, 5, 10 (6 directions) vs a norm-matched random 6-dim projection (3 draws) vs rank-6 SVD; measure two-shot
+  addition accuracy on all 2,500 pairs a, b in 0..49 (among the 99 answers, and over the full vocabulary). Also the
+  share of the number embeddings' energy in the periodic subspace. Known already: periods 2/5/10 in number embeddings
+  (Zhou et al. 2024; Convergent Evolution 2026). The projection removes magnitude information, so a drop in accuracy
+  is expected and is not evidence against the periodic part. Code: src/pythia_edit.py (logic tested in the cloud on a
+  tiny random GPT-NeoX with a stub tokenizer; the real model and tokenizer only run on the Mac).
