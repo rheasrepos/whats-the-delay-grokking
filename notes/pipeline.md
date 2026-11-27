@@ -1224,3 +1224,9 @@ roughly constant few hundred steps, whenever in the plateau the cut is made, on 
   (Zhou et al. 2024; Convergent Evolution 2026). The projection removes magnitude information, so a drop in accuracy
   is expected and is not evidence against the periodic part. Code: src/pythia_edit.py (logic tested in the cloud on a
   tiny random GPT-NeoX with a stub tokenizer; the real model and tokenizer only run on the Mac).
+- Rule 44 RESULT (Nov 27; notes/v44_rule44_width.md, src/v44_summary.py): **PASS**, 8/8 cells. Recipe sooner than rand0
+  3/3 in every cell; sooner than restart 3/3 in 7 cells and 2/3 in one (width 512, tmem trigger). The miss is
+  zp113_f03_tf_d512_s7: its base run grokked at 4600, before the tmem cut at 5400 (cut / base grok 1.17; restart T = 0),
+  so that comparison is degenerate rather than a slower recipe. The recipe was not re-tuned for width. Reported, not
+  tested: T(recipe) / T(restart) 0.06-0.10 at both widths; cut at 0.55-0.76 of the base grok. One continuation
+  (ct44_..._d512_s8_four_restart) was rerun on Nov 27 after an iCloud read timeout killed the first attempt.
