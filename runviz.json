@@ -1,659 +1,702 @@
 {
-  "title": "Grokking project: all runs",
-  "exclude": [
-    "smoke*"
-  ],
-  "name_fields": [
-    "^(?P<prefix>ct\\d+[a-z]*)_(?P<base>zp(?:mul)?\\d+_f\\d+_[^_]+_s\\d+)_f(?P<start>[\\d.]+)_(?P<cond>.+)$",
-    "^(?P<prefix>ct\\d+[a-z]*)_(?P<base>zp(?:mul)?\\d+_f\\d+_[^_]+_s\\d+)_(?P<cond>.+)$",
-    "^(?P<task>zp(?:mul)?)(?P<pp>\\d+)_f(?P<frac>\\d+)_(?P<wdtag>[^_]+)_s(?P<seedtag>\\d+)$"
-  ],
-  "time_offset_field": "start_step",
-  "events": {
-    "t_mem": "train_acc>=0.99",
-    "t_gen_clean": "test_acc_clean>=0.95",
-    "t_gen_all": "test_acc>=0.99"
+ "title": "Grokking project: all runs",
+ "exclude": [
+  "smoke*"
+ ],
+ "name_fields": [
+  "^(?P<prefix>ct\\d+[a-z]*)_(?P<base>zp(?:mul)?\\d+_f\\d+_[^_]+_s\\d+)_f(?P<start>[\\d.]+)_(?P<cond>.+)$",
+  "^(?P<prefix>ct\\d+[a-z]*)_(?P<base>zp(?:mul)?\\d+_f\\d+_[^_]+_s\\d+)_(?P<cond>.+)$",
+  "^(?P<task>zp(?:mul)?)(?P<pp>\\d+)_f(?P<frac>\\d+)_(?P<wdtag>[^_]+)_s(?P<seedtag>\\d+)$"
+ ],
+ "time_offset_field": "start_step",
+ "events": {
+  "t_mem": "train_acc>=0.99",
+  "t_gen_clean": "test_acc_clean>=0.95",
+  "t_gen_all": "test_acc>=0.99"
+ },
+ "defaults": {
+  "metric": "test_acc",
+  "color": "wd",
+  "outcome": "t_gen_clean since start"
+ },
+ "note": "EXPLORATORY VIEWER. Anything noticed here is post hoc: it becomes a result only through a rule fixed before running (notes/pipeline.md, rule 5). Old base runs have no test_acc_clean; their t_gen_clean is missing, not 'never'.",
+ "layers_caption": "Axes are FIXED over training: W_E/W_U use cos/sin of the final model's two strongest logit frequencies; the logit panel is read along the same waves (nothing fitted); the MLP axes are least-squares directions fitted on the final checkpoint, i.e. a fitted probe (Hewitt & Liang 2019), so MLP structure early in training is partly what that probe can see.",
+ "exclude_npz": [
+  "laser_v*"
+ ],
+ "profile_x": [
+  "alphas"
+ ],
+ "sweep_axes": [
+  "ks"
+ ],
+ "relative_steps": [
+  "postcut_trace"
+ ],
+ "glossary": {
+  "exact": {
+   "step": [
+    "training step",
+    ""
+   ],
+   "steps since start": [
+    "steps since the run's start (the cut)",
+    "step minus start_step; for base runs the same as step"
+   ],
+   "train_loss": [
+    "training loss",
+    "cross-entropy on the training pairs"
+   ],
+   "test_loss": [
+    "test loss",
+    "cross-entropy on all test pairs"
+   ],
+   "train_acc": [
+    "training accuracy",
+    ""
+   ],
+   "test_acc": [
+    "test accuracy (all test pairs)",
+    "includes pairs whose swap is in training, which memorisation can answer"
+   ],
+   "test_acc_clean": [
+    "clean test accuracy",
+    "test pairs whose swap (b, a) is not in training; the grok measure used throughout"
+   ],
+   "t_mem": [
+    "memorisation step",
+    "first step with training accuracy >= 0.99"
+   ],
+   "t_gen_clean": [
+    "grok step (clean)",
+    "first step with clean test accuracy >= 0.95"
+   ],
+   "t_gen_all": [
+    "grok step (all pairs)",
+    "first step with all-pairs test accuracy >= 0.99 (what stop_after_grok watches)"
+   ],
+   "t_mem since start": [
+    "memorisation step, counted from the cut",
+    ""
+   ],
+   "t_gen_clean since start": [
+    "steps from the cut to the grok (T)",
+    "clean test accuracy >= 0.95, minus start_step; the project's T"
+   ],
+   "t_gen_all since start": [
+    "steps from the cut to the all-pairs grok",
+    ""
+   ],
+   "step / t_gen_clean": [
+    "step as a fraction of the grok step",
+    "1 = the moment this run groks (clean)"
+   ],
+   "step / t_mem": [
+    "step as a fraction of the memorisation step",
+    ""
+   ],
+   "step / t_gen_all": [
+    "step as a fraction of the all-pairs grok step",
+    ""
+   ],
+   "wd": [
+    "weight decay",
+    "AdamW decoupled weight decay"
+   ],
+   "lr": [
+    "learning rate",
+    ""
+   ],
+   "p": [
+    "modulus p",
+    "the task is (a op b) mod p"
+   ],
+   "train_frac": [
+    "training fraction",
+    "share of all p^2 pairs used for training"
+   ],
+   "seed": [
+    "seed",
+    ""
+   ],
+   "d_model": [
+    "width (d_model)",
+    ""
+   ],
+   "d_mlp": [
+    "MLP width",
+    ""
+   ],
+   "n_layers": [
+    "layers",
+    ""
+   ],
+   "n_heads": [
+    "attention heads",
+    ""
+   ],
+   "group": [
+    "task",
+    "zp = addition mod p; zpmul = multiplication mod p"
+   ],
+   "cut": [
+    "edit applied at the start",
+    "format matrix:K:mode, e.g. w_e:4:fourier = project W_E onto its top-4 frequencies"
+   ],
+   "start_step": [
+    "start step",
+    "the base checkpoint this continuation started from (where the edit happened)"
+   ],
+   "init_from": [
+    "started from checkpoint",
+    ""
+   ],
+   "steps": [
+    "step budget",
+    ""
+   ],
+   "eval_every": [
+    "evaluation interval",
+    ""
+   ],
+   "stop_after_grok": [
+    "steps kept after the all-pairs grok",
+    ""
+   ],
+   "grok_step": [
+    "recorded grok step (from train.py)",
+    ""
+   ],
+   "last_step": [
+    "last step trained",
+    ""
+   ],
+   "lr_scale": [
+    "per-matrix learning-rate scale (rule 29)",
+    ""
+   ],
+   "train_only": [
+    "only these parameters trained (rules 36, 41)",
+    ""
+   ],
+   "uniform_attn": [
+    "attention fixed to uniform (rule 36)",
+    ""
+   ],
+   "we_from": [
+    "W_E swapped in from this checkpoint (rule 39)",
+    ""
+   ],
+   "reinit_except": [
+    "re-initialised everything except (rule 24)",
+    ""
+   ],
+   "cut_every": [
+    "edit repeated every N steps (rule 25)",
+    ""
+   ],
+   "name.prefix": [
+    "experiment batch",
+    "ct<N> prefix; see notes/pipeline.md for the rule each batch belongs to"
+   ],
+   "name.base": [
+    "base run",
+    "the uninterrupted run this continuation branched from"
+   ],
+   "name.start": [
+    "cut time",
+    "as a fraction of the base run's grok step"
+   ],
+   "name.cond": [
+    "condition",
+    "what was done at the cut"
+   ],
+   "name.task": [
+    "task",
+    ""
+   ],
+   "name.pp": [
+    "modulus p (from the name)",
+    ""
+   ],
+   "name.frac": [
+    "training fraction (from the name; 03 = 0.3)",
+    ""
+   ],
+   "name.wdtag": [
+    "weight-decay tag (tf = wd 1)",
+    ""
+   ],
+   "name.seedtag": [
+    "seed (from the name)",
+    ""
+   ],
+   "rest_after_cut/s": [
+    "rest share after the cut",
+    "rest share s = |N_rest W_L|^2 / (|N_key W_L|^2 + |N_rest W_L|^2): share of the MLP-to-logit signal outside the base run's key frequencies (0 = all through key frequencies, 1 = none); computed on the continuation's checkpoints (src/rest_after_cut.py)"
+   ],
+   "neuron_q3/s": [
+    "rest share",
+    "rest share s = |N_rest W_L|^2 / (|N_key W_L|^2 + |N_rest W_L|^2): share of the MLP-to-logit signal outside the base run's key frequencies (0 = all through key frequencies, 1 = none); base run checkpoints (src/neuron_q3.py, rule 15)"
+   ],
+   "neuron_q3/s_cut2K": [
+    "rest share after a rank-2K cut of W_L",
+    "the same share with W_L cut to rank 2K"
+   ],
+   "neuron_q3/s_cutval": [
+    "rest share after the validation-chosen cut of W_L",
+    "the same share with W_L cut to the rank chosen on the validation half"
+   ],
+   "neuron_q3/keep2K": [
+    "key signal kept by the rank-2K cut",
+    "|N_key W_L(2K)| / |N_key W_L|"
+   ],
+   "neuron_q3/rem2K": [
+    "rest signal removed by the rank-2K cut",
+    "1 - |N_rest W_L(2K)| / |N_rest W_L|"
+   ],
+   "neuron_q3/train_key": [
+    "key signal: end of training / this checkpoint",
+    "|N_key W_L| at the reference (post-grok) checkpoint divided by its value here"
+   ],
+   "neuron_q3/train_rest": [
+    "rest signal: end of training / this checkpoint",
+    "|N_rest W_L| at the reference checkpoint divided by its value here"
+   ]
   },
-  "defaults": {
-    "metric": "test_acc",
-    "color": "wd",
-    "outcome": "t_gen_clean since start"
+  "terms": {
+   "w_e": [
+    "W_E (token embedding)",
+    "the embedding matrix: one row per input token"
+   ],
+   "pos": [
+    "positional embedding",
+    ""
+   ],
+   "attn_q": [
+    "attention query matrix",
+    ""
+   ],
+   "attn_k": [
+    "attention key matrix",
+    ""
+   ],
+   "attn_v": [
+    "attention value matrix",
+    ""
+   ],
+   "attn_o": [
+    "attention output matrix",
+    ""
+   ],
+   "w_in": [
+    "W_in (MLP input)",
+    "the MLP's first layer, residual stream to the 512 neurons"
+   ],
+   "w_out": [
+    "W_out (MLP output)",
+    "the MLP's second layer, neurons back to the residual stream"
+   ],
+   "w_u": [
+    "W_U (unembedding)",
+    "maps the residual stream to one logit per answer"
+   ],
+   "w_l": [
+    "W_L = W_U W_out (neuron-to-logit map)",
+    "how each MLP neuron votes for each answer"
+   ],
+   "fro": [
+    "Frobenius norm",
+    "overall size of the matrix (square root of the sum of squared entries)"
+   ],
+   "erank": [
+    "effective rank",
+    "how many directions the matrix really uses: exp of the entropy of its normalised singular values (Roy & Vetterli 2007)"
+   ],
+   "srank": [
+    "stable rank",
+    "squared Frobenius norm divided by the squared top singular value; a smoother rank count"
+   ],
+   "s1": [
+    "top singular value",
+    "the matrix's largest stretch factor"
+   ],
+   "four": [
+    "Fourier concentration",
+    "share of the matrix's non-constant Fourier energy over tokens in its 5 strongest frequencies (open_search definition); near 1 = clean Fourier circuit"
+   ],
+   "acc": [
+    "accuracy",
+    ""
+   ],
+   "loss": [
+    "loss",
+    "cross-entropy"
+   ],
+   "train": [
+    "training pairs",
+    ""
+   ],
+   "clean": [
+    "clean test pairs",
+    "test pairs whose swap (b, a) is NOT in training, so memorisation cannot answer them"
+   ],
+   "tr": [
+    "training pairs",
+    ""
+   ],
+   "te": [
+    "all test pairs",
+    ""
+   ],
+   "tc": [
+    "clean test pairs",
+    "test pairs whose swap is not in training"
+   ],
+   "grad": [
+    "gradient",
+    ""
+   ],
+   "norm": [
+    "norm",
+    ""
+   ],
+   "wd": [
+    "weight decay",
+    ""
+   ],
+   "sqnorm": [
+    "sum of squared weights",
+    "the quantity weight decay shrinks"
+   ],
+   "bias": [
+    "bias",
+    ""
+   ],
+   "b_in": [
+    "MLP input bias",
+    ""
+   ],
+   "b_out": [
+    "MLP output bias",
+    ""
+   ],
+   "R": [
+    "neuron redundancy R",
+    "Barlow-style redundancy: mean squared correlation between different MLP neurons (rule 26)"
+   ],
+   "alive": [
+    "share of alive neurons",
+    "neurons with any positive activation"
+   ],
+   "open_search": [
+    "(open_search.npz)",
+    "per-checkpoint matrix statistics of the base runs"
+   ],
+   "open_search_extra": [
+    "(open_search_extra.npz)",
+    ""
+   ],
+   "barlow_r": [
+    "(barlow_r.npz)",
+    ""
+   ],
+   "laser_timing": [
+    "(laser_timing.npz)",
+    "rule 33c"
+   ],
+   "postcut_trace": [
+    "(post-cut trace, rule 31)",
+    "checkpoints every 100 steps after the W_E cut"
+   ],
+   "laser": [
+    "(laser.npz: rank-cut sweep)",
+    "accuracy/loss after keeping only the top-k singular directions of a matrix, for each k, at each checkpoint"
+   ],
+   "ks": [
+    "rank kept k",
+    ""
+   ],
+   "alphas": [
+    "position on the straight line (0 = first end, 1 = second end)",
+    ""
+   ],
+   "interp": [
+    "(interp.npz: straight-line interpolation)",
+    "error along the straight line in weight space, from early runs (v6/v7/v13)"
+   ],
+   "err": [
+    "error along the line",
+    ""
+   ],
+   "barrier": [
+    "loss/error barrier on the line",
+    "the bump above the two ends"
+   ],
+   "none": [
+    "no cut",
+    ""
+   ],
+   "spectra": [
+    "(spectra.npz)",
+    ""
+   ],
+   "measures": [
+    "(measures.npz: Nanda-style progress measures)",
+    ""
+   ],
+   "restricted": [
+    "restricted loss",
+    "loss when only the key-frequency part of the logits is kept (Nanda et al. 2023)"
+   ],
+   "excluded": [
+    "excluded loss",
+    "loss when the key-frequency part is removed (Nanda et al. 2023)"
+   ],
+   "final": [
+    "final value of",
+    ""
+   ],
+   "max": [
+    "maximum of",
+    ""
+   ],
+   "min": [
+    "minimum of",
+    ""
+   ],
+   "since": [
+    "since",
+    ""
+   ],
+   "start": [
+    "the run's start (the cut)",
+    ""
+   ],
+   "attn_ab": [
+    "attention from '=' to a and b",
+    "mean attention weight on the two input tokens"
+   ],
+   "neur": [
+    "neurons",
+    ""
+   ],
+   "key": [
+    "on key frequencies",
+    "share of alive neurons whose strongest 2-D Fourier mode is one of the run's key frequencies"
+   ],
+   "kstar": [
+    "K* (number of key frequencies, LASER definition)",
+    ""
+   ],
+   "va": [
+    "validation half (clean test)",
+    "half of the clean test pairs (split by pair, fixed seed 12345) used only to CHOOSE the rank in laser.py"
+   ],
+   "rp": [
+    "report half (clean test)",
+    "the other half of the clean test pairs, never used for choosing; the accuracy that is reported"
+   ]
   },
-  "note": "EXPLORATORY VIEWER. Anything noticed here is post hoc: it becomes a result only through a rule fixed before running (notes/pipeline.md, rule 5). Old base runs have no test_acc_clean; their t_gen_clean is missing, not 'never'.",
-  "layers_caption": "Axes are FIXED over training: W_E/W_U use cos/sin of the final model's two strongest logit frequencies; the logit panel is read along the same waves (nothing fitted); the MLP axes are least-squares directions fitted on the final checkpoint, i.e. a fitted probe (Hewitt & Liang 2019), so MLP structure early in training is partly what that probe can see.",
-  "exclude_npz": [
-    "laser_v*"
-  ],
-  "profile_x": [
-    "alphas"
-  ],
-  "sweep_axes": [
-    "ks"
-  ],
-  "relative_steps": [
-    "postcut_trace"
-  ],
-  "glossary": {
-    "exact": {
-      "step": [
-        "training step",
-        ""
-      ],
-      "steps since start": [
-        "steps since the run's start (the cut)",
-        "step minus start_step; for base runs the same as step"
-      ],
-      "train_loss": [
-        "training loss",
-        "cross-entropy on the training pairs"
-      ],
-      "test_loss": [
-        "test loss",
-        "cross-entropy on all test pairs"
-      ],
-      "train_acc": [
-        "training accuracy",
-        ""
-      ],
-      "test_acc": [
-        "test accuracy (all test pairs)",
-        "includes pairs whose swap is in training, which memorisation can answer"
-      ],
-      "test_acc_clean": [
-        "clean test accuracy",
-        "test pairs whose swap (b, a) is not in training; the grok measure used throughout"
-      ],
-      "t_mem": [
-        "memorisation step",
-        "first step with training accuracy >= 0.99"
-      ],
-      "t_gen_clean": [
-        "grok step (clean)",
-        "first step with clean test accuracy >= 0.95"
-      ],
-      "t_gen_all": [
-        "grok step (all pairs)",
-        "first step with all-pairs test accuracy >= 0.99 (what stop_after_grok watches)"
-      ],
-      "t_mem since start": [
-        "memorisation step, counted from the cut",
-        ""
-      ],
-      "t_gen_clean since start": [
-        "steps from the cut to the grok (T)",
-        "clean test accuracy >= 0.95, minus start_step; the project's T"
-      ],
-      "t_gen_all since start": [
-        "steps from the cut to the all-pairs grok",
-        ""
-      ],
-      "step / t_gen_clean": [
-        "step as a fraction of the grok step",
-        "1 = the moment this run groks (clean)"
-      ],
-      "step / t_mem": [
-        "step as a fraction of the memorisation step",
-        ""
-      ],
-      "step / t_gen_all": [
-        "step as a fraction of the all-pairs grok step",
-        ""
-      ],
-      "wd": [
-        "weight decay",
-        "AdamW decoupled weight decay"
-      ],
-      "lr": [
-        "learning rate",
-        ""
-      ],
-      "p": [
-        "modulus p",
-        "the task is (a op b) mod p"
-      ],
-      "train_frac": [
-        "training fraction",
-        "share of all p^2 pairs used for training"
-      ],
-      "seed": [
-        "seed",
-        ""
-      ],
-      "d_model": [
-        "width (d_model)",
-        ""
-      ],
-      "d_mlp": [
-        "MLP width",
-        ""
-      ],
-      "n_layers": [
-        "layers",
-        ""
-      ],
-      "n_heads": [
-        "attention heads",
-        ""
-      ],
-      "group": [
-        "task",
-        "zp = addition mod p; zpmul = multiplication mod p"
-      ],
-      "cut": [
-        "edit applied at the start",
-        "format matrix:K:mode, e.g. w_e:4:fourier = project W_E onto its top-4 frequencies"
-      ],
-      "start_step": [
-        "start step",
-        "the base checkpoint this continuation started from (where the edit happened)"
-      ],
-      "init_from": [
-        "started from checkpoint",
-        ""
-      ],
-      "steps": [
-        "step budget",
-        ""
-      ],
-      "eval_every": [
-        "evaluation interval",
-        ""
-      ],
-      "stop_after_grok": [
-        "steps kept after the all-pairs grok",
-        ""
-      ],
-      "grok_step": [
-        "recorded grok step (from train.py)",
-        ""
-      ],
-      "last_step": [
-        "last step trained",
-        ""
-      ],
-      "lr_scale": [
-        "per-matrix learning-rate scale (rule 29)",
-        ""
-      ],
-      "train_only": [
-        "only these parameters trained (rules 36, 41)",
-        ""
-      ],
-      "uniform_attn": [
-        "attention fixed to uniform (rule 36)",
-        ""
-      ],
-      "we_from": [
-        "W_E swapped in from this checkpoint (rule 39)",
-        ""
-      ],
-      "reinit_except": [
-        "re-initialised everything except (rule 24)",
-        ""
-      ],
-      "cut_every": [
-        "edit repeated every N steps (rule 25)",
-        ""
-      ],
-      "name.prefix": [
-        "experiment batch",
-        "ct<N> prefix; see notes/pipeline.md for the rule each batch belongs to"
-      ],
-      "name.base": [
-        "base run",
-        "the uninterrupted run this continuation branched from"
-      ],
-      "name.start": [
-        "cut time",
-        "as a fraction of the base run's grok step"
-      ],
-      "name.cond": [
-        "condition",
-        "what was done at the cut"
-      ],
-      "name.task": [
-        "task",
-        ""
-      ],
-      "name.pp": [
-        "modulus p (from the name)",
-        ""
-      ],
-      "name.frac": [
-        "training fraction (from the name; 03 = 0.3)",
-        ""
-      ],
-      "name.wdtag": [
-        "weight-decay tag (tf = wd 1)",
-        ""
-      ],
-      "name.seedtag": [
-        "seed (from the name)",
-        ""
-      ]
-    },
-    "terms": {
-      "w_e": [
-        "W_E (token embedding)",
-        "the embedding matrix: one row per input token"
-      ],
-      "pos": [
-        "positional embedding",
-        ""
-      ],
-      "attn_q": [
-        "attention query matrix",
-        ""
-      ],
-      "attn_k": [
-        "attention key matrix",
-        ""
-      ],
-      "attn_v": [
-        "attention value matrix",
-        ""
-      ],
-      "attn_o": [
-        "attention output matrix",
-        ""
-      ],
-      "w_in": [
-        "W_in (MLP input)",
-        "the MLP's first layer, residual stream to the 512 neurons"
-      ],
-      "w_out": [
-        "W_out (MLP output)",
-        "the MLP's second layer, neurons back to the residual stream"
-      ],
-      "w_u": [
-        "W_U (unembedding)",
-        "maps the residual stream to one logit per answer"
-      ],
-      "w_l": [
-        "W_L = W_U W_out (neuron-to-logit map)",
-        "how each MLP neuron votes for each answer"
-      ],
-      "fro": [
-        "Frobenius norm",
-        "overall size of the matrix (square root of the sum of squared entries)"
-      ],
-      "erank": [
-        "effective rank",
-        "how many directions the matrix really uses: exp of the entropy of its normalised singular values (Roy & Vetterli 2007)"
-      ],
-      "srank": [
-        "stable rank",
-        "squared Frobenius norm divided by the squared top singular value; a smoother rank count"
-      ],
-      "s1": [
-        "top singular value",
-        "the matrix's largest stretch factor"
-      ],
-      "four": [
-        "Fourier concentration",
-        "share of the matrix's non-constant Fourier energy over tokens in its 5 strongest frequencies (open_search definition); near 1 = clean Fourier circuit"
-      ],
-      "acc": [
-        "accuracy",
-        ""
-      ],
-      "loss": [
-        "loss",
-        "cross-entropy"
-      ],
-      "train": [
-        "training pairs",
-        ""
-      ],
-      "clean": [
-        "clean test pairs",
-        "test pairs whose swap (b, a) is NOT in training, so memorisation cannot answer them"
-      ],
-      "tr": [
-        "training pairs",
-        ""
-      ],
-      "te": [
-        "all test pairs",
-        ""
-      ],
-      "tc": [
-        "clean test pairs",
-        "test pairs whose swap is not in training"
-      ],
-      "grad": [
-        "gradient",
-        ""
-      ],
-      "norm": [
-        "norm",
-        ""
-      ],
-      "wd": [
-        "weight decay",
-        ""
-      ],
-      "sqnorm": [
-        "sum of squared weights",
-        "the quantity weight decay shrinks"
-      ],
-      "bias": [
-        "bias",
-        ""
-      ],
-      "b_in": [
-        "MLP input bias",
-        ""
-      ],
-      "b_out": [
-        "MLP output bias",
-        ""
-      ],
-      "R": [
-        "neuron redundancy R",
-        "Barlow-style redundancy: mean squared correlation between different MLP neurons (rule 26)"
-      ],
-      "alive": [
-        "share of alive neurons",
-        "neurons with any positive activation"
-      ],
-      "open_search": [
-        "(open_search.npz)",
-        "per-checkpoint matrix statistics of the base runs"
-      ],
-      "open_search_extra": [
-        "(open_search_extra.npz)",
-        ""
-      ],
-      "barlow_r": [
-        "(barlow_r.npz)",
-        ""
-      ],
-      "laser_timing": [
-        "(laser_timing.npz)",
-        "rule 33c"
-      ],
-      "postcut_trace": [
-        "(post-cut trace, rule 31)",
-        "checkpoints every 100 steps after the W_E cut"
-      ],
-      "laser": [
-        "(laser.npz: rank-cut sweep)",
-        "accuracy/loss after keeping only the top-k singular directions of a matrix, for each k, at each checkpoint"
-      ],
-      "ks": [
-        "rank kept k",
-        ""
-      ],
-      "alphas": [
-        "position on the straight line (0 = first end, 1 = second end)",
-        ""
-      ],
-      "interp": [
-        "(interp.npz: straight-line interpolation)",
-        "error along the straight line in weight space, from early runs (v6/v7/v13)"
-      ],
-      "err": [
-        "error along the line",
-        ""
-      ],
-      "barrier": [
-        "loss/error barrier on the line",
-        "the bump above the two ends"
-      ],
-      "none": [
-        "no cut",
-        ""
-      ],
-      "spectra": [
-        "(spectra.npz)",
-        ""
-      ],
-      "measures": [
-        "(measures.npz: Nanda-style progress measures)",
-        ""
-      ],
-      "restricted": [
-        "restricted loss",
-        "loss when only the key-frequency part of the logits is kept (Nanda et al. 2023)"
-      ],
-      "excluded": [
-        "excluded loss",
-        "loss when the key-frequency part is removed (Nanda et al. 2023)"
-      ],
-      "final": [
-        "final value of",
-        ""
-      ],
-      "max": [
-        "maximum of",
-        ""
-      ],
-      "min": [
-        "minimum of",
-        ""
-      ],
-      "since": [
-        "since",
-        ""
-      ],
-      "start": [
-        "the run's start (the cut)",
-        ""
-      ],
-      "attn_ab": [
-        "attention from '=' to a and b",
-        "mean attention weight on the two input tokens"
-      ],
-      "neur": [
-        "neurons",
-        ""
-      ],
-      "key": [
-        "on key frequencies",
-        "share of alive neurons whose strongest 2-D Fourier mode is one of the run's key frequencies"
-      ],
-      "kstar": [
-        "K* (number of key frequencies, LASER definition)",
-        ""
-      ]
-    },
-    "values": {
-      "name.cond": {
-        "we_four": "W_E projected onto its strongest frequencies (the Fourier cut)",
-        "we_four_rand0": "W_E projected onto a random subspace of the same size and norm (control)",
-        "restart": "no edit: the base run simply continued",
-        "we_svd": "LASER-style SVD cut of W_E (rule 20)",
-        "we_svd_nm": "SVD cut rescaled to the Fourier cut's norm",
-        "we_learn": "learned projector (rule 23)",
-        "we_grad": "gradient-chosen projector (rule 23)",
-        "we_scale": "W_E shrunk to the Fourier cut's norm, full rank (rule 30)",
-        "we_fourout": "top frequencies REMOVED from W_E (rule 40)",
-        "we_four_winonly": "Fourier cut, then only W_in trained (rule 41)",
-        "we_from_late": "W_E swapped in from 0.9 of the grok (rule 39)",
-        "we_from_early": "W_E swapped in from 0.25 of the grok (rule 39)",
-        "we_lr10": "W_E learning rate x10 (rule 29)",
-        "we_lr3": "W_E learning rate x3",
-        "we_lr0": "W_E frozen",
-        "wu_lr10": "W_U learning rate x10",
-        "wu_lr0": "W_U frozen",
-        "four_recipe": "no-hindsight recipe: cut at the planned time with K by the share rule (rule 22)",
-        "we_four_reinit": "Fourier cut plus everything else re-initialised (rule 24)",
-        "reinit_only": "everything except W_E re-initialised (rule 24)"
-      },
-      "name.wdtag": {
-        "tf": "wd 1",
-        "wd3": "wd 3",
-        "wd0.3": "wd 0.3"
-      },
-      "group": {
-        "zp": "addition mod p",
-        "zpmul": "multiplication mod p"
-      }
-    },
-    "parts": {
-      "w_e": [
-        "embed"
-      ],
-      "pos": [
-        "embed"
-      ],
-      "attn_q": [
-        "attn"
-      ],
-      "attn_k": [
-        "attn"
-      ],
-      "attn_v": [
-        "attn"
-      ],
-      "attn_o": [
-        "attn"
-      ],
-      "attn_ab": [
-        "attn"
-      ],
-      "w_in": [
-        "mlp"
-      ],
-      "w_out": [
-        "mlp"
-      ],
-      "b_in": [
-        "mlp"
-      ],
-      "b_out": [
-        "mlp"
-      ],
-      "R": [
-        "mlp"
-      ],
-      "alive": [
-        "mlp"
-      ],
-      "neur": [
-        "mlp"
-      ],
-      "key": [
-        "mlp"
-      ],
-      "w_u": [
-        "unembed"
-      ],
-      "w_l": [
-        "mlp",
-        "unembed"
-      ],
-      "train_loss": [
-        "output"
-      ],
-      "test_loss": [
-        "output"
-      ],
-      "train_acc": [
-        "output"
-      ],
-      "test_acc": [
-        "output"
-      ],
-      "test_acc_clean": [
-        "output"
-      ],
-      "acc": [
-        "output"
-      ],
-      "loss": [
-        "output"
-      ],
-      "err": [
-        "output"
-      ],
-      "t_mem": [
-        "output"
-      ],
-      "t_gen_clean": [
-        "output"
-      ],
-      "t_gen_all": [
-        "output"
-      ],
-      "restricted": [
-        "output"
-      ],
-      "excluded": [
-        "output"
-      ],
-      "logit_key_frac": [
-        "output"
-      ]
-    },
-    "stages": {
-      "t_mem": [
-        "mem"
-      ],
-      "t_gen_clean": [
-        "grok"
-      ],
-      "t_gen_all": [
-        "grok"
-      ],
-      "t_gen_clean since start": [
-        "edit",
-        "rememo",
-        "grok"
-      ],
-      "t_gen_all since start": [
-        "edit",
-        "rememo",
-        "grok"
-      ],
-      "t_mem since start": [
-        "edit",
-        "rememo"
-      ],
-      "postcut_trace": [
-        "edit",
-        "rememo",
-        "grok"
-      ],
-      "final": [
-        "after"
-      ]
-    },
-    "formula": {
-      "test_acc_clean": "accuracy = mean over clean test pairs (a, b) of [ argmax_c logit_c(a, b) = (a + b) mod p ]     clean \u21d4 (b, a) \u2209 training set",
-      "test_acc": "accuracy = mean over all test pairs of [ argmax_c logit_c(a, b) = (a + b) mod p ]",
-      "train_acc": "accuracy = mean over training pairs of [ argmax_c logit_c(a, b) = (a + b) mod p ]",
-      "train_loss": "L_train = \u2212 mean over training pairs of log softmax(logits)[(a + b) mod p]",
-      "test_loss": "L_test = \u2212 mean over all test pairs of log softmax(logits)[(a + b) mod p]",
-      "erank": "erank(W) = exp( \u2212 \u03a3\u1d62 q\u1d62 log q\u1d62 ),   q\u1d62 = \u03c3\u1d62 / \u03a3\u2c7c \u03c3\u2c7c   (\u03c3 = singular values of W)",
-      "srank": "srank(W) = \u2016W\u2016\u00b2_F / \u03c3\u2081\u00b2",
-      "fro": "\u2016W\u2016_F = \u221a( \u03a3\u1d62\u2c7c W\u1d62\u2c7c\u00b2 )",
-      "s1": "\u03c3\u2081(W) = largest singular value",
-      "four": "four(W) = \u03a3 over the 5 strongest k of P(k)  /  \u03a3 over all k \u2265 1 of P(k),   P(k) = \u2016 FFT over token positions of W at frequency k \u2016\u00b2 (k and p \u2212 k combined)",
-      "sqnorm": "\u03a3 over every weight w of w\u00b2",
-      "grad": "\u2016 \u2207_\u03b8 L_train \u2016   (gradient norm, i.e. steepness)",
-      "laser_timing": "overlap = \u2016 F\u1d40 U \u2016\u00b2_F / (2K + 1),   U = top-(2K+1) left singular vectors of the matrix's token rows,   F = constant + cos/sin of the run's key frequencies   (chance \u2248 (2K + 1) / p)",
-      "t_gen_clean since start": "T = t_gen \u2212 start_step",
-      "t_gen_all since start": "T = t_gen(all pairs) \u2212 start_step",
-      "step / t_gen_clean": "x = step / t_gen",
-      "interp": "\u03b8(\u03b1) = (1 \u2212 \u03b1) \u03b8\u2080 + \u03b1 \u03b8\u2081,   \u03b1 \u2208 [0, 1];   barrier = max over \u03b1 of err(\u03b8(\u03b1)) \u2212 mean(err(\u03b8\u2080), err(\u03b8\u2081))",
-      "attn_ab": "mean over pairs of ( attention weight from '=' to a  +  to b )"
-    },
-    "files": {
-      "_main": "metrics.npz, written by src/train.py at every evaluation",
-      "open_search": "written by src/open_search.py (matrix statistics at every checkpoint of the base runs)",
-      "open_search_extra": "written by src/open_search_extra.py",
-      "barlow_r": "written by src/barlow_r.py (rule 26)",
-      "laser_timing": "written by src/laser_timing.py (rule 33c)",
-      "postcut_trace": "written by src/postcut_trace.py (rule 31; ct15b runs only)",
-      "rest_after_cut": "written by src/rest_after_cut.py",
-      "laser": "written by src/laser.py (LASER rank-cut sweeps over k)",
-      "interp": "written by src/interp.py (early straight-line interpolation, v6/v7/v13)",
-      "spectra": "written by src/spectra.py",
-      "measures": "written by src/measures.py",
-      "neuron_q3": "written by src/neuron_q3.py",
-      "recompute_k": "written by src/recompute_k.py"
-    }
+  "values": {
+   "name.cond": {
+    "we_four": "W_E projected onto its strongest frequencies (the Fourier cut)",
+    "we_four_rand0": "W_E projected onto a random subspace of the same size and norm (control)",
+    "restart": "no edit: the base run simply continued",
+    "we_svd": "LASER-style SVD cut of W_E (rule 20)",
+    "we_svd_nm": "SVD cut rescaled to the Fourier cut's norm",
+    "we_learn": "learned projector (rule 23)",
+    "we_grad": "gradient-chosen projector (rule 23)",
+    "we_scale": "W_E shrunk to the Fourier cut's norm, full rank (rule 30)",
+    "we_fourout": "top frequencies REMOVED from W_E (rule 40)",
+    "we_four_winonly": "Fourier cut, then only W_in trained (rule 41)",
+    "we_from_late": "W_E swapped in from 0.9 of the grok (rule 39)",
+    "we_from_early": "W_E swapped in from 0.25 of the grok (rule 39)",
+    "we_lr10": "W_E learning rate x10 (rule 29)",
+    "we_lr3": "W_E learning rate x3",
+    "we_lr0": "W_E frozen",
+    "wu_lr10": "W_U learning rate x10",
+    "wu_lr0": "W_U frozen",
+    "four_recipe": "no-hindsight recipe: cut at the planned time with K by the share rule (rule 22)",
+    "we_four_reinit": "Fourier cut plus everything else re-initialised (rule 24)",
+    "reinit_only": "everything except W_E re-initialised (rule 24)",
+    "we_fwrong0": "W_E projected onto K WRONG Fourier frequencies (not its top K), draw 0, norm-matched (rule 46)",
+    "we_fwrong1": "W_E projected onto K WRONG Fourier frequencies (not its top K), draw 1, norm-matched (rule 46)",
+    "we_fwrong2": "W_E projected onto K WRONG Fourier frequencies (not its top K), draw 2, norm-matched (rule 46)"
+   },
+   "name.wdtag": {
+    "tf": "wd 1",
+    "wd3": "wd 3",
+    "wd0.3": "wd 0.3"
+   },
+   "group": {
+    "zp": "addition mod p",
+    "zpmul": "multiplication mod p"
+   }
+  },
+  "parts": {
+   "w_e": [
+    "embed"
+   ],
+   "pos": [
+    "embed"
+   ],
+   "attn_q": [
+    "attn"
+   ],
+   "attn_k": [
+    "attn"
+   ],
+   "attn_v": [
+    "attn"
+   ],
+   "attn_o": [
+    "attn"
+   ],
+   "attn_ab": [
+    "attn"
+   ],
+   "w_in": [
+    "mlp"
+   ],
+   "w_out": [
+    "mlp"
+   ],
+   "b_in": [
+    "mlp"
+   ],
+   "b_out": [
+    "mlp"
+   ],
+   "R": [
+    "mlp"
+   ],
+   "alive": [
+    "mlp"
+   ],
+   "neur": [
+    "mlp"
+   ],
+   "key": [
+    "mlp"
+   ],
+   "w_u": [
+    "unembed"
+   ],
+   "w_l": [
+    "mlp",
+    "unembed"
+   ],
+   "train_loss": [
+    "output"
+   ],
+   "test_loss": [
+    "output"
+   ],
+   "train_acc": [
+    "output"
+   ],
+   "test_acc": [
+    "output"
+   ],
+   "test_acc_clean": [
+    "output"
+   ],
+   "acc": [
+    "output"
+   ],
+   "loss": [
+    "output"
+   ],
+   "err": [
+    "output"
+   ],
+   "t_mem": [
+    "output"
+   ],
+   "t_gen_clean": [
+    "output"
+   ],
+   "t_gen_all": [
+    "output"
+   ],
+   "restricted": [
+    "output"
+   ],
+   "excluded": [
+    "output"
+   ],
+   "logit_key_frac": [
+    "output"
+   ]
+  },
+  "stages": {
+   "t_mem": [
+    "mem"
+   ],
+   "t_gen_clean": [
+    "grok"
+   ],
+   "t_gen_all": [
+    "grok"
+   ],
+   "t_gen_clean since start": [
+    "edit",
+    "rememo",
+    "grok"
+   ],
+   "t_gen_all since start": [
+    "edit",
+    "rememo",
+    "grok"
+   ],
+   "t_mem since start": [
+    "edit",
+    "rememo"
+   ],
+   "postcut_trace": [
+    "edit",
+    "rememo",
+    "grok"
+   ],
+   "final": [
+    "after"
+   ]
+  },
+  "formula": {
+   "test_acc_clean": "accuracy = mean over clean test pairs (a, b) of [ argmax_c logit_c(a, b) = (a + b) mod p ]     clean ⇔ (b, a) ∉ training set",
+   "test_acc": "accuracy = mean over all test pairs of [ argmax_c logit_c(a, b) = (a + b) mod p ]",
+   "train_acc": "accuracy = mean over training pairs of [ argmax_c logit_c(a, b) = (a + b) mod p ]",
+   "train_loss": "L_train = − mean over training pairs of log softmax(logits)[(a + b) mod p]",
+   "test_loss": "L_test = − mean over all test pairs of log softmax(logits)[(a + b) mod p]",
+   "erank": "erank(W) = exp( − Σᵢ qᵢ log qᵢ ),   qᵢ = σᵢ / Σⱼ σⱼ   (σ = singular values of W)",
+   "srank": "srank(W) = ‖W‖²_F / σ₁²",
+   "fro": "‖W‖_F = √( Σᵢⱼ Wᵢⱼ² )",
+   "s1": "σ₁(W) = largest singular value",
+   "four": "four(W) = Σ over the 5 strongest k of P(k)  /  Σ over all k ≥ 1 of P(k),   P(k) = ‖ FFT over token positions of W at frequency k ‖² (k and p − k combined)",
+   "sqnorm": "Σ over every weight w of w²",
+   "grad": "‖ ∇_θ L_train ‖   (gradient norm, i.e. steepness)",
+   "laser_timing": "overlap = ‖ Fᵀ U ‖²_F / (2K + 1),   U = top-(2K+1) left singular vectors of the matrix's token rows,   F = constant + cos/sin of the run's key frequencies   (chance ≈ (2K + 1) / p)",
+   "t_gen_clean since start": "T = t_gen − start_step",
+   "t_gen_all since start": "T = t_gen(all pairs) − start_step",
+   "step / t_gen_clean": "x = step / t_gen",
+   "interp": "θ(α) = (1 − α) θ₀ + α θ₁,   α ∈ [0, 1];   barrier = max over α of err(θ(α)) − mean(err(θ₀), err(θ₁))",
+   "attn_ab": "mean over pairs of ( attention weight from '=' to a  +  to b )"
+  },
+  "files": {
+   "_main": "metrics.npz, written by src/train.py at every evaluation",
+   "open_search": "written by src/open_search.py (matrix statistics at every checkpoint of the base runs)",
+   "open_search_extra": "written by src/open_search_extra.py",
+   "barlow_r": "written by src/barlow_r.py (rule 26)",
+   "laser_timing": "written by src/laser_timing.py (rule 33c)",
+   "postcut_trace": "written by src/postcut_trace.py (rule 31; ct15b runs only)",
+   "rest_after_cut": "written by src/rest_after_cut.py",
+   "laser": "written by src/laser.py (LASER rank-cut sweeps over k)",
+   "interp": "written by src/interp.py (early straight-line interpolation, v6/v7/v13)",
+   "spectra": "written by src/spectra.py",
+   "measures": "written by src/measures.py",
+   "neuron_q3": "written by src/neuron_q3.py",
+   "recompute_k": "written by src/recompute_k.py"
   }
+ }
 }

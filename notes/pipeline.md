@@ -1263,3 +1263,43 @@ projection onto ANY K Fourier frequencies work as well? (The circuit forms on wh
   contribution (review point 7). POST HOC comparison, different runs, not part of rule 46: on seeds 0-2 at 0.5 the
   norm-matched random token projection took 300-5300 steps (rule 19), so a wrong Fourier basis looks much closer to the
   real edit than to a random subspace; ct32 has no rand0 at these starts, so this is not a matched comparison.
+
+## Nov 27: corrections and limitations from the independent review (a fresh Claude agent with no chat context, read-only copy of notes/ and src/; each item below re-checked by Claude against the cited table before logging)
+- CORRECTION (rule 24 reading, Nov 22/23 entries): reinit_only vs from scratch is 4.3-35x faster (17897/4150 to
+  14637/420; notes/v20_rule24.md), not "4-43x". Note the two quantities differ (steps after a cut at 0.5 vs absolute
+  grok step from init).
+- CORRECTION (rule 37, Nov 25 entry): "even one frequency beats the restart by 3-25x" is wrong. From
+  notes/v36_rule36_37.md, restart / K = 1 is 5.4-9.1x (K = 2: 4.6-17.9x; wd3_s1 K2 0.9x of we_four). The restart column
+  there is 100-step evaluation, the others 10-step.
+- CORRECTION (rule 23, Nov 21 entry): the SVD subspace's Fourier overlap at 0.5 is 0.14-0.38 (notes/v16_rule20.md), not
+  "0.18-0.20". The learned projector's overlap is still above SVD's in each base.
+- LIMITATION (rules 19, 20 addendum, 22, 27, 29, 30, 38, 44, p = 97): the random control rand0 = w_e:K:rtok:0 uses
+  generator seed 0 for EVERY base (train.py rtok branch; cut_train_plan.py, recipe_plan.py), so all bases with the same
+  K and p get the SAME random token subspace. "6/6 sooner than rand0" samples the control's subspace variance only once
+  per K value, not once per base. Report as "one fixed random draw".
+- LIMITATION (rules 22, 44): two "recipe sooner than rand0" cells are counted although the tmem cut came after the base
+  run's own grok (rule 22 wd3_s4: 70 vs 110; rule 44 d512_s7: 40 vs 50); those comparisons are degenerate.
+- LIMITATION (rule 32): seeds 3-5 had already been cut at 0.43-0.64 of the grok in rule 22 (T 140-360 at the four
+  trigger), so only the 0.25 and 0.8 cells were new information; K also differs by start (5-6 at 0.25, 2-3 at 0.8).
+- LIMITATION (rule 46): no rand0 at the ct32 checkpoints, and the post-cut circuit was not checked (does it use the wrong
+  frequencies or regrow the original ones?). Draw sets repeat across bases with the same K pool.
+- LIMITATION (all rules): T is the FIRST evaluation >= 0.95 clean accuracy; staying above it is not required (relevant
+  for the unstable 2-layer runs).
+- Review verified ~30 RESULT numbers against their tables (rules 19, 22, 25, 29, 30, 32, 34-40, 44, 46, p = 97); all
+  others matched. No code bug changing a headline number was found (checked: fourier/rtok/fwrong/fscale, clean-pair
+  index, T and 'never' handling in v18/v32/v44/v46 summaries, no test data in triggers).
+
+## Nov 27 (night): rule 47 (closing two review gaps), fixed BEFORE any run. Decisions by Rhea (Q&A with Claude), wording by Claude
+- 47a (random control done properly; prefix ct47): at the rule-32/46 checkpoints (fresh seeds 3-5; starts 0.25, 0.5, 0.8;
+  same K, budget, 10-step evaluation), W_E's token rows projected onto the constant + 2K random token directions,
+  norm-matched to the Fourier projection (train.py rtok, unchanged), 3 draws per base (Rhea) with draw seed
+  100 i + 10 s + r (i = 0 wd 1, 1 wd 3; s = base seed; r = 0-2) so NO two bases share a subspace (fixes the shared seed-0
+  limitation of earlier rand0). 54 runs. DESCRIPTIVE, no prediction (Rhea). Reported (src/v47_summary.py): T for we_four,
+  wrong-frequency Fourier (ct46 mean), random (mean of 3 and each draw), restart; counts per start of bases where random
+  is slower than wrong-Fourier, slower than we_four, sooner than restart.
+- 47b (analysis only; src/freq47.py): at the last checkpoint of every ct46 continuation (and ct32 we_four as reference),
+  the neuron-level definition-B key set (Rhea; as rule 43; uses clean test accuracy, hindsight, analysis only) compared
+  with W (frequencies kept by the edit) and O (W_E's original top K at the cut), both from the run logs. Reported: share of
+  the final keys in W, in O, in neither; medians per condition and start. DESCRIPTIVE.
+- No condition, start or metric added after seeing results. Code: src/rand47_plan.py, src/v47_summary.py, src/freq47.py,
+  run_v47.sh (47b first, ~minutes; then 47a).
