@@ -1254,3 +1254,12 @@ projection onto ANY K Fourier frequencies work as well? (The circuit forms on wh
 - Code: train.py mode fwrong (old version scripts/old/train_pre_v46.py; checked in the cloud at p = 31: kept frequencies
   disjoint from the top K, norm equal to the real projection's, '=' row unchanged), src/wrongfreq_plan.py,
   src/v46_summary.py, run_v46.sh.
+- Rule 46 RESULT (Nov 27; notes/v46_rule46_wrongfreq.md; 54/54 runs, 0 failed; descriptive, no prediction). A projection
+  onto K WRONG Fourier frequencies (none of W_E's top K) still groks in 54/54 runs, 170-960 steps after the cut (mean of
+  3 draws 197-793), vs the restart's 650-21150. It is slower than the projection onto W_E's own top frequencies in 17/18
+  base x start cells (mean / we_four 0.87-2.05, median 1.55; the exception is tf_s5 at 0.8, 0.87). Mean T < 600 in 4/6
+  (0.25), 4/6 (0.5), 6/6 (0.8). Reading: most of the edit's effect comes from projecting onto SOME Fourier frequencies;
+  using W_E's own top frequencies adds a consistent ~1.5x on top. This narrows the "reads its own frequencies" part of the
+  contribution (review point 7). POST HOC comparison, different runs, not part of rule 46: on seeds 0-2 at 0.5 the
+  norm-matched random token projection took 300-5300 steps (rule 19), so a wrong Fourier basis looks much closer to the
+  real edit than to a random subspace; ct32 has no rand0 at these starts, so this is not a matched comparison.
