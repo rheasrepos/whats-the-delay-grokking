@@ -72,18 +72,25 @@ def accuracy(model, X, y, num, bs=250):
     return hit_n / len(X), hit_f / len(X)
 
 
+def _mm(*Ms):
+    """Matrix product in torch float64 (numpy's macOS Accelerate build prints spurious overflow warnings)."""
+    out = torch.as_tensor(Ms[0], dtype=torch.float64)
+    for M in Ms[1:]: out = out @ torch.as_tensor(M, dtype=torch.float64)
+    return out.numpy()
+
+
 def edits(E, F, rng):
-    m = F.shape[1]; Ef = F @ (F.T @ E); out = {"none": E, "fourier": Ef}
-    U, S, Vt = np.linalg.svd(E, full_matrices=False); out["svd"] = (U[:, :m] * S[:m]) @ Vt[:m]
+    m = F.shape[1]; Ef = _mm(F, _mm(F.T, E)); out = {"none": E, "fourier": Ef}
+    U, S, Vt = np.linalg.svd(E, full_matrices=False); out["svd"] = _mm(U[:, :m] * S[:m], Vt[:m])
     for r in range(3):
-        Q, _ = np.linalg.qr(rng.standard_normal((E.shape[0], m))); Er = Q @ (Q.T @ E)
+        Q, _ = np.linalg.qr(rng.standard_normal((E.shape[0], m))); Er = _mm(Q, _mm(Q.T, E))
         out[f"rand{r}"] = Er * (np.linalg.norm(Ef) / max(np.linalg.norm(Er), 1e-12))
     return out
 
 
 def periodic_share(E, F):
     Ec = E - E.mean(0, keepdims=True); P = F[:, 1:]                   # drop the constant column
-    return float(np.sum((P.T @ Ec) ** 2) / max(np.sum(Ec ** 2), 1e-30)), (F.shape[1] - 1) / (E.shape[0] - 1)
+    return float(np.sum(_mm(P.T, Ec) ** 2) / max(np.sum(Ec ** 2), 1e-30)), (F.shape[1] - 1) / (E.shape[0] - 1)
 
 
 def main():
