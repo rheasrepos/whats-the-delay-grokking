@@ -1230,3 +1230,27 @@ roughly constant few hundred steps, whenever in the plateau the cut is made, on 
   so that comparison is degenerate rather than a slower recipe. The recipe was not re-tuned for width. Reported, not
   tested: T(recipe) / T(restart) 0.06-0.10 at both widths; cut at 0.55-0.76 of the base grok. One continuation
   (ct44_..._d512_s8_four_restart) was rerun on Nov 27 after an iCloud read timeout killed the first attempt.
+- Rule 45 RESULT (Nov 27; notes/pythia_edit.md, figures/pythia_edit.png, runs_pythia/pythia_edit.csv; descriptive, no
+  prediction). FLOOR EFFECT: unedited Pythia-160m barely does two-shot addition here: acc among the 99 answers is at most
+  0.031 (chance 1/99 = 0.010), and 0.000-0.022 over the full vocabulary. So the edit comparison is uninformative: the
+  fourier (0.010-0.018), svd (0.008-0.015) and rand (0.001-0.008) edits all sit near chance at every checkpoint after
+  step 1000. Reported as a null, not as evidence for or against the periodic part.
+  Measurement that is informative: the share of the centred number-embedding energy in the periods-2/5/10 subspace goes
+  from 0.061 at step 1000 (random 5-dim subspace: 0.051) to 0.131 by step 8000, then eases to 0.121 at 143000, i.e.
+  about 2.4x the random share. This matches the known periodic structure (Zhou et al. 2024); not a new finding.
+
+## Nov 27: rule 46 (v46, wrong-frequency control), fixed BEFORE any run. Decisions by Rhea (Q&A with Claude), wording by Claude
+Question (from notes/review_nov27.md point 7): does the W_E Fourier edit need W_E's OWN top frequencies, or does a
+projection onto ANY K Fourier frequencies work as well? (The circuit forms on whatever frequencies the edit keeps.)
+- Bases (Rhea): the fresh seeds zp113_f03_{tf,wd3}_s3-5. Starts (Rhea): 0.25, 0.5 and 0.8 of the base run's clean grok,
+  same checkpoints, K (s* share rule), budget and 10-step evaluation as rule 32, so ct32 we_four and ct32 restart are
+  the comparisons (no reruns).
+- Condition we_fwrong<r>, r = 0, 1, 2 (Rhea: random non-top, 3 draws): W_E's token rows projected onto the constant +
+  cos/sin of K frequencies drawn at random (draw seed r) from those NOT among W_E's top K at the cut, rescaled to the
+  Frobenius norm of the real Fourier projection; '=' row untouched. 54 runs, prefix ct46.
+- DESCRIPTIVE, no prediction (Rhea's choice). Reported (src/v46_summary.py): T per draw, mean over draws, draws that
+  grok, mean / T(we_four), the frequencies kept; counts per start of bases where the wrong-frequency mean T < 600 (rule
+  32's window), slower than we_four, sooner than restart. No pass mark; no condition, start or metric added after.
+- Code: train.py mode fwrong (old version scripts/old/train_pre_v46.py; checked in the cloud at p = 31: kept frequencies
+  disjoint from the top K, norm equal to the real projection's, '=' row unchanged), src/wrongfreq_plan.py,
+  src/v46_summary.py, run_v46.sh.

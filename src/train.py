@@ -100,7 +100,7 @@ def apply_cuts(model, spec, d, data=None):
             Fb = torch.stack(cols, 1); Tn = T - Fb @ (Fb.T @ T); kept = float(Tn.norm() ** 2 / T.norm() ** 2)
             new = W.clone(); new[:p] = Tn
             print(f"fourout w_e: removed frequencies {top} (strongest at this checkpoint)")
-        elif mode in ("fourier", "rtok", "fscale"):   # rule 19: W_E token rows onto constant + k frequencies (or 2k random dirs); rule 30: fscale = full rank, shrunk to the projection's norm
+        elif mode in ("fourier", "rtok", "fscale", "fwrong"):   # rule 46: fwrong = K random NON-top frequencies; rule 19: W_E token rows onto constant + k frequencies (or 2k random dirs); rule 30: fscale = full rank, shrunk to the projection's norm
             assert name == "w_e", "fourier/rtok/fscale modes are for w_e only"
             p = W.shape[0] - 1; T = W[:p]; c = torch.arange(p, dtype=torch.float64)
             P = (torch.fft.fft(T, dim=0).abs() ** 2).sum(1)
@@ -117,6 +117,15 @@ def apply_cuts(model, spec, d, data=None):
                     al = float(f[3]); Tn = (1 - al) * T + al * Tf; print(f"fourier partial: alpha {al}")
             elif mode == "fscale":
                 Tn = T * (Tf.norm() / T.norm())
+            elif mode == "fwrong":   # rule 46 (v46): constant + K frequencies drawn at random from those NOT in the top K, norm-matched to the real projection
+                g = torch.Generator().manual_seed(int(f[3]) if len(f) > 3 else 0)
+                pool = [j for j in range(1, (p - 1) // 2 + 1) if j not in top]
+                wrong = [pool[i] for i in torch.randperm(len(pool), generator=g)[:k].tolist()]
+                cw = [cols[0]]
+                for fr in wrong:
+                    for v in (torch.cos(2 * torch.pi * fr * c / p), torch.sin(2 * torch.pi * fr * c / p)): cw.append(v / v.norm())
+                Bw = torch.stack(cw, 1); Tn = Bw @ (Bw.T @ T); Tn = Tn * (Tf.norm() / Tn.norm())
+                print(f"fwrong w_e: kept WRONG frequencies {sorted(wrong)} (draw seed {int(f[3]) if len(f) > 3 else 0}); top-K was {top}")
             else:
                 g = torch.Generator().manual_seed(int(f[3]) if len(f) > 3 else 0)
                 R = torch.randn(p, 2 * k, generator=g, dtype=torch.float64); R = R - cols[0][:, None] * (cols[0] @ R)
