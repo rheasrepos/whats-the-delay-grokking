@@ -1303,3 +1303,22 @@ projection onto ANY K Fourier frequencies work as well? (The circuit forms on wh
   the final keys in W, in O, in neither; medians per condition and start. DESCRIPTIVE.
 - No condition, start or metric added after seeing results. Code: src/rand47_plan.py, src/v47_summary.py, src/freq47.py,
   run_v47.sh (47b first, ~minutes; then 47a).
+- Rule 47b RESULT (Nov 27; notes/freq47.md; 72 continuations; descriptive). Share of the final neuron-level keys that are
+  the edit's kept frequencies W / the original top K O / neither (medians): we_four 1.00 / 1.00 / 0.00 at every start
+  (reference, W = O). Wrong-frequency edit: start 0.25 1.00 / 0.00 / 0.00, start 0.5 1.00 / 0.00 / 0.00 (n = 18 each):
+  the finished circuit is built on the injected wrong frequencies. Start 0.8: 0.50 / 0.50 / 0.00 (n = 18): about half of
+  the keys are original frequencies that came back. Final keys are never outside W and O. Reading: early and mid-plateau
+  the edit decides the circuit's frequencies; late in the plateau the rest of the network has committed enough to the
+  original frequencies that they partly return. A boundary, not a clean switch.
+- Nov 27: check prompted by an external review (pasted by Rhea): train.py --stop_after_grok triggers on ALL-pairs test acc
+  >= 0.99 while T uses clean acc >= 0.95. Checked every ct* run with clean accuracy saved: 0 runs stopped before the end of
+  their budget without reaching clean >= 0.95, so no T was cut short by the stopping rule.
+- Rule 47a RESULT (Nov 28; notes/v47_rule47a_rand.md; 54/54 runs, 0 failed; descriptive). Norm-matched random token
+  projection with a DIFFERENT subspace per base and draw, at the rule-32/46 checkpoints. Random still groks sooner than
+  the restart in 18/18 cells, but is much slower than any Fourier projection early in the plateau: mean T random / mean T
+  wrong-frequency Fourier = 1.95-20.6 at start 0.25 (random slower 6/6), 1.01-12.3 at 0.5 (6/6), 0.81-2.58 at 0.8
+  (slower 4/6). Random T ranges: 350-14160 (0.25), 220-9510 (0.5), 150-1550 (0.8), vs we_four 130-610 and wrong
+  Fourier 197-793. Draws within a base agree closely (e.g. tf_s3 0.25: 12510, 13950, 12590), so the fixed-seed limitation
+  of the old rand0 did not hide large draw-to-draw variance here. Reading: a Fourier basis (any frequencies) is what ends
+  the plateau quickly; a random subspace of the same size and norm helps only partly, except late (0.8) or in some wd 3
+  bases where all edits are near the floor. "Random directions collapse the plateau" is NOT supported.
