@@ -1322,3 +1322,23 @@ projection onto ANY K Fourier frequencies work as well? (The circuit forms on wh
   of the old rand0 did not hide large draw-to-draw variance here. Reading: a Fourier basis (any frequencies) is what ends
   the plateau quickly; a random subspace of the same size and norm helps only partly, except late (0.8) or in some wd 3
   bases where all edits are near the floor. "Random directions collapse the plateau" is NOT supported.
+
+## Nov 30: rule 48 (EXPLORATORY J-lens lead; saved checkpoints only, no training), fixed BEFORE computing. Decisions by Rhea (Q&A with Claude), wording by Claude
+Question (from Rhea's J-space class presentation): do the 2-layer models have a "readable" subspace in the middle of the
+network in the sense of Gurnee et al. 2026's J-lens, how does it develop over training, and does the W_E edit change it?
+- Models (Rhea): the 6 two-layer base runs zp113_f03_L2_{tf,wd3}_s0-2 (every saved checkpoint), plus the rule-27
+  continuations ct27_<base>_{tmem,four}_{recipe,restart} (their first and last checkpoints; first = right after the edit).
+- J-lens (simplified): h = residual stream at the '=' position after block 0 (input to block 1). For answer c,
+  v_c = mean over inputs x of d logit_c(x) / d h(x) (perturbing h at '=' only). Inputs: a fixed random 3000 of the p^2
+  pairs (seed 0). V = [v_c] centred over c (a shift common to all logits does not change predictions). J-span(r) = the
+  top-r right singular directions of V. Simplification stated: the paper uses sparse non-negative combinations (a union
+  of cones); this uses a linear span.
+- Measures (Rhea: both), descriptive (Rhea: no prediction), r = 2K (K by rule 22's s* rule on W_E at the run's last
+  checkpoint) and r in {2, 4, 8, 16, 32} (Rhea):
+  (a) share(r) = variance of h (over the 3000 inputs, centred) inside J-span(r) / total, vs the mean over 5 random r-dim
+      subspaces; over training for the bases, and first/last checkpoint for the continuations.
+  (b) removal at the last checkpoint: mean-ablate h along J-span(r) (h -> h - P(h - mean h)) and report clean test accuracy,
+      vs mean-ablating 5 random r-dim subspaces.
+- Reported: per run tables, the step where share(2K) first exceeds 2x its random baseline relative to the clean grok,
+  and a figure. Labelled EXPLORATORY; no pass mark; nothing added after seeing results.
+- Code: src/jlens48.py -> notes/jlens48.md, figures/jlens48.png, runs/<run>/jlens48.npz.
