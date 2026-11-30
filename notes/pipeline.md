@@ -1342,3 +1342,17 @@ network in the sense of Gurnee et al. 2026's J-lens, how does it develop over tr
 - Reported: per run tables, the step where share(2K) first exceeds 2x its random baseline relative to the clean grok,
   and a figure. Labelled EXPLORATORY; no pass mark; nothing added after seeing results.
 - Code: src/jlens48.py -> notes/jlens48.md, figures/jlens48.png, runs/<run>/jlens48.npz.
+- Rule 48 RESULT (Nov 30; notes/jlens48.md, figures/jlens48.png; EXPLORATORY, descriptive; 6 bases + 24 continuations).
+  K by the s* rule was 1 in every 2-layer run, so r = 2K = 2 (the r sweep 2-32 gives the same picture).
+  Bases: the J-lens span holds more of the block-1 input's variance than random near the grok (0.05-0.19 vs 0.013-0.019);
+  it first exceeds 2x random at 0.78-0.90 of the grok in 4/6 and from step 100 in 2/6 (tf_s1, wd3_s1), so there is no
+  consistent "onset". Removing it barely hurts the trained base models: clean acc 0.92-1.00 at r = 2 and >= 0.79 even at
+  r = 32 (random removal 0.99-1.00): the readable directions are not necessary there.
+  Continuations: right after the edit the share is at chance (0.011-0.035 vs 0.011-0.019) for recipe and restart alike, so
+  the edit does not put structure into this subspace directly. At the end (1000 steps after each run's grok), recipe runs
+  have a larger share than their restart in 11/12 (0.135-0.601 vs 0.022-0.155) and removing the span hurts them more in
+  12/12 (clean acc 0.26-0.99 vs 0.98-1.00; random removal 1.00). Counts computed after seeing the table (post hoc).
+  Reading (exploratory): edited models end with a compact, readable mid-layer subspace that their computation depends on;
+  normally trained models spread the same readout over redundant directions. Caveats: linear span, not the paper's
+  sparse cones; J-lens averaged over inputs; edited runs have spent far fewer total steps training than restarts; K = 1
+  is a consequence of the s* threshold. A lead for future work, not a result of the report.
