@@ -1387,3 +1387,22 @@ network in the sense of Gurnee et al. 2026's J-lens, how does it develop over tr
   of frequencies that do (19/55 for 111, 13/57 for 115), so no sign of factor frequencies being avoided or preferred.
   Rule 22's recipe, unchanged: T(recipe) 110-690 vs rand0 750-7010 vs restart 4560-13760; recipe sooner than both
   controls in 12/12 base x trigger cells (cuts at 0.28-0.61 of the base grok). The recipe transfers to composite moduli.
+
+## Dec 1: rules 51-52 and closing the last deferred items, fixed BEFORE any run. Decisions by Rhea (Q&A with Claude), wording by Claude
+- Rule 51 (curved mode connectivity, Garipov et al. 2018; the Nov 10/11 deferred "Bezier path"): the same 18 edited lines
+  as rule 43 (fresh seeds 3-5 x starts 0.25/0.5/0.8, we_four) plus the 18 restart lines as a sanity check (Rhea), same
+  endpoints (src/mode_conn.py pairing). Quadratic Bezier curve theta(t) = (1-t)^2 theta_0 + 2t(1-t) theta_c + t^2 theta_1,
+  all parameters; theta_c initialised at the midpoint and trained with Adam (lr 1e-3, 1000 steps, t ~ U(0,1) each step,
+  full-batch training loss, no weight decay); endpoints fixed. Along 21 evenly spaced t: train loss and clean accuracy.
+  curve barrier = max train loss on the curve - mean of the two end losses (as rule 43). Reported beside the straight-line
+  barrier recomputed with the same code, and the key-frequency overlap from rule 43. DESCRIPTIVE (Rhea).
+- Rule 52 (prediction agreement; from the proposal, listed as not done on Nov 10): on the 12 base runs at the checkpoint
+  nearest 0.8 of the clean grok and at the reference checkpoint (as Test 1, src/test1_keyproj.py, same K and key sets),
+  W_U replaced by its rank-2K SVD truncation (svd) or by its projection onto the key frequencies' output directions (key).
+  Share of clean test pairs where svd and key predict the same answer, and where each agrees with the uncut model.
+  DESCRIPTIVE (Rhea).
+- DROPPED (Rhea), with reasons: re-initialise + rank constraint (Nov 10/11): answered in the literature by Mehendale &
+  Chopra 2026 (rank caps from initialisation do not speed grokking) and, for re-initialisation, by rule 24. NTK drift
+  (Nov 10): a new method off the main story; not run. With rules 49-52 every deferred item from Nov 10-11 is now run or
+  dropped.
+- Code: src/bezier51.py, src/agree52.py, run_v51.sh.
