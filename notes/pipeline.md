@@ -1373,3 +1373,17 @@ network in the sense of Gurnee et al. 2026's J-lens, how does it develop over tr
   effective rank and norm of W_L = W_U W_out at the last checkpoint.
 - Code: run_v49.sh (rule 50 summary written before the ct49 continuations start), src/v49_summary.py, src/v50_summary.py,
   train.py (old version scripts/old/train_pre_v49.py). No condition or metric added after seeing results.
+- Rule 50 RESULT (Dec 1; notes/v50_rule50_wd.md; 9 runs, 0 failed; descriptive). Within the 40k-step budget, ONLY the
+  wd-everywhere reference groks (clean grok 16000-21900, 3/3). Decay only on W_U and W_out: never (3/3); memorises late
+  (t_mem 1200-6000 vs 400-500), final clean acc 0.000, W_L = W_U W_out ends with tiny norm (0.7-0.9) but HIGH effective
+  rank (54.5-61.1 vs 8.6-14.0 with decay everywhere). Decay on everything except W_U and W_out: never (3/3); W_L norm
+  2369-2603, effective rank 55.6-58.0. Reading: the nuclear-norm account (decay on the factors W_U, W_out pushes W_L to
+  low rank, which does the cleanup) is NOT supported in this form: decaying the two factors alone shrinks W_L's norm but
+  does not make it low rank or produce a grok. Possible reason (hypothesis, untested): with no LayerNorm, scale can move
+  from decayed to undecayed matrices. "Never" means within 40k steps only.
+- Rule 49 RESULT (Dec 1; notes/v49_rule49_composite.md; 6 bases + 36 continuations, 0 failed; descriptive). All six
+  composite-modulus bases grok (clean grok 12400-17400 at n = 111, 11800-19300 at n = 115). K by the s* rule = 1 in all
+  six; the top W_E frequency shares a factor with n in 2/6 (24 with 111 = 3 x 37; 30 with 115 = 5 x 23), about the share
+  of frequencies that do (19/55 for 111, 13/57 for 115), so no sign of factor frequencies being avoided or preferred.
+  Rule 22's recipe, unchanged: T(recipe) 110-690 vs rand0 750-7010 vs restart 4560-13760; recipe sooner than both
+  controls in 12/12 base x trigger cells (cuts at 0.28-0.61 of the base grok). The recipe transfers to composite moduli.
