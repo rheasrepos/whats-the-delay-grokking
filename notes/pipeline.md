@@ -1356,3 +1356,20 @@ network in the sense of Gurnee et al. 2026's J-lens, how does it develop over tr
   normally trained models spread the same readout over redundant directions. Caveats: linear span, not the paper's
   sparse cones; J-lens averaged over inputs; edited runs have spent far fewer total steps training than restarts; K = 1
   is a consequence of the s* threshold. A lead for future work, not a result of the report.
+
+## Nov 30: rules 49-50 (closing the two items deferred on Nov 11), fixed BEFORE any run. Decisions by Rhea (Q&A with Claude), wording by Claude
+- Rule 49 (composite modulus; the Nov 11 rule-8 control): base runs zp111_f03_tf_s0-2 (n = 111 = 3 x 37) and
+  zp115_f03_tf_s0-2 (n = 115 = 5 x 23), wd 1, train fraction 0.3, otherwise the rule-22/44 base settings (40k steps,
+  eval and checkpoint every 100, stop 2000 after the grok). Then rule 22's recipe UNCHANGED (p = 113 calibration; both
+  triggers; recipe / rand0 / restart; 10-step evaluation; prefix ct49) (Rhea: bases + recipe). DESCRIPTIVE (Rhea).
+  Reported (src/v49_summary.py): t_mem, clean grok, K, W_E's top-K frequencies at the last checkpoint and which share a
+  factor with n, and T per condition and trigger. The old LASER Q1-Q4 analyses are NOT rerun (Rhea). rand0 keeps the
+  fixed seed 0 (as rules 22/44; limitation known).
+- Rule 50 (per-matrix weight decay; the Nov 11 deferred causal test of the nuclear-norm account): from scratch, p = 113,
+  wd 1, seeds 0-2: wdUO = decay ONLY on W_U and W_out (weights; 0 on everything else); wdxUO = decay on every parameter
+  EXCEPT W_U and W_out (Rhea: both). Reference: wdall = decay everywhere, rerun with the same code (the old bases did not
+  save clean accuracy). train.py --wd_mats / --wd_mode (checked in the cloud: decayed parameter counts as intended).
+  DESCRIPTIVE (Rhea). Reported (src/v50_summary.py): t_mem, clean grok (never within 40k reported), final accuracies,
+  effective rank and norm of W_L = W_U W_out at the last checkpoint.
+- Code: run_v49.sh (rule 50 summary written before the ct49 continuations start), src/v49_summary.py, src/v50_summary.py,
+  train.py (old version scripts/old/train_pre_v49.py). No condition or metric added after seeing results.

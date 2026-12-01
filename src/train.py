@@ -259,6 +259,9 @@ def main():
     ap.add_argument("--uniform_attn", action="store_true", help="rule 36: attention weights fixed to a uniform average over "
                     "the causally visible positions (values and output projection still trained)")
     ap.add_argument("--we_from", default="", help="rule 39: after --init_from, replace W_E (embed.weight) by the one in this checkpoint")
+    ap.add_argument("--wd_mats", default="", help="rule 50: comma list of matrices (w_u, w_out, w_e, w_in) for per-matrix weight decay, used with --wd_mode")
+    ap.add_argument("--wd_mode", default="only", choices=["only", "except"], help="rule 50: 'only' = weight decay --wd on the --wd_mats weights and 0 on every other "
+                    "parameter; 'except' = weight decay on every parameter except the --wd_mats weights")
     ap.add_argument("--eval_every", type=int, default=0, help="if >0: evaluate every N steps (no checkpoint saved)")
     ap.add_argument("--save_ckpts", default="all", choices=["all", "ends"], help="'ends': save only first and last")
     # v9 robustness check (not part of rules 1-16): match Nanda's setup. Off by default.
@@ -320,6 +323,14 @@ def main():
         groups = [{"params": rest, "lr": args.lr, "weight_decay": args.wd},
                   {"params": [target], "lr": args.lr * sc, "weight_decay": (args.wd / sc if sc > 0 else 0.0)}]
         opt = torch.optim.AdamW(groups, betas=(0.9, 0.98)); print(f"lr_scale: {nm} lr x{sc:g} (decay per step unchanged)")
+    elif args.wd_mats:   # rule 50 (v50): per-matrix weight decay
+        blk0 = model.blocks[0]
+        mats = {"w_u": model.unembed.weight, "w_out": blk0.mlp_out.weight, "w_e": model.embed.weight, "w_in": blk0.mlp_in.weight}
+        sel = [mats[m] for m in args.wd_mats.split(",")]; ids = {id(q) for q in sel}
+        dec = [q for q in params if (id(q) in ids) == (args.wd_mode == "only")]; nodec = [q for q in params if (id(q) in ids) != (args.wd_mode == "only")]
+        opt = torch.optim.AdamW([{"params": dec, "weight_decay": args.wd}, {"params": nodec, "weight_decay": 0.0}], lr=args.lr, betas=(0.9, 0.98))
+        print(f"wd_mats: decay {args.wd:g} on {'ONLY' if args.wd_mode == 'only' else 'all EXCEPT'} {args.wd_mats}; "
+              f"{sum(q.numel() for q in dec)} decayed / {sum(q.numel() for q in nodec)} undecayed parameters")
     else:
         opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=args.wd, betas=(0.9, 0.98))
     ckpts = set(checkpoint_steps(args.steps)) if not args.eval_every else set(range(0, args.steps + 1, args.eval_every))
