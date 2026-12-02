@@ -1514,3 +1514,14 @@ reported from Claude's own arithmetic; only from a saved script run on the Mac.
   ct32_zp113_f03_wd3_s4_f0.5_we_four to 7e-9 (same frequencies [4, 8, 26, 54]); the '=' row and every other weight are
   unchanged by the edit. (2) Replaying that run with the formatted code gives T = 140, the logged value; train loss agrees
   to 7e-6 over the first 30 evaluations. (3) tests/test_edits.py: 10 of 10 pass.
+- Dec 2: FULL CITATION VERIFICATION (notes/citations_dec2.md; Rhea asked for thoroughness after a titles-only pass). 26
+  recent papers' pages read for title, authors and each attributed claim; 21 older papers confirmed by search. Errors found
+  in our own notes: Sivasankar 2606.12966 was retitled and withdraws the causal claims we cited; Nguyen is a workshop
+  paper; Fu et al. author order; Yildirim and Harwani claims overstated; several paraphrases were ours, not the papers'.
+  Jeong et al. read in full: no own-frequency or wrong-frequency mid-training projection there. lit_novelty_nov27.md
+  amended. Not done: full-text reading of the papers whose PDFs were truncated.
+- Dec 2 (third citation pass, at Rhea's request): truncated papers re-read via arXiv HTML (7 now read in full, 5 to a named
+  section); 21 older papers' pages fetched for full author lists; 39 .bib entries added (47 in total) from the verified lists (old .bib in
+  scripts/old/bib_pre_dec2.bib). New facts: Mehendale & Chopra's SVD truncations are evaluation-only; Hampton et al. have no
+  mid-training embedding edit; Kazanskii's regulariser needs no oracle basis; Jia's freezing result is after transfer and
+  does not block takeoff. Details and remaining unread sections: notes/citations_dec2.md section D.
