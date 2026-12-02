@@ -52,6 +52,7 @@ FRESH = on seeds or models not used to design it. Numbers are quoted from the so
 - Open: p = 97 key projection keeps only 0.60-0.69 accuracy (test1_keyproj.md); wd 0.3 edits never run; rule 48
   follow-up; transfer settings were not rerun with the per-base random control.
 - Dropped with reasons: re-initialise + rank constraint, NTK drift (pipeline.md Dec 1).
+- Composite key sets (rule 55c, keys55.md): 5 of 20 keys share a factor with n; too few to test for avoidance.
 - Rhea's open blank: pipeline.md line 518 ("[Rhea to fill in]").
 
 ## Figures

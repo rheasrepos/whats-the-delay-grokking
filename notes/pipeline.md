@@ -1496,3 +1496,10 @@ reported from Claude's own arithmetic; only from a saved script run on the Mac.
   -> 11/12. No verdict changes. 55c (composite key sets) needs torch: pending.
 - Dec 2: README.md rewritten as a factual summary and notes/project_status.md added (verdict table, rules 1-55); the
   Nov 17 versions are in notes/archive/. notes/checkin_status.md left as it was.
+- Rule 55c RESULT (Dec 2; notes/keys55.md; POST HOC; run by Rhea on the Mac). Neuron-level definition-B key sets at the last
+  checkpoint of the six composite bases have K = 3-4. Keys sharing a factor with n: 111 s0 [24, 27] of [24, 43, 27];
+  111 s1 [6, 33] of [8, 6, 33, 26]; 111 s2 none; 115 s0 [30] of [30, 52, 13]; 115 s1 none; 115 s2 none. Script total:
+  5 of 20 key frequencies share a factor with n; the share of ALL frequencies that do is 0.345 (n = 111) and 0.228
+  (n = 115). Every run keeps at least one key that shares no factor with n. Reading: with 20 keys there is no evidence
+  that factor-sharing frequencies are avoided or preferred; too few to test. This replaces the rule-49 note based on one
+  W_E frequency per run. Rule 55 is complete.
