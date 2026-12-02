@@ -26,6 +26,7 @@ Only the 99 number rows change; every other token, layer and the output embeddin
 Independent of the Honors ML project's Pythia measurements (src/archive/llm_defect.py there, which measured arithmetic
 behaviour, not embeddings or edits): no code or results shared; overlap disclosed in both reports.
 """
+
 import argparse, csv, os, sys
 import numpy as np
 import torch
@@ -41,101 +42,162 @@ def periodic_basis(n):
     cols = [np.ones(n), np.cos(np.pi * x)]
     for T in (5, 10):
         cols += [np.cos(2 * np.pi * x / T), np.sin(2 * np.pi * x / T)]
-    Q, _ = np.linalg.qr(np.stack(cols, 1)); return Q   # n x 6, orthonormal
+    Q, _ = np.linalg.qr(np.stack(cols, 1))
+    return Q  # n x 6, orthonormal
 
 
 def number_ids(tok, n):
     ids = []
     for v in range(n):
         e = tok.encode(f" {v}", add_special_tokens=False)
-        if len(e) != 1: sys.exit(f"' {v}' is not a single token for this tokenizer ({e}); stop.")
+        if len(e) != 1:
+            sys.exit(f"' {v}' is not a single token for this tokenizer ({e}); stop.")
         ids.append(e[0])
-    one = lambda s: (lambda e: e[0] if len(e) == 1 else sys.exit(f"{s!r} is not one token: {e}"))(tok.encode(s, add_special_tokens=False))
+    one = lambda s: (lambda e: e[0] if len(e) == 1 else sys.exit(f"{s!r} is not one token: {e}"))(
+        tok.encode(s, add_special_tokens=False)
+    )
     return ids, one(" +"), one(" ="), one("\n")
 
 
 def prompts(num, plus, eq, nl, limit=None):
     pre = []
-    for a, b in FEWSHOT: pre += [num[a], plus, num[b], eq, num[a + b], nl]
+    for a, b in FEWSHOT:
+        pre += [num[a], plus, num[b], eq, num[a + b], nl]
     pairs = [(a, b) for a in range(N_OP) for b in range(N_OP)]
-    if limit: pairs = pairs[:: max(1, len(pairs) // limit)][:limit]
-    X = torch.tensor([pre + [num[a], plus, num[b], eq] for a, b in pairs]); y = torch.tensor([a + b for a, b in pairs])
+    if limit:
+        pairs = pairs[:: max(1, len(pairs) // limit)][:limit]
+    X = torch.tensor([pre + [num[a], plus, num[b], eq] for a, b in pairs])
+    y = torch.tensor([a + b for a, b in pairs])
     return X, y
 
 
 @torch.no_grad()
 def accuracy(model, X, y, num, bs=250):
-    numt = torch.tensor(num); hit_n = hit_f = 0
+    numt = torch.tensor(num)
+    hit_n = hit_f = 0
     for i in range(0, len(X), bs):
-        L = model(input_ids=X[i:i + bs]).logits[:, -1].float()
-        hit_n += int((L[:, numt].argmax(1) == y[i:i + bs]).sum()); hit_f += int((L.argmax(1) == numt[y[i:i + bs]]).sum())
+        L = model(input_ids=X[i : i + bs]).logits[:, -1].float()
+        hit_n += int((L[:, numt].argmax(1) == y[i : i + bs]).sum())
+        hit_f += int((L.argmax(1) == numt[y[i : i + bs]]).sum())
     return hit_n / len(X), hit_f / len(X)
 
 
 def _mm(*Ms):
     """Matrix product in torch float64 (numpy's macOS Accelerate build prints spurious overflow warnings)."""
     out = torch.as_tensor(Ms[0], dtype=torch.float64)
-    for M in Ms[1:]: out = out @ torch.as_tensor(M, dtype=torch.float64)
+    for M in Ms[1:]:
+        out = out @ torch.as_tensor(M, dtype=torch.float64)
     return out.numpy()
 
 
 def edits(E, F, rng):
-    m = F.shape[1]; Ef = _mm(F, _mm(F.T, E)); out = {"none": E, "fourier": Ef}
-    U, S, Vt = np.linalg.svd(E, full_matrices=False); out["svd"] = _mm(U[:, :m] * S[:m], Vt[:m])
+    m = F.shape[1]
+    Ef = _mm(F, _mm(F.T, E))
+    out = {"none": E, "fourier": Ef}
+    U, S, Vt = np.linalg.svd(E, full_matrices=False)
+    out["svd"] = _mm(U[:, :m] * S[:m], Vt[:m])
     for r in range(3):
-        Q, _ = np.linalg.qr(rng.standard_normal((E.shape[0], m))); Er = _mm(Q, _mm(Q.T, E))
+        Q, _ = np.linalg.qr(rng.standard_normal((E.shape[0], m)))
+        Er = _mm(Q, _mm(Q.T, E))
         out[f"rand{r}"] = Er * (np.linalg.norm(Ef) / max(np.linalg.norm(Er), 1e-12))
     return out
 
 
 def periodic_share(E, F):
-    Ec = E - E.mean(0, keepdims=True); P = F[:, 1:]                   # drop the constant column
-    return float(np.sum(_mm(P.T, Ec) ** 2) / max(np.sum(Ec ** 2), 1e-30)), (F.shape[1] - 1) / (E.shape[0] - 1)
+    Ec = E - E.mean(0, keepdims=True)
+    P = F[:, 1:]  # drop the constant column
+    return float(np.sum(_mm(P.T, Ec) ** 2) / max(np.sum(Ec**2), 1e-30)), (F.shape[1] - 1) / (E.shape[0] - 1)
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--smoke", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--smoke", action="store_true")
+    a = ap.parse_args()
     from transformers import AutoTokenizer, GPTNeoXForCausalLM
+
     tok = AutoTokenizer.from_pretrained(MODEL)
-    num, plus, eq, nl = number_ids(tok, N_ANS); X, y = prompts(num, plus, eq, nl, 200 if a.smoke else None)
-    F = periodic_basis(N_ANS); rng = np.random.default_rng(0); rows = []
-    for s in (STEPS[:1] if a.smoke else STEPS):
+    num, plus, eq, nl = number_ids(tok, N_ANS)
+    X, y = prompts(num, plus, eq, nl, 200 if a.smoke else None)
+    F = periodic_basis(N_ANS)
+    rng = np.random.default_rng(0)
+    rows = []
+    for s in STEPS[:1] if a.smoke else STEPS:
         model = GPTNeoXForCausalLM.from_pretrained(MODEL, revision=f"step{s}", torch_dtype=torch.float32).eval()
-        W = model.gpt_neox.embed_in.weight; E0 = W.data[num].double().numpy().copy()
+        W = model.gpt_neox.embed_in.weight
+        E0 = W.data[num].double().numpy().copy()
         sh, ch = periodic_share(E0, F)
         for name, E in edits(E0, F, rng).items():
-            W.data[num] = torch.tensor(E, dtype=W.dtype); an, af = accuracy(model, X, y, num)
-            rows.append(dict(step=s, edit=name, acc_num=an, acc_full=af, periodic_share=sh, chance_share=ch, n_prompts=len(X)))
-            print(f"step {s:6d}  {name:8s}  acc_num {an:.3f}  acc_full {af:.3f}  periodic share {sh:.3f} (random {ch:.3f})", flush=True)
-        W.data[num] = torch.tensor(E0, dtype=W.dtype); del model
+            W.data[num] = torch.tensor(E, dtype=W.dtype)
+            an, af = accuracy(model, X, y, num)
+            rows.append(
+                dict(step=s, edit=name, acc_num=an, acc_full=af, periodic_share=sh, chance_share=ch, n_prompts=len(X))
+            )
+            print(
+                f"step {s:6d}  {name:8s}  acc_num {an:.3f}  acc_full {af:.3f}  periodic share {sh:.3f} (random {ch:.3f})",
+                flush=True,
+            )
+        W.data[num] = torch.tensor(E0, dtype=W.dtype)
+        del model
     os.makedirs("runs_pythia", exist_ok=True)
     out = "runs_pythia/pythia_edit_smoke.csv" if a.smoke else "runs_pythia/pythia_edit.csv"
     with open(out, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-    if a.smoke: print("wrote", out); return
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    if a.smoke:
+        print("wrote", out)
+        return
     agg = {}
     for r in rows:
-        k = (r["step"], "rand" if r["edit"].startswith("rand") else r["edit"]); agg.setdefault(k, []).append(r)
-    md = ["# Rule 45: the W_E Fourier edit in Pythia-160m (DESCRIPTIVE first try; src/pythia_edit.py)", "",
-          "No prediction was made (Rhea's choice). Accuracy on 2,500 two-shot prompts a + b, a, b in 0..49. rand = mean of 3 draws.", "",
-          "| step | periodic share of number embeddings (random) | acc none | acc fourier | acc rand | acc svd | full-vocab none | full-vocab fourier |",
-          "|---|---|---|---|---|---|---|---|"]
+        k = (r["step"], "rand" if r["edit"].startswith("rand") else r["edit"])
+        agg.setdefault(k, []).append(r)
+    md = [
+        "# Rule 45: the W_E Fourier edit in Pythia-160m (DESCRIPTIVE first try; src/pythia_edit.py)",
+        "",
+        "No prediction was made (Rhea's choice). Accuracy on 2,500 two-shot prompts a + b, a, b in 0..49. rand = mean of 3 draws.",
+        "",
+        "| step | periodic share of number embeddings (random) | acc none | acc fourier | acc rand | acc svd | full-vocab none | full-vocab fourier |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     for s in STEPS:
         g = lambda e, k="acc_num": float(np.mean([r[k] for r in agg[(s, e)]]))
         r0 = agg[(s, "none")][0]
-        md.append(f"| {s} | {r0['periodic_share']:.3f} ({r0['chance_share']:.3f}) | {g('none'):.3f} | {g('fourier'):.3f} | {g('rand'):.3f} | {g('svd'):.3f} | "
-                  f"{g('none', 'acc_full'):.3f} | {g('fourier', 'acc_full'):.3f} |")
-    os.makedirs("notes", exist_ok=True); open("notes/pythia_edit.md", "w").write("\n".join(md) + "\n"); print("\n".join(md))
-    import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+        md.append(
+            f"| {s} | {r0['periodic_share']:.3f} ({r0['chance_share']:.3f}) | {g('none'):.3f} | {g('fourier'):.3f} | {g('rand'):.3f} | {g('svd'):.3f} | "
+            f"{g('none', 'acc_full'):.3f} | {g('fourier', 'acc_full'):.3f} |"
+        )
+    os.makedirs("notes", exist_ok=True)
+    open("notes/pythia_edit.md", "w").write("\n".join(md) + "\n")
+    print("\n".join(md))
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
     fig, axs = plt.subplots(1, 2, figsize=(11, 4))
     for e, c in (("none", "k"), ("fourier", "C3"), ("rand", "C1"), ("svd", "C0")):
         axs[0].plot(STEPS, [np.mean([r["acc_num"] for r in agg[(s, e)]]) for s in STEPS], "o-", color=c, label=e)
-    axs[0].set(xscale="log", xlabel="Pythia-160m training step", ylabel="addition accuracy (among answers 0-98)", title="edit of number-token embeddings")
+    axs[0].set(
+        xscale="log",
+        xlabel="Pythia-160m training step",
+        ylabel="addition accuracy (among answers 0-98)",
+        title="edit of number-token embeddings",
+    )
     axs[0].legend(fontsize=8)
-    axs[1].plot(STEPS, [agg[(s, "none")][0]["periodic_share"] for s in STEPS], "o-", color="C3", label="periods 2, 5, 10")
+    axs[1].plot(
+        STEPS, [agg[(s, "none")][0]["periodic_share"] for s in STEPS], "o-", color="C3", label="periods 2, 5, 10"
+    )
     axs[1].axhline(agg[(STEPS[0], "none")][0]["chance_share"], color="gray", ls=":", label="random subspace")
-    axs[1].set(xscale="log", xlabel="training step", ylabel="share of number-embedding energy", title="periodic structure of the number embeddings"); axs[1].legend(fontsize=8)
-    os.makedirs("figures", exist_ok=True); fig.savefig("figures/pythia_edit.png", dpi=160, bbox_inches="tight"); print("wrote figure")
+    axs[1].set(
+        xscale="log",
+        xlabel="training step",
+        ylabel="share of number-embedding energy",
+        title="periodic structure of the number embeddings",
+    )
+    axs[1].legend(fontsize=8)
+    os.makedirs("figures", exist_ok=True)
+    fig.savefig("figures/pythia_edit.png", dpi=160, bbox_inches="tight")
+    print("wrote figure")
 
 
 if __name__ == "__main__":

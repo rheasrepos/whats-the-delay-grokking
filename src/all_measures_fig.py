@@ -14,26 +14,35 @@ the grok in every panel. Every curve already lives on a 0-1 scale, so all share 
     effective rank of W_L / its value at t_mem   spectra.npz  erank/w_l               (rule 7; onset = 0.9)
 A run that lacks a file simply has fewer curves; the script prints what was missing.
 """
+
 import glob, os, sys
 import numpy as np
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     from versions import require_one_laser_version
-except ImportError:          # versions.py not present: run without the guard
+except ImportError:  # versions.py not present: run without the guard
     require_one_laser_version = None
 
 RUN_GLOBS = os.environ.get("RUN_GLOBS", "runs/zp113_f03_* runs/zp97_f03_*").split()
 OUT_PNG = os.environ.get("OUT_PNG", "figures/all_measures.png")
 XMAX = float(os.environ.get("XMAX", "1.5"))
 dirs = [x for g in RUN_GLOBS for x in sorted(glob.glob(g))]
-if require_one_laser_version: require_one_laser_version(dirs)
+if require_one_laser_version:
+    require_one_laser_version(dirs)
 
-COL = {"clean acc": "black", "W_U cut gain": "tab:red", "rest share": "tab:orange", "overlap(2K)": "tab:green",
-       "circuit fraction": "tab:blue", "erank(W_L) / erank at t_mem": "tab:purple"}
+COL = {
+    "clean acc": "black",
+    "W_U cut gain": "tab:red",
+    "rest share": "tab:orange",
+    "overlap(2K)": "tab:green",
+    "circuit fraction": "tab:blue",
+    "erank(W_L) / erank at t_mem": "tab:purple",
+}
 
 
 def load(d, f):
@@ -43,46 +52,69 @@ def load(d, f):
 
 runs = []
 for d in dirs:
-    name = os.path.basename(d); L = load(d, "laser.npz")
-    if L is None: print(f"{name}: no laser.npz, skipped"); continue
-    st = L["step"].astype(float); tc = L["base_acc/tc"]
-    if not (tc >= 0.95).any(): print(f"{name}: never reaches 0.95 clean accuracy, skipped"); continue
-    tg = float(st[np.argmax(tc >= 0.95)]); curves = {"clean acc": (st, tc)}; missing = []
+    name = os.path.basename(d)
+    L = load(d, "laser.npz")
+    if L is None:
+        print(f"{name}: no laser.npz, skipped")
+        continue
+    st = L["step"].astype(float)
+    tc = L["base_acc/tc"]
+    if not (tc >= 0.95).any():
+        print(f"{name}: never reaches 0.95 clean accuracy, skipped")
+        continue
+    tg = float(st[np.argmax(tc >= 0.95)])
+    curves = {"clean acc": (st, tc)}
+    missing = []
     if "fine/sel_acc/w_u" in L.files and "base_acc/rp" in L.files:
         curves["W_U cut gain"] = (st, L["fine/sel_acc/w_u"] - L["base_acc/rp"])
-    else: missing.append("fine grid")
+    else:
+        missing.append("fine grid")
     Q = load(d, "neuron_q3.npz")
-    if Q is not None: curves["rest share"] = (Q["step"].astype(float), Q["s"])
-    else: missing.append("neuron_q3.npz")
+    if Q is not None:
+        curves["rest share"] = (Q["step"].astype(float), Q["s"])
+    else:
+        missing.append("neuron_q3.npz")
     R = load(d, "recompute_k.npz")
     if R is not None:
         rs = R["step"].astype(float)
-        curves["overlap(2K)"] = (rs, R["ov"]); curves["circuit fraction"] = (rs, R["C"] / np.maximum(R["C"] + R["M"], 1e-12))
-    else: missing.append("recompute_k.npz")
+        curves["overlap(2K)"] = (rs, R["ov"])
+        curves["circuit fraction"] = (rs, R["C"] / np.maximum(R["C"] + R["M"], 1e-12))
+    else:
+        missing.append("recompute_k.npz")
     S = load(d, "spectra.npz")
     if S is not None and "erank/w_l" in S.files and "base_acc/tr" in L.files and (L["base_acc/tr"] >= 0.99).any():
-        ss = S["step"].astype(float); tm = float(st[np.argmax(L["base_acc/tr"] >= 0.99)])
+        ss = S["step"].astype(float)
+        tm = float(st[np.argmax(L["base_acc/tr"] >= 0.99)])
         base = float(S["erank/w_l"][int(np.argmin(abs(ss - tm)))])
         curves["erank(W_L) / erank at t_mem"] = (ss[ss >= tm], S["erank/w_l"][ss >= tm] / base)
-    else: missing.append("spectra.npz")
+    else:
+        missing.append("spectra.npz")
     runs.append((name, tg, curves))
     print(f"{name}: t_gen = {tg:.0f}, {len(curves)} curves" + (f"  (missing: {', '.join(missing)})" if missing else ""))
 
-if not runs: sys.exit("no runs to plot")
-ncol = min(4, len(runs)); nrow = int(np.ceil(len(runs) / ncol))
+if not runs:
+    sys.exit("no runs to plot")
+ncol = min(4, len(runs))
+nrow = int(np.ceil(len(runs) / ncol))
 fig, axes = plt.subplots(nrow, ncol, figsize=(4.6 * ncol, 3.3 * nrow), sharex=True, sharey=True, squeeze=False)
-for ax in axes.ravel()[len(runs):]: ax.axis("off")
+for ax in axes.ravel()[len(runs) :]:
+    ax.axis("off")
 for ax, (name, tg, curves) in zip(axes.ravel(), runs):
     for lab, (x, y) in curves.items():
         m = x / tg <= XMAX
         ax.plot(x[m] / tg, y[m], color=COL[lab], lw=1.4, label=lab)
     ax.axvline(1.0, color="gray", ls="--", lw=0.8)
-    ax.set_title(f"{name}  (t_gen = {tg:.0f})", fontsize=9); ax.set_xlim(0, XMAX); ax.set_ylim(-0.05, 1.1)
+    ax.set_title(f"{name}  (t_gen = {tg:.0f})", fontsize=9)
+    ax.set_xlim(0, XMAX)
+    ax.set_ylim(-0.05, 1.1)
     ax.grid(alpha=0.25)
-for ax in axes[-1]: ax.set_xlabel("step / t_gen (clean pairs)")
-for ax in axes[:, 0]: ax.set_ylabel("value (all on a 0-1 scale)")
+for ax in axes[-1]:
+    ax.set_xlabel("step / t_gen (clean pairs)")
+for ax in axes[:, 0]:
+    ax.set_ylabel("value (all on a 0-1 scale)")
 h = [plt.Line2D([], [], color=c, lw=1.6) for c in COL.values()]
 fig.legend(h, list(COL), loc="lower center", ncol=3, frameon=False, fontsize=9)
-fig.tight_layout(rect=(0, 0.7 / (3.3 * nrow), 1, 1))   # keep 0.7 inch at the bottom for the legend
-os.makedirs(os.path.dirname(OUT_PNG) or ".", exist_ok=True); fig.savefig(OUT_PNG, dpi=200)
+fig.tight_layout(rect=(0, 0.7 / (3.3 * nrow), 1, 1))  # keep 0.7 inch at the bottom for the legend
+os.makedirs(os.path.dirname(OUT_PNG) or ".", exist_ok=True)
+fig.savefig(OUT_PNG, dpi=200)
 print("wrote", OUT_PNG)

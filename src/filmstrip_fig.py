@@ -3,6 +3,7 @@ for zp113_f03_tf_s0 (base run + ct16 blind SVD cut + ct15b W_E Fourier cut).
 
 Output: figures/filmstrip_zp113_s0.png
 """
+
 import json
 import os
 import sys
@@ -10,6 +11,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -55,7 +57,7 @@ FRAMES = [
 
 def erank(M):
     s = np.linalg.svd(M, compute_uv=False)
-    p_s = (s ** 2) / max(np.sum(s ** 2), 1e-30)
+    p_s = (s**2) / max(np.sum(s**2), 1e-30)
     p_s = p_s[p_s > 1e-12]
     return float(np.exp(-np.sum(p_s * np.log(p_s))))
 
@@ -109,7 +111,7 @@ def extract_frame(ckpt_path):
     # Attention weight matrices (Q, K, V from in_proj_weight, O from out_proj.weight)
     in_proj = sd["blocks.0.attn.in_proj_weight"].numpy().astype(np.float64)
     d = in_proj.shape[1]
-    WQ, WK, WV = in_proj[:d], in_proj[d:2*d], in_proj[2*d:]
+    WQ, WK, WV = in_proj[:d], in_proj[d : 2 * d], in_proj[2 * d :]
     WO = sd["blocks.0.attn.out_proj.weight"].numpy().astype(np.float64)
     attn_specs = {}
     attn_eranks = []
@@ -155,7 +157,8 @@ def extract_frame(ckpt_path):
 
 
 fig, axes = plt.subplots(
-    len(FRAMES), 5,
+    len(FRAMES),
+    5,
     figsize=(17.5, 2.75 * len(FRAMES)),
     gridspec_kw={"wspace": 0.24, "hspace": 0.28},
 )
@@ -181,14 +184,27 @@ for r_idx, (label, path, accent) in enumerate(FRAMES):
     ax.plot(xy[order_k0, 0], xy[order_k0, 1], color="#cbd5e0", lw=0.6, zorder=1)
     ax.scatter(xy[:, 0], xy[:, 1], c=phase_color, cmap="hsv", s=18, edgecolors="none", zorder=2)
     ax.set_aspect("equal", adjustable="datalim")
-    ax.set_xticks([]); ax.set_yticks([])
+    ax.set_xticks([])
+    ax.set_yticks([])
     ax.set_ylabel(
         f"{label}\nclean acc: {d['clean_acc']:.2f}",
-        fontsize=9.2, fontweight="bold", color=accent,
-        rotation=0, labelpad=14, va="center", ha="right",
+        fontsize=9.2,
+        fontweight="bold",
+        color=accent,
+        rotation=0,
+        labelpad=14,
+        va="center",
+        ha="right",
     )
-    ax.text(0.03, 0.95, f"erank={d['WE_erank']:.1f}", transform=ax.transAxes, fontsize=7.5, va="top",
-            bbox=dict(facecolor="white", alpha=0.8, edgecolor="none", pad=1.5))
+    ax.text(
+        0.03,
+        0.95,
+        f"erank={d['WE_erank']:.1f}",
+        transform=ax.transAxes,
+        fontsize=7.5,
+        va="top",
+        bbox=dict(facecolor="white", alpha=0.8, edgecolor="none", pad=1.5),
+    )
 
     # Col 1: Attention singular-value spectra
     ax = axes[r_idx, 1]
@@ -204,23 +220,38 @@ for r_idx, (label, path, accent) in enumerate(FRAMES):
         ax.set_xticklabels([])
     else:
         ax.set_xlabel("Singular value index", fontsize=7.5)
-    ax.text(0.04, 0.12, f"mean erank={d['attn_erank']:.1f}", transform=ax.transAxes, fontsize=7.5,
-            bbox=dict(facecolor="white", alpha=0.8, edgecolor="none", pad=1.5))
+    ax.text(
+        0.04,
+        0.12,
+        f"mean erank={d['attn_erank']:.1f}",
+        transform=ax.transAxes,
+        fontsize=7.5,
+        bbox=dict(facecolor="white", alpha=0.8, edgecolor="none", pad=1.5),
+    )
 
     # Col 2: Tracked MLP neuron-pair loop (a=0, b=0..p-1)
     ax = axes[r_idx, 2]
     lxy = d["loop_xy"]
     ax.plot(lxy[order_k0, 0], lxy[order_k0, 1], color="#cbd5e0", lw=0.7, zorder=1)
     ax.scatter(lxy[:, 0], lxy[:, 1], c=phase_color, cmap="hsv", s=16, edgecolors="none", zorder=2)
-    ax.set_xticks([]); ax.set_yticks([])
+    ax.set_xticks([])
+    ax.set_yticks([])
 
     # Col 3: Logit(c=0) surface over (a, b)
     ax = axes[r_idx, 3]
     vmax = max(np.percentile(np.abs(d["surf_c0"]), 99), 1e-3)
     ax.imshow(d["surf_c0"], cmap="RdBu_r", vmin=-vmax, vmax=vmax, origin="lower", aspect="equal")
-    ax.set_xticks([]); ax.set_yticks([])
-    ax.text(0.03, 0.95, f"erank(W_L)={d['WL_erank']:.1f}", transform=ax.transAxes, fontsize=7.5, va="top",
-            bbox=dict(facecolor="white", alpha=0.85, edgecolor="none", pad=1.5))
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.text(
+        0.03,
+        0.95,
+        f"erank(W_L)={d['WL_erank']:.1f}",
+        transform=ax.transAxes,
+        fontsize=7.5,
+        va="top",
+        bbox=dict(facecolor="white", alpha=0.85, edgecolor="none", pad=1.5),
+    )
 
     # Col 4: W_U fixed k=5 plane
     ax = axes[r_idx, 4]
@@ -228,9 +259,17 @@ for r_idx, (label, path, accent) in enumerate(FRAMES):
     ax.plot(uxy[order_k0, 0], uxy[order_k0, 1], color="#cbd5e0", lw=0.6, zorder=1)
     ax.scatter(uxy[:, 0], uxy[:, 1], c=phase_color, cmap="hsv", s=18, edgecolors="none", zorder=2)
     ax.set_aspect("equal", adjustable="datalim")
-    ax.set_xticks([]); ax.set_yticks([])
-    ax.text(0.03, 0.95, f"erank={d['WU_erank']:.1f}", transform=ax.transAxes, fontsize=7.5, va="top",
-            bbox=dict(facecolor="white", alpha=0.8, edgecolor="none", pad=1.5))
+    ax.set_xticks([])
+    ax.set_yticks([])
+    ax.text(
+        0.03,
+        0.95,
+        f"erank={d['WU_erank']:.1f}",
+        transform=ax.transAxes,
+        fontsize=7.5,
+        va="top",
+        bbox=dict(facecolor="white", alpha=0.8, edgecolor="none", pad=1.5),
+    )
 
     # Highlight intervention rows
     if r_idx in (2, 3, 4):
@@ -244,7 +283,9 @@ for c_idx, title in enumerate(col_titles):
 
 fig.suptitle(
     "Film Strip Across Training & Cuts — zp113_f03_tf_s0 (p=113, wd=1, K=4, keys=[5, 18, 27, 48])",
-    fontsize=13, fontweight="bold", y=0.992,
+    fontsize=13,
+    fontweight="bold",
+    y=0.992,
 )
 plt.subplots_adjust(left=0.175, right=0.985, top=0.935, bottom=0.035)
 plt.savefig(OUT_PNG, dpi=180)

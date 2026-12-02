@@ -1503,3 +1503,14 @@ reported from Claude's own arithmetic; only from a saved script run on the Mac.
   (n = 115). Every run keeps at least one key that shares no factor with n. Reading: with 20 keys there is no evidence
   that factor-sharing frequencies are avoided or preferred; too few to test. This replaces the rule-49 note based on one
   W_E frequency per run. Rule 55 is complete.
+- Dec 2: CODE FORMATTING ONLY, after tagging the previous commit `results-freeze`. `black -l 120 -t py39` on src/*.py and
+  tools/runviz (black's own check: syntax tree unchanged). Verified on the Mac: all 18 numpy-only summary scripts re-run and
+  every notes/*.md file byte-identical (scripts/check_notes.sh, new); cut_train_plan.py prints identical commands before
+  and after. No logic, name or file location changed. Added: tests/test_edits.py (10 invariant tests of the edits and of
+  the clean-pair definition), src/README.md (index generated from docstrings), notes/citations_dec2.md.
+- Dec 2: due-diligence checks run in Claude's cloud sandbox AT RHEA'S REQUEST (verification, not results; CPU, torch 2.15):
+  (1) an independent numpy re-implementation of the W_E Fourier projection, written from the rule's definition, applied to
+  runs/zp113_f03_wd3_s4/ckpt_1900.pt matches the post-edit checkpoint saved by train.py in
+  ct32_zp113_f03_wd3_s4_f0.5_we_four to 7e-9 (same frequencies [4, 8, 26, 54]); the '=' row and every other weight are
+  unchanged by the edit. (2) Replaying that run with the formatted code gives T = 140, the logged value; train loss agrees
+  to 7e-6 over the first 30 evaluations. (3) tests/test_edits.py: 10 of 10 pass.

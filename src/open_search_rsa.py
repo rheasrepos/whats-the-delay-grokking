@@ -13,18 +13,45 @@ A group's matrix = the element-wise mean over its runs.
   Hold-out mode: the same comparison, explore matrix vs held-out matrix.
 Measures: the ones Rhea chose for the hold-out rule, plus the objective markers if present.
 """
+
 import os, sys
 import numpy as np
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-EXPLORE = ["runs/zp113_f03_tf_s0", "runs/zp113_f03_tf_s1", "runs/zp113_f03_tf_s2",
-           "runs/zp97_f03_tf_s0", "runs/zp97_f03_tf_s1", "runs/zp97_f03_tf_s2"]
-HOLD = ["runs/zp113_f03_wd0.3_s0", "runs/zp113_f03_wd0.3_s1", "runs/zp113_f03_wd0.3_s2",
-        "runs/zp113_f03_wd3_s0", "runs/zp113_f03_wd3_s1", "runs/zp113_f03_wd3_s2"]
-MEAS = ["four/w_e", "four/w_u", "four/neur", "erank/w_u", "erank/w_l", "erank/w_out", "fro/w_u", "loss/test",
-        "acc/clean", "grad/norm", "bias/b_in", "bias/b_out", "wd/sqnorm"]
+EXPLORE = [
+    "runs/zp113_f03_tf_s0",
+    "runs/zp113_f03_tf_s1",
+    "runs/zp113_f03_tf_s2",
+    "runs/zp97_f03_tf_s0",
+    "runs/zp97_f03_tf_s1",
+    "runs/zp97_f03_tf_s2",
+]
+HOLD = [
+    "runs/zp113_f03_wd0.3_s0",
+    "runs/zp113_f03_wd0.3_s1",
+    "runs/zp113_f03_wd0.3_s2",
+    "runs/zp113_f03_wd3_s0",
+    "runs/zp113_f03_wd3_s1",
+    "runs/zp113_f03_wd3_s2",
+]
+MEAS = [
+    "four/w_e",
+    "four/w_u",
+    "four/neur",
+    "erank/w_u",
+    "erank/w_l",
+    "erank/w_out",
+    "fro/w_u",
+    "loss/test",
+    "acc/clean",
+    "grad/norm",
+    "bias/b_in",
+    "bias/b_out",
+    "wd/sqnorm",
+]
 holdout = os.environ.get("HOLDOUT") == "1"
 if holdout and not os.path.exists("notes/open_search_rule.md"):
     sys.exit("STOPPED: write notes/open_search_rule.md first.")
@@ -35,14 +62,22 @@ def load(d):
     Z = dict(np.load(f"{d}/open_search.npz"))
     fx = f"{d}/open_search_extra.npz"
     if os.path.exists(fx):
-        X = np.load(fx); Z.update({k: X[k] for k in X.files if k != "step"})
-    st = Z["step"].astype(float); tg = st[np.argmax(Z["acc/clean"] >= 0.95)]; tm = st[np.argmax(Z["acc/train"] >= 0.99)]
+        X = np.load(fx)
+        Z.update({k: X[k] for k in X.files if k != "step"})
+    st = Z["step"].astype(float)
+    tg = st[np.argmax(Z["acc/clean"] >= 0.95)]
+    tm = st[np.argmax(Z["acc/train"] >= 0.99)]
     curves = {}
     for k in MEAS:
-        if k not in Z: continue
-        v = Z[k].astype(float); rng = v.max() - v.min()
-        if rng <= 1e-12: continue
-        rate = np.abs(np.diff(v)) / np.diff(st) / rng; t = st[1:]; keep = t > 1.5 * tm
+        if k not in Z:
+            continue
+        v = Z[k].astype(float)
+        rng = v.max() - v.min()
+        if rng <= 1e-12:
+            continue
+        rate = np.abs(np.diff(v)) / np.diff(st) / rng
+        t = st[1:]
+        keep = t > 1.5 * tm
         curves[k] = np.interp(GRID, t[keep] / tg, rate[keep] * tg, left=np.nan, right=np.nan)
     return curves
 
@@ -50,8 +85,10 @@ def load(d):
 def matrix(dirs, names):
     Ms = []
     for d in dirs:
-        c = load(d); A = np.array([c[k] for k in names])
-        ok = np.isfinite(A).all(0); Ms.append(np.corrcoef(A[:, ok]))
+        c = load(d)
+        A = np.array([c[k] for k in names])
+        ok = np.isfinite(A).all(0)
+        Ms.append(np.corrcoef(A[:, ok]))
     return np.nanmean(Ms, 0)
 
 
@@ -59,16 +96,20 @@ def rsa(A, B, nperm=10000, seed=0):
     iu = np.triu_indices(len(A), 1)
     rk = lambda v: np.argsort(np.argsort(v))
     r = np.corrcoef(rk(A[iu]), rk(B[iu]))[0, 1]
-    g = np.random.default_rng(seed); null = []
+    g = np.random.default_rng(seed)
+    null = []
     for _ in range(nperm):
-        pm = g.permutation(len(B)); null.append(np.corrcoef(rk(A[iu]), rk(B[np.ix_(pm, pm)][iu]))[0, 1])
+        pm = g.permutation(len(B))
+        null.append(np.corrcoef(rk(A[iu]), rk(B[np.ix_(pm, pm)][iu]))[0, 1])
     return r, (1 + sum(n >= r for n in null)) / (1 + nperm)
 
 
 common = None
 for d in EXPLORE + (HOLD if holdout else []):
-    if not os.path.exists(f"{d}/open_search.npz"): sys.exit(f"missing {d}/open_search.npz")
-    ks = set(load(d)); common = ks if common is None else common & ks
+    if not os.path.exists(f"{d}/open_search.npz"):
+        sys.exit(f"missing {d}/open_search.npz")
+    ks = set(load(d))
+    common = ks if common is None else common & ks
 names = [k for k in MEAS if k in common]
 E = matrix(EXPLORE, names)
 if holdout:
@@ -77,20 +118,34 @@ else:
     A, B, la, lb = matrix(EXPLORE[:3], names), matrix(EXPLORE[3:], names), "explore p = 113", "explore p = 97"
 r, p = rsa(A, B)
 tag = "holdout" if holdout else "explore"
-out = [f"# Measures moving together: RSA-style comparison, {tag.upper()} (EXPLORATORY; src/open_search_rsa.py)", "",
-       f"Measures: {', '.join(names)}.", f"Similarity of the two matrices ({la} vs {lb}): Spearman r = {r:.2f}, "
-       f"permutation p = {p:.4f} (10000 label shuffles).", "",
-       f"Mean correlation of speed-of-change curves ({'explore' if not holdout else 'explore | held-out'}):", "",
-       "| | " + " | ".join(names) + " |", "|---|" + "---|" * len(names)]
+out = [
+    f"# Measures moving together: RSA-style comparison, {tag.upper()} (EXPLORATORY; src/open_search_rsa.py)",
+    "",
+    f"Measures: {', '.join(names)}.",
+    f"Similarity of the two matrices ({la} vs {lb}): Spearman r = {r:.2f}, "
+    f"permutation p = {p:.4f} (10000 label shuffles).",
+    "",
+    f"Mean correlation of speed-of-change curves ({'explore' if not holdout else 'explore | held-out'}):",
+    "",
+    "| | " + " | ".join(names) + " |",
+    "|---|" + "---|" * len(names),
+]
 for i, a in enumerate(names):
     out.append(f"| {a} | " + " | ".join(f"{E[i, j]:+.2f}" for j in range(len(names))) + " |")
-open(f"notes/open_search_rsa_{tag}.md", "w").write("\n".join(out) + "\n"); print("\n".join(out))
+open(f"notes/open_search_rsa_{tag}.md", "w").write("\n".join(out) + "\n")
+print("\n".join(out))
 fig, axs = plt.subplots(1, 2, figsize=(12, 5.4))
 for ax, M, lab in zip(axs, (A, B), (la, lb)):
-    im = ax.imshow(M, vmin=-1, vmax=1, cmap="RdBu_r"); ax.set_title(lab, fontsize=10)
-    ax.set_xticks(range(len(names))); ax.set_xticklabels(names, rotation=70, fontsize=7)
-    ax.set_yticks(range(len(names))); ax.set_yticklabels(names, fontsize=7)
+    im = ax.imshow(M, vmin=-1, vmax=1, cmap="RdBu_r")
+    ax.set_title(lab, fontsize=10)
+    ax.set_xticks(range(len(names)))
+    ax.set_xticklabels(names, rotation=70, fontsize=7)
+    ax.set_yticks(range(len(names)))
+    ax.set_yticklabels(names, fontsize=7)
 fig.colorbar(im, ax=axs, shrink=0.8, label="correlation of speed-of-change curves")
-fig.suptitle(f"Which measures change at the same moments? Spearman r between panels = {r:.2f} (p = {p:.4f})", fontsize=10)
-os.makedirs("figures", exist_ok=True); fig.savefig(f"figures/open_search_rsa_{tag}.png", dpi=180, bbox_inches="tight")
+fig.suptitle(
+    f"Which measures change at the same moments? Spearman r between panels = {r:.2f} (p = {p:.4f})", fontsize=10
+)
+os.makedirs("figures", exist_ok=True)
+fig.savefig(f"figures/open_search_rsa_{tag}.png", dpi=180, bbox_inches="tight")
 print("wrote figure")

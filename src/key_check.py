@@ -12,13 +12,18 @@
 Also reports, for K = 5: key-only clean-test accuracy, and overlap of the frequency sets.
 Evaluated at the reference checkpoint (as laser.py) AND at the final checkpoint.
 """
+
 import glob, json, os, re, sys
 import numpy as np
-from versions import require_one_laser_version; require_one_laser_version()   # stop if runs mix laser.py versions
+from versions import require_one_laser_version
+
+require_one_laser_version()  # stop if runs mix laser.py versions
 import torch
 import torch.nn.functional as F
+
 sys.path.insert(0, os.path.dirname(__file__))
 from model import make_model_from_config
+
 # v9: env overrides so the Nanda-match runs get their own notes; defaults reproduce the original behaviour.
 RUN_GLOBS = os.environ.get("RUN_GLOBS", "runs/zp113_f03_* runs/zp97_f03_*").split()
 KEY_MD = os.environ.get("KEY_MD", "notes/key_check.md")
@@ -43,7 +48,8 @@ def readout(model, r, n):
 
 
 def mode_mask(p, keys):
-    m = np.zeros((p, p), bool); m[0, 0] = True
+    m = np.zeros((p, p), bool)
+    m[0, 0] = True
     for k in keys:
         for s in (k, p - k):
             m[s, 0] = m[0, s] = True
@@ -54,8 +60,10 @@ def mode_mask(p, keys):
 
 def check(model, p, idx, y):
     r, n = internals(model, p)
-    full = readout(model, r, n); acc_full = float((full[idx].argmax(1) == y[idx]).mean())
-    Fh = np.fft.fft2(n.numpy().reshape(p, p, -1), axes=(0, 1)); P = (np.abs(Fh) ** 2).sum(2)
+    full = readout(model, r, n)
+    acc_full = float((full[idx].argmax(1) == y[idx]).mean())
+    Fh = np.fft.fft2(n.numpy().reshape(p, p, -1), axes=(0, 1))
+    P = (np.abs(Fh) ** 2).sum(2)
     power = np.array([P[mode_mask(p, [k]) & ~mode_mask(p, [])].sum() for k in range(1, p // 2 + 1)])
     order = (np.argsort(power)[::-1] + 1).tolist()
     accs = []
@@ -71,33 +79,50 @@ def check(model, p, idx, y):
 
 
 def emb_keys(model, p, K=5):
-    E = model.embed.weight.detach().numpy()[:p]; c = np.arange(p); pw = []
+    E = model.embed.weight.detach().numpy()[:p]
+    c = np.arange(p)
+    pw = []
     for k in range(1, p // 2 + 1):
-        B = np.stack([np.cos(2 * np.pi * k * c / p), np.sin(2 * np.pi * k * c / p)], 1); B /= np.linalg.norm(B, axis=0)
+        B = np.stack([np.cos(2 * np.pi * k * c / p), np.sin(2 * np.pi * k * c / p)], 1)
+        B /= np.linalg.norm(B, axis=0)
         pw.append(np.sum((B.T @ E) ** 2))
     return (np.argsort(pw)[::-1][:K] + 1).tolist()
 
 
-out = ["# Key-frequency detection check (src/key_check.py)", "",
-       "K = number of frequencies needed to stay within 0.01 of full clean-test accuracy.", "",
-       "| run | ckpt | (A) W_L output axis K | (B) neuron-level K | (B) keys | key-only acc at K=5 | (C) embedding top-5 | overlap B5/C5 |",
-       "|---|---|---|---|---|---|---|---|"]
+out = [
+    "# Key-frequency detection check (src/key_check.py)",
+    "",
+    "K = number of frequencies needed to stay within 0.01 of full clean-test accuracy.",
+    "",
+    "| run | ckpt | (A) W_L output axis K | (B) neuron-level K | (B) keys | key-only acc at K=5 | (C) embedding top-5 | overlap B5/C5 |",
+    "|---|---|---|---|---|---|---|---|",
+]
 for d in [x for g in RUN_GLOBS for x in sorted(glob.glob(g))]:
-    cfg = json.load(open(f"{d}/config.json")); p = cfg["p"]; L = np.load(f"{d}/laser.npz")
-    sp = np.load(f"{d}/split.npz"); itr, ite = sp["idx_train"], sp["idx_test"]
-    a_, b_ = np.divmod(np.arange(p * p), p); y = (a_ + b_) % p
-    intr = np.zeros(p * p, bool); intr[itr] = True; clean = np.array([i for i in ite if not intr[(i % p) * p + i // p]])
+    cfg = json.load(open(f"{d}/config.json"))
+    p = cfg["p"]
+    L = np.load(f"{d}/laser.npz")
+    sp = np.load(f"{d}/split.npz")
+    itr, ite = sp["idx_train"], sp["idx_test"]
+    a_, b_ = np.divmod(np.arange(p * p), p)
+    y = (a_ + b_) % p
+    intr = np.zeros(p * p, bool)
+    intr[itr] = True
+    clean = np.array([i for i in ite if not intr[(i % p) * p + i // p]])
     model = make_model_from_config(cfg, p).eval()
     ck = sorted(glob.glob(f"{d}/ckpt_*.pt"), key=lambda f: int(re.findall(r"ckpt_(\d+)", f)[0]))
     ref = f"{d}/ckpt_{int(L['ref_step'])}.pt"
     for tag, f in (("ref", ref), ("final", ck[-1])):
         model.load_state_dict(torch.load(f, map_location="cpu"))
         K, keys, acc_full, acc5, order = check(model, p, clean, y)
-        stp = re.findall(r'ckpt_(\d+)', f)[0]
+        stp = re.findall(r"ckpt_(\d+)", f)[0]
         e5 = emb_keys(model, p)
         kA = int(L["kstar"]) // 2 if tag == "ref" else "-"
         ov = len(set(order[:5]) & set(e5))
-        row = (f"| {os.path.basename(d)} | {tag} {stp} | {kA} | {K} | {sorted(keys)} | "
-               f"{acc5:.3f} (full {acc_full:.3f}) | {sorted(e5)} | {ov}/5 |")
-        out.append(row); print(row, flush=True)
-os.makedirs("notes", exist_ok=True); open(KEY_MD, "w").write("\n".join(out) + "\n")
+        row = (
+            f"| {os.path.basename(d)} | {tag} {stp} | {kA} | {K} | {sorted(keys)} | "
+            f"{acc5:.3f} (full {acc_full:.3f}) | {sorted(e5)} | {ov}/5 |"
+        )
+        out.append(row)
+        print(row, flush=True)
+os.makedirs("notes", exist_ok=True)
+open(KEY_MD, "w").write("\n".join(out) + "\n")

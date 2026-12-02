@@ -4,6 +4,7 @@
     table      : (n, n) int array, table[a, b] = a*b
     name
 """
+
 import itertools
 import numpy as np
 

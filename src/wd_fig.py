@@ -9,29 +9,51 @@ For each run, three leads (steps before t_gen = first step with test acc >= 95%)
 Plots lead vs t_gen on log-log axes, color = weight decay, and writes figures/summary_fig6_wd.png.
 Runs whose reference checkpoint precedes t_gen (did not finish grokking in budget) are drawn hollow.
 """
+
 import glob, os, re
 import numpy as np
-from versions import require_one_laser_version; require_one_laser_version()   # stop if runs mix laser.py versions
-import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
+from versions import require_one_laser_version
+
+require_one_laser_version()  # stop if runs mix laser.py versions
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 WD_COL = {"0.3": "#eda100", "1": "#1baf7a", "3": "#e87ba4"}
 rows = []
 for d in sorted(glob.glob("runs/zp113_f03_*")):
-    if not all(os.path.exists(f"{d}/{f}") for f in ["laser.npz", "spectra.npz", "metrics.npz"]): continue
+    if not all(os.path.exists(f"{d}/{f}") for f in ["laser.npz", "spectra.npz", "metrics.npz"]):
+        continue
     L, S, M = np.load(f"{d}/laser.npz"), np.load(f"{d}/spectra.npz"), np.load(f"{d}/metrics.npz")
-    tg = float(M["step"][np.argmax(M["test_acc"] >= 0.95)]); st = L["step"]; pre = st < tg
+    tg = float(M["step"][np.argmax(M["test_acc"] >= 0.95)])
+    st = L["step"]
+    pre = st < tg
     gain = L["acc/w_u/tc"].max(1) - L["base_acc/tc"]
     first = lambda mask, s: float(tg - s[np.argmax(mask)]) if mask.any() else np.nan
-    ss, er = S["step"], S["erank/w_l"]; plat = (ss >= .25 * tg) & (ss <= .5 * tg); e0 = np.median(er[plat])
-    wd = re.findall(r"_wd([\d.]+)_", d); wd = wd[0] if wd else "1"
-    rows.append(dict(name=os.path.basename(d), wd=wd, tg=tg, done=int(L["ref_step"]) > tg,
-                     unlock=first(pre & (gain >= .05), st),
-                     cm=first(pre & (L["q3/C_norm"] > L["q3/M_norm"]), st),
-                     rank=first((ss >= .25 * tg) & (er <= .9 * e0), ss)))
+    ss, er = S["step"], S["erank/w_l"]
+    plat = (ss >= 0.25 * tg) & (ss <= 0.5 * tg)
+    e0 = np.median(er[plat])
+    wd = re.findall(r"_wd([\d.]+)_", d)
+    wd = wd[0] if wd else "1"
+    rows.append(
+        dict(
+            name=os.path.basename(d),
+            wd=wd,
+            tg=tg,
+            done=int(L["ref_step"]) > tg,
+            unlock=first(pre & (gain >= 0.05), st),
+            cm=first(pre & (L["q3/C_norm"] > L["q3/M_norm"]), st),
+            rank=first((ss >= 0.25 * tg) & (er <= 0.9 * e0), ss),
+        )
+    )
 
 fig, axes = plt.subplots(1, 3, figsize=(12, 3.8), sharey=True)
-titles = {"unlock": "rank cut first helps (+5 pts, W_U)", "cm": "‖C‖ > ‖M‖ (circuit outweighs rest)",
-          "rank": "effective rank of W_L down 10%"}
+titles = {
+    "unlock": "rank cut first helps (+5 pts, W_U)",
+    "cm": "‖C‖ > ‖M‖ (circuit outweighs rest)",
+    "rank": "effective rank of W_L down 10%",
+}
 for ax, key in zip(axes, titles):
     for r in rows:
         if np.isfinite(r[key]) and r[key] > 0:
@@ -40,14 +62,24 @@ for ax, key in zip(axes, titles):
     x = np.array([3e3, 1e5])
     for f, ls in [(0.1, "--"), (0.3, ":")]:
         ax.plot(x, f * x, c="#52514e", lw=1, ls=ls, label=f"lead = {f:g} × t_gen")
-    ax.set_xscale("log"); ax.set_yscale("log"); ax.set_title(titles[key], fontsize=10)
-    ax.set_xlabel("grok step t_gen"); ax.grid(alpha=.3, which="both")
+    ax.set_xscale("log")
+    ax.set_yscale("log")
+    ax.set_title(titles[key], fontsize=10)
+    ax.set_xlabel("grok step t_gen")
+    ax.grid(alpha=0.3, which="both")
 axes[0].set_ylabel("lead: steps before the grok")
-for wd, c in WD_COL.items(): axes[2].scatter([], [], color=c, s=55, label=f"weight decay {wd}")
+for wd, c in WD_COL.items():
+    axes[2].scatter([], [], color=c, s=55, label=f"weight decay {wd}")
 axes[2].scatter([], [], color="none", edgecolors="#52514e", s=55, label="did not finish grokking")
 axes[2].legend(fontsize=8, loc="lower right")
-fig.suptitle("Across weight decay, the early signals move with the grok time (‖C‖ > ‖M‖ is the noisiest)", x=0.01, ha="left")
-fig.tight_layout(); os.makedirs("figures", exist_ok=True)
+fig.suptitle(
+    "Across weight decay, the early signals move with the grok time (‖C‖ > ‖M‖ is the noisiest)", x=0.01, ha="left"
+)
+fig.tight_layout()
+os.makedirs("figures", exist_ok=True)
 fig.savefig("figures/summary_fig6_wd.png", dpi=200)
 print(f"{'run':22s} {'t_gen':>6s} {'unlock':>7s} {'C>M':>7s} {'rank':>7s}")
-for r in rows: print(f"{r['name']:22s} {r['tg']:6.0f} {r['unlock']:7.0f} {r['cm']:7.0f} {r['rank']:7.0f}{'' if r['done'] else '  (not finished)'}")
+for r in rows:
+    print(
+        f"{r['name']:22s} {r['tg']:6.0f} {r['unlock']:7.0f} {r['cm']:7.0f} {r['rank']:7.0f}{'' if r['done'] else '  (not finished)'}"
+    )

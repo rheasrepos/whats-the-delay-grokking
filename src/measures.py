@@ -16,6 +16,7 @@ Lenses (all evaluated on the same checkpoints, so they can be compared step for 
 
 Key frequencies are picked from the FINAL checkpoint's embedding and held fixed across checkpoints.
 """
+
 import glob, json, os, re, sys
 import numpy as np
 import torch
@@ -53,7 +54,7 @@ def restricted_excluded(logits, modes, idx_train, idx_test, y):
     p = logits.shape[0]
     Lhat = np.fft.fft2(logits, axes=(0, 1))
     mask = np.zeros((p, p), dtype=bool)
-    for (u, v) in modes:
+    for u, v in modes:
         mask[u, v] = True
     restricted = np.real(np.fft.ifft2(Lhat * mask[:, :, None], axes=(0, 1)))
     excluded = np.real(np.fft.ifft2(Lhat * (~mask)[:, :, None], axes=(0, 1)))
@@ -63,7 +64,8 @@ def restricted_excluded(logits, modes, idx_train, idx_test, y):
         for split, idx in [("train", idx_train), ("test", idx_test)]:
             out[f"{name}_{split}"] = F.cross_entropy(flat[idx], torch.tensor(y[idx])).item()
     # how much of the logit variance (DC removed) lives in the key modes
-    power = np.abs(Lhat) ** 2; power[0, 0] = 0
+    power = np.abs(Lhat) ** 2
+    power[0, 0] = 0
     out["logit_key_frac"] = float(power[mask].sum() / max(power.sum(), 1e-12))
     return out
 
@@ -78,7 +80,7 @@ def weight_matrices(model):
         if "in_proj_weight" in name:
             d = W.shape[0] // 3
             for i, q in enumerate("QKV"):
-                mats[name.replace("in_proj_weight", q)] = W[i * d:(i + 1) * d]
+                mats[name.replace("in_proj_weight", q)] = W[i * d : (i + 1) * d]
         else:
             mats[name] = W
     return mats
@@ -86,7 +88,8 @@ def weight_matrices(model):
 
 def spectral_stats(W, prev_U=None, k=TOPK):
     U, s, _ = np.linalg.svd(W, full_matrices=False)
-    s2 = s ** 2; pm = s2 / s2.sum()
+    s2 = s**2
+    pm = s2 / s2.sum()
     eff_rank = float(np.exp(-(pm * np.log(pm + 1e-12)).sum()))
     stable_rank = float(s2.sum() / s2[0])
     top_mass = float(pm[:k].sum())
@@ -94,28 +97,42 @@ def spectral_stats(W, prev_U=None, k=TOPK):
     if prev_U is not None:
         # mean squared cosine between the current and previous top-k left singular subspaces (1 = unchanged)
         M = prev_U[:, :k].T @ U[:, :k]
-        overlap = float((M ** 2).sum() / k)
-    return dict(eff_rank=eff_rank, stable_rank=stable_rank, top_mass=top_mass, overlap=overlap,
-                fro=float(np.sqrt(s2.sum())), s1=float(s[0])), U
+        overlap = float((M**2).sum() / k)
+    return (
+        dict(
+            eff_rank=eff_rank,
+            stable_rank=stable_rank,
+            top_mass=top_mass,
+            overlap=overlap,
+            fro=float(np.sqrt(s2.sum())),
+            s1=float(s[0]),
+        ),
+        U,
+    )
 
 
 def main(run_dir, K=TOPK):
     cfg = json.load(open(os.path.join(run_dir, "config.json")))
     assert cfg["group"] == "zp", "measures v0 handles Z_p only"
-    p = cfg["p"]; dev = "cpu"
-    split = np.load(os.path.join(run_dir, "split.npz")); idx_tr, idx_te = split["idx_train"], split["idx_test"]
-    a, b = np.meshgrid(np.arange(p), np.arange(p), indexing="ij"); y = ((a + b) % p).ravel()
+    p = cfg["p"]
+    dev = "cpu"
+    split = np.load(os.path.join(run_dir, "split.npz"))
+    idx_tr, idx_te = split["idx_train"], split["idx_test"]
+    a, b = np.meshgrid(np.arange(p), np.arange(p), indexing="ij")
+    y = ((a + b) % p).ravel()
     ck = sorted_ckpts(run_dir)
     model = make_model_from_config(cfg, p).to(dev)
     model.load_state_dict(torch.load(ck[-1], map_location=dev))
-    basis = fourier_basis(p); key, _ = key_frequencies(embedding_matrix(model, p), basis, K)
+    basis = fourier_basis(p)
+    key, _ = key_frequencies(embedding_matrix(model, p), basis, K)
     modes = key_modes(p, key)
     print(f"{os.path.basename(run_dir)}: key frequencies (final ckpt) = {key}")
 
     rows, spec, prev = [], {}, {}
     for f in ck:
         step = int(re.findall(r"ckpt_(\d+)", f)[0])
-        model.load_state_dict(torch.load(f, map_location=dev)); model.eval()
+        model.load_state_dict(torch.load(f, map_location=dev))
+        model.eval()
         E = embedding_matrix(model, p)
         d, fit_res, pca_expl = linear_action_defect(E, m=min(2 * K, p - 1))
         unexpl = 1 - key_fraction(E, basis, key)
@@ -125,16 +142,28 @@ def main(run_dir, K=TOPK):
         full_te = F.cross_entropy(torch.tensor(L.reshape(-1, p)[idx_te]), torch.tensor(y[idx_te])).item()
         acc_te = float((L.reshape(-1, p)[idx_te].argmax(1) == y[idx_te]).mean())
         acc_tr = float((L.reshape(-1, p)[idx_tr].argmax(1) == y[idx_tr]).mean())
-        row = dict(step=step, defect=d, fit_residual=fit_res, pca_explained=pca_expl,
-                   fourier_key_frac=1 - unexpl,
-                   train_loss=full_tr, test_loss=full_te, train_acc=acc_tr, test_acc=acc_te, **re_)
+        row = dict(
+            step=step,
+            defect=d,
+            fit_residual=fit_res,
+            pca_explained=pca_expl,
+            fourier_key_frac=1 - unexpl,
+            train_loss=full_tr,
+            test_loss=full_te,
+            train_acc=acc_tr,
+            test_acc=acc_te,
+            **re_,
+        )
         for name, W in weight_matrices(model).items():
-            st, U = spectral_stats(W, prev.get(name)); prev[name] = U
+            st, U = spectral_stats(W, prev.get(name))
+            prev[name] = U
             for k_, v in st.items():
                 spec.setdefault(f"spec/{name}/{k_}", []).append(v)
         rows.append(row)
-        print(f"step {step:6d} test_acc {acc_te:.3f} defect {d:.4f} fit_res {fit_res:.3f} key_frac {1-unexpl:.3f} "
-              f"restr_te {re_['restricted_test']:.3f} excl_tr {re_['excluded_train']:.3f}")
+        print(
+            f"step {step:6d} test_acc {acc_te:.3f} defect {d:.4f} fit_res {fit_res:.3f} key_frac {1-unexpl:.3f} "
+            f"restr_te {re_['restricted_test']:.3f} excl_tr {re_['excluded_train']:.3f}"
+        )
 
     out = {k: np.array([r[k] for r in rows]) for k in rows[0]}
     out.update({k: np.array(v) for k, v in spec.items()})
@@ -150,29 +179,56 @@ def main(run_dir, K=TOPK):
 
 
 def plot(run_dir, m):
-    import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-    s = m["step"]; s = np.where(s == 0, 1, s)
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    s = m["step"]
+    s = np.where(s == 0, 1, s)
     fig, axes = plt.subplots(2, 2, figsize=(11, 7), sharex=True)
-    ax = axes[0, 0]; ax.plot(s, m["train_acc"], label="train acc"); ax.plot(s, m["test_acc"], label="test acc")
-    ax.set_ylabel("accuracy"); ax.legend(); ax.set_title("behaviour")
-    ax = axes[0, 1]; ax.plot(s, m["defect"], c="C3", label="defect"); ax.plot(s, m["fit_residual"], c="C8", label="fit residual")
-    ax.set_yscale("log"); ax.set_ylabel("defect")
-    ax2 = ax.twinx(); ax2.plot(s, m["fourier_key_frac"], c="C2", ls="--", label="embed key-freq frac"); ax2.set_ylim(0, 1)
-    ax.legend(loc="upper left"); ax2.legend(loc="lower left"); ax.set_title("rule defect / Fourier concentration")
+    ax = axes[0, 0]
+    ax.plot(s, m["train_acc"], label="train acc")
+    ax.plot(s, m["test_acc"], label="test acc")
+    ax.set_ylabel("accuracy")
+    ax.legend()
+    ax.set_title("behaviour")
+    ax = axes[0, 1]
+    ax.plot(s, m["defect"], c="C3", label="defect")
+    ax.plot(s, m["fit_residual"], c="C8", label="fit residual")
+    ax.set_yscale("log")
+    ax.set_ylabel("defect")
+    ax2 = ax.twinx()
+    ax2.plot(s, m["fourier_key_frac"], c="C2", ls="--", label="embed key-freq frac")
+    ax2.set_ylim(0, 1)
+    ax.legend(loc="upper left")
+    ax2.legend(loc="lower left")
+    ax.set_title("rule defect / Fourier concentration")
     ax = axes[1, 0]
     for k, c in [("train_loss", "C0"), ("test_loss", "C1"), ("restricted_test", "C4"), ("excluded_train", "C5")]:
         ax.plot(s, m[k], c=c, label=k)
-    ax.set_yscale("log"); ax.set_ylabel("loss"); ax.legend(); ax.set_title("restricted / excluded loss (Nanda)")
-    ax = axes[1, 1]; ax.plot(s, m["spec_mean_eff_rank"], c="C6", label="mean effective rank")
-    ax2 = ax.twinx(); ax2.plot(s, m["spec_mean_overlap"], c="C7", ls="--", label="top-k subspace overlap w/ prev ckpt")
-    ax.legend(loc="upper left"); ax2.legend(loc="lower left"); ax.set_title("spectral dynamics (Yunis)")
+    ax.set_yscale("log")
+    ax.set_ylabel("loss")
+    ax.legend()
+    ax.set_title("restricted / excluded loss (Nanda)")
+    ax = axes[1, 1]
+    ax.plot(s, m["spec_mean_eff_rank"], c="C6", label="mean effective rank")
+    ax2 = ax.twinx()
+    ax2.plot(s, m["spec_mean_overlap"], c="C7", ls="--", label="top-k subspace overlap w/ prev ckpt")
+    ax.legend(loc="upper left")
+    ax2.legend(loc="lower left")
+    ax.set_title("spectral dynamics (Yunis)")
     for a in axes.ravel():
-        a.set_xscale("log"); a.grid(alpha=.3)
+        a.set_xscale("log")
+        a.grid(alpha=0.3)
     for a in axes[1]:
         a.set_xlabel("step")
-    fig.suptitle(os.path.basename(run_dir)); fig.tight_layout()
-    figd = os.path.join(os.path.dirname(__file__), "..", "figures"); os.makedirs(figd, exist_ok=True)
-    fig.savefig(os.path.join(figd, os.path.basename(run_dir) + "_lenses.png"), dpi=150); plt.close(fig)
+    fig.suptitle(os.path.basename(run_dir))
+    fig.tight_layout()
+    figd = os.path.join(os.path.dirname(__file__), "..", "figures")
+    os.makedirs(figd, exist_ok=True)
+    fig.savefig(os.path.join(figd, os.path.basename(run_dir) + "_lenses.png"), dpi=150)
+    plt.close(fig)
 
 
 if __name__ == "__main__":

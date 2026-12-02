@@ -2,6 +2,7 @@
 Transformer defaults follow Nanda et al. 2023: 1 layer, 4 heads, d_model=128, d_mlp=512, ReLU, no LayerNorm,
 learned positional embeddings, readout from the last ('=') position.
 MLP follows Chughtai et al.: embed a and b, concatenate, hidden layer(s), unembed."""
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -26,7 +27,7 @@ class Transformer(nn.Module):
 
     def __init__(self, n_vocab, d_model=128, n_heads=4, d_mlp=512, n_layers=1, n_ctx=3):
         super().__init__()
-        self.embed = nn.Embedding(n_vocab + 1, d_model)       # +1 for '=' token
+        self.embed = nn.Embedding(n_vocab + 1, d_model)  # +1 for '=' token
         self.pos = nn.Parameter(torch.randn(n_ctx, d_model) * 0.02)
         self.blocks = nn.ModuleList([Block(d_model, n_heads, d_mlp) for _ in range(n_layers)])
         self.unembed = nn.Linear(d_model, n_vocab, bias=False)
@@ -38,7 +39,7 @@ class Transformer(nn.Module):
         for blk in self.blocks:
             h, neurons = blk(h, mask)
         logits = self.unembed(h[:, -1])
-        if return_hidden:   # neurons of the LAST block at the '=' position
+        if return_hidden:  # neurons of the LAST block at the '=' position
             return logits, dict(resid_final=h[:, -1], neurons=neurons[:, -1])
         return logits
 
@@ -75,5 +76,11 @@ def make_model(kind, n_vocab, d_model=128, d_mlp=512, n_layers=1, n_heads=4):
 
 
 def make_model_from_config(cfg, n_vocab):
-    return make_model(cfg["model"], n_vocab, d_model=cfg.get("d_model", 128), d_mlp=cfg.get("d_mlp", 512),
-                      n_layers=cfg.get("n_layers", 1), n_heads=cfg.get("n_heads", 4))
+    return make_model(
+        cfg["model"],
+        n_vocab,
+        d_model=cfg.get("d_model", 128),
+        d_mlp=cfg.get("d_mlp", 512),
+        n_layers=cfg.get("n_layers", 1),
+        n_heads=cfg.get("n_heads", 4),
+    )
