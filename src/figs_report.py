@@ -80,9 +80,9 @@ for ax, f in zip(axs, (0.25, 0.5, 0.8)):
     ax.set_xticklabels([c[0] for c in CONDS])
     ax.set_yscale("log")
     ax.set_title(f"edit at {f:g} of the grok", color=INK, fontsize=10)
-axs[0].set_ylabel("steps from the edit to clean grok")
+axs[0].set_ylabel("steps from the edit to clean acc. >= 0.95")
 fig.suptitle(
-    "Any Fourier basis ends the plateau within ~1,000 steps; a random subspace of the same size and norm often does not",
+    "Steps from the W_E edit to clean accuracy >= 0.95, by edit and edit time (fresh seeds 3-5)",
     fontsize=10.5,
     color=INK,
     x=0.01,
@@ -136,18 +136,18 @@ for xi, (lab, pat) in enumerate(SETS):
 ax.set_xticks(range(len(SETS)))
 ax.set_xticklabels([s[0] for s in SETS])
 ax.set_yscale("log")
-ax.set_ylabel("steps from the cut to clean grok")
+ax.set_ylabel("steps from the edit to clean acc. >= 0.95")
 ax.legend(frameon=False, loc="upper left", ncol=3, fontsize=9, markerscale=1.6)
 ax.set_title(
-    "The recipe, calibrated once on seeds 0-2 and applied unchanged, transfers to every setting tried",
+    "Steps from the edit to clean accuracy >= 0.95: rule-22 recipe (calibrated on seeds 0-2), random control, no edit",
     loc="left",
     fontsize=10.5,
     color=INK,
 )
 fig.text(
     0.01,
-    -0.04,
-    "Both triggers per base run; black ticks = medians of runs that grokked. Random control = one fixed draw (seed 0). "
+    -0.08,
+    "Both triggers per base run; black ticks = medians of runs that reached 0.95. Random control = one fixed draw (seed 0).\n"
     "One random-control run never reached 0.95 (2 layers, wd 3 seed 1, four trigger) and is not drawn. Rules 22, p = 97, 27, 44, 49.",
     fontsize=8.5,
     color=INK2,

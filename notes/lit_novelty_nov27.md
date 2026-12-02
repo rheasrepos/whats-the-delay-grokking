@@ -21,3 +21,11 @@ random / wrong-subspace controls, before finalising claims 1, 3, 5. Sager et al.
 
 Also found (unreviewed, not papers): github.com/marshallchen99/grokking-mechinterp (post-hoc frequency surgery,
 discrete-log re-indexing); github.com/yuseunghogi-commits/grokking-frequency-selection (frequency steering).
+
+## Dec 2 corrections (after reading each paper's page; details in notes/citations_dec2.md)
+- Claim 2: Sivasankar (2606.12966) is NOT a precedent for a triggered intervention: the current version withdraws its
+  causal and predictive claims. Closest remaining: Kazanskii 2607.11666 (regulariser switched on mid-run, start sweep).
+- Claims 1 and 5: Jeong et al. (read in full) have no own-frequency or wrong-frequency projection mid-training; their random
+  subspace control is at initialisation. Hampton et al.'s random frequency sets are at initialisation.
+- Claim 7: Nguyen 2606.17399 is an ICML 2026 workshop paper. Claim 9: Harwani's SAM mechanism is proposed, not shown.
+- Yildirim: "over 20x" faster onset, not "removes the plateau". Fu et al. author order: Fu, Zhou, Belkin, Sharan, Jia.
