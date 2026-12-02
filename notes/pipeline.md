@@ -1441,3 +1441,20 @@ rules and decision log in an appendix).
 - Code: train.py modes cutnorm / fouriernorm (checked in the cloud: norms restored, '=' row untouched; old version
   scripts/old/train_pre_v53.py), cut_train_plan.py conditions wu_2K_onorm / we_four_onorm, src/svdirs54.py,
   src/v53_summary.py, run_v53.sh.
+- Rule 54 RESULT (Dec 1; notes/svdirs54.md, figures/svdirs54.png; 12 bases; descriptive). Top 2K singular directions:
+  mostly key-frequency energy (median share per run 0.61-0.99 for W_U and W_L). Directions 2K+1..24: almost no key energy
+  (medians 0.00-0.05); their single strongest non-key frequency holds a median 0.10-0.55, the rest is spread over many
+  frequencies (median 0.32-0.88). Clean non-key Fourier modes (>= 0.5 at one frequency) are rare: W_L <= 1 of 16-18
+  directions in 10/12 runs, W_U <= 1 in 7/12; the exceptions are wd 0.3 seeds 0-1 (6-10 directions each, W_U and W_L)
+  and, for W_U only, wd 3 seeds 0-1 (4-6). Reading: at wd >= 1 the directions beyond 2K are mostly NOT Fourier modes at
+  non-key frequencies but diffuse; at wd 0.3 several are non-key Fourier modes (consistent with less complete cleanup).
+  Together with Test 1 (key projection keeps 0.978 clean accuracy at p = 113) and rule 52, "best rank above 2K" at
+  wd >= 1 reads as SVD's top directions mixing key and diffuse energy, not as extra Fourier circuitry.
+- Rule 53 RESULT (Dec 2; notes/v53_rule53_rescale.md; 30 runs, 0 failed; descriptive). Rescaling a cut back to the
+  matrix's ORIGINAL Frobenius norm changes almost nothing. W_U rank-2K cut, T / T(restart): at 0.5 0.42-0.92 unrescaled
+  vs 0.35-0.92 rescaled; at 0.8 0.23-0.58 vs 0.27-0.60 (rescaled within about +-0.1 of unrescaled in every base). W_E
+  Fourier projection at 0.5: T 170-280 unrescaled vs 170-310 rescaled (0.03-0.10 of the restart either way). Reading
+  (answers the TA's Omnigrok question): the speedups do not come from the lower weight norm a cut leaves behind; with the
+  norm restored, both cuts keep their speedup. Together with rule 18 (W_U: a random subspace of the same rank and norm
+  does as well) and rule 30 (W_E: full-rank shrink to the same norm helps little), the W_U effect is about restricting to
+  a low-rank subspace, and the W_E effect is about which subspace (Fourier) it keeps, not about norm.
