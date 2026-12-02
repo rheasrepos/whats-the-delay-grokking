@@ -53,6 +53,7 @@ for base, wd, s in BASES:
                          "we_lr10": "LRSCALE w_e:10", "we_lr3": "LRSCALE w_e:3", "we_lr0": "LRSCALE w_e:0", "wu_lr10": "LRSCALE w_u:10",
                          "we_scale": f"w_e:{K}:fscale", "we_svd_nm": f"w_e:{2 * K + 1}:svdtok:nm",
                          "wu_lr0": "LRSCALE w_u:0",   # rule 34 (v34)
+                         "wu_2K_onorm": f"w_u:{k2}:cutnorm", "we_four_onorm": f"w_e:{K}:fouriernorm",   # rule 53 (v53)
                          # rule 36 (v36): strip the network after the cut
                          "we_four_freezeE": f"LRSCALE w_e:0 CUT w_e:{K}:fourier",
                          "we_four_readout": f"TRAINONLY unembed.weight,blocks.0.mlp_out.weight,blocks.0.mlp_out.bias CUT w_e:{K}:fourier",

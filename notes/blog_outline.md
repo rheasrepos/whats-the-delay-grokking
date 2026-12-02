@@ -3,6 +3,13 @@ Each bullet = one claim the post can make, its numbers, where they come from, an
 Labels: CONF = pre-registered and passed; FRESH = on seeds/models not used to design it; DESC = descriptive rule;
 EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged in notes/pipeline.md (incl. Nov 27 corrections).
 
+## 0. Structure (TA midterm feedback, Nov 17)
+- Open with two figures and a short results table: figures/report_actII.png (any Fourier basis vs random vs no edit) and
+  figures/report_transfer.png (recipe transfers), plus a 5-6 row table of headline results.
+- Move the rules, the decision log and definitions to an appendix; keep the main text short and formal.
+- TA's suggested spine: (1) rank cuts are not cleanup; (2) cuts speed up later cleanup, decided by the norm control.
+  Our answer to (2): beyond norm, but a random subspace does as well for W_U (rule 18) -> which led to the W_E edit.
+
 ## 1. Introduction
 - Question (from the proposal): can a LASER-style rank cut do grokking's cleanup? (Nanda 2023; Sharma 2024)
 - Motivation (Rhea's notes): grokking spends most of training on a flat plateau; what is that compute for? Motivation
@@ -20,6 +27,10 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
 - Cut is not selective: 0/12 reach the rule-15 halfway mark (neuron_q3.md) (NULL).
 - Training from a cut checkpoint groks sooner, 5/6 cells (rule 16, CONF) - but random subspace cuts of the same rank and
   norm do as well (rule 18; v14_norm_control.md): "beyond norm, but not the top directions".
+- Per-matrix weight decay (rule 50, DESC): decay only on W_U and W_out shrinks W_L but leaves it high-rank and never
+  groks within 40k; decay on everything except them never groks either. Cleanup is not simply a rank penalty on W_L.
+- SVD cut vs key-frequency restriction predict differently (rule 52, DESC): agree on 0.61 of clean pairs at the
+  reference checkpoint; key restriction agrees with the full model on 0.98, the SVD cut on 0.66.
 - SVD of W_E during the plateau is worse than a norm-matched random projection: 0/6 (rule 20 + addendum, NULL for SVD;
   v16_rule20.md, v29_rule29_30.md). SVD's subspace overlaps the circuit only after cleanup (rule 33c, laser_timing.md).
   Literature check: not found in prior work (lit_novelty_nov27.md, claim 3).
@@ -39,6 +50,7 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
 - The basis cannot yet be found from data: learned/gradient selectors fail (rule 23, NULL).
 
 ## 5. A recipe without hindsight, and where it transfers
+- Composite moduli n = 111, 115 (rule 49, DESC): recipe sooner than random and restart in 12/12 cells.
 - Trigger + K rule calibrated on seeds 0-2, applied unchanged: seeds 3-5 all 4 primaries PASS (rule 22, CONF, FRESH);
   p = 97 3/3 (CONF); 2 layers 6/6 (rule 27, CONF); widths 256/512 8/8 (rule 44, CONF, FRESH).
 - Fails at 15-20% data by the pass mark (rule 38, NULL), though at 20% only the recipe groks within budget.
@@ -46,10 +58,15 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
 
 ## 6. What it is not (mechanism checks)
 - Sharpness: 0/6 (rule 42, NULL); lam_max tracks the loss level.
-- Mode connectivity: barrier > 0.5 follows key-frequency overlap 15/18 (rule 43, CONF, narrow).
+- Mode connectivity: STRAIGHT-line barrier > 0.5 follows key-frequency overlap 15/18 (rule 43, CONF, narrow), but a
+  trained Bezier curve connects every pair with barrier <= 0.002 (rule 51, DESC): one connected, fully generalising region.
 - Freezing W_E or W_U blocks the grok (rules 29B, 34): necessity is not W_E-specific. W_E lr x10 helps little (29A, weak).
 - Re-init everything but the edited W_E: 3/6, seed-dependent (rule 24, NULL).
 - After the edit: re-fit training set (~80-100 steps) then generalize (~100-400) (EXPL, posthoc_checks.md).
+
+## 6b. Exploratory box (optional, appendix)
+- J-lens lead (rule 48, EXPL): in 2-layer models the readable mid-layer span is not needed by normally trained models but
+  is needed after the W_E edit (12/12); confounded by total training time; a single-task readout, not a workspace.
 
 ## 7. Limitations (say plainly)
 - One task family; 1-2 layers; widths 128-512; wd 1 and 3 for edits. Pythia-160m: floor effect, LLM transfer untested.

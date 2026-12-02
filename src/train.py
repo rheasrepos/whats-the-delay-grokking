@@ -84,6 +84,8 @@ def apply_cuts(model, spec, d, data=None):
         kept = float((S[:k]**2).sum() / (S**2).sum())
         if mode == "cut":
             new = (U[:, :k] * S[:k]) @ Vh[:k]
+        elif mode == "cutnorm":  # rule 53 (Omnigrok check): rank-k SVD cut rescaled back to the ORIGINAL Frobenius norm
+            new = (U[:, :k] * S[:k]) @ Vh[:k]; new = new * (W.norm() / new.norm())
         elif mode == "scale":    # rule 18 (a): full rank, Frobenius norm of the rank-k truncation
             new = W * kept ** 0.5
         elif mode == "rand":     # rule 18 (b): random k-dim input subspace, rescaled to the same norm
@@ -100,7 +102,7 @@ def apply_cuts(model, spec, d, data=None):
             Fb = torch.stack(cols, 1); Tn = T - Fb @ (Fb.T @ T); kept = float(Tn.norm() ** 2 / T.norm() ** 2)
             new = W.clone(); new[:p] = Tn
             print(f"fourout w_e: removed frequencies {top} (strongest at this checkpoint)")
-        elif mode in ("fourier", "rtok", "fscale", "fwrong"):   # rule 46: fwrong = K random NON-top frequencies; rule 19: W_E token rows onto constant + k frequencies (or 2k random dirs); rule 30: fscale = full rank, shrunk to the projection's norm
+        elif mode in ("fourier", "rtok", "fscale", "fwrong", "fouriernorm"):   # rule 46: fwrong = K random NON-top frequencies; rule 19: W_E token rows onto constant + k frequencies (or 2k random dirs); rule 30: fscale = full rank, shrunk to the projection's norm
             assert name == "w_e", "fourier/rtok/fscale modes are for w_e only"
             p = W.shape[0] - 1; T = W[:p]; c = torch.arange(p, dtype=torch.float64)
             P = (torch.fft.fft(T, dim=0).abs() ** 2).sum(1)
@@ -117,6 +119,8 @@ def apply_cuts(model, spec, d, data=None):
                     al = float(f[3]); Tn = (1 - al) * T + al * Tf; print(f"fourier partial: alpha {al}")
             elif mode == "fscale":
                 Tn = T * (Tf.norm() / T.norm())
+            elif mode == "fouriernorm":   # rule 53: Fourier projection rescaled back to the token rows' ORIGINAL norm
+                Tn = Tf * (T.norm() / Tf.norm())
             elif mode == "fwrong":   # rule 46 (v46): constant + K frequencies drawn at random from those NOT in the top K, norm-matched to the real projection
                 g = torch.Generator().manual_seed(int(f[3]) if len(f) > 3 else 0)
                 pool = [j for j in range(1, (p - 1) // 2 + 1) if j not in top]

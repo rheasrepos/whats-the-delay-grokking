@@ -1406,3 +1406,38 @@ network in the sense of Gurnee et al. 2026's J-lens, how does it develop over tr
   (Nov 10): a new method off the main story; not run. With rules 49-52 every deferred item from Nov 10-11 is now run or
   dropped.
 - Code: src/bezier51.py, src/agree52.py, run_v51.sh.
+- Rule 52 RESULT (Dec 1; notes/agree52.md; 12 bases; descriptive). Medians at the reference checkpoint: the rank-2K SVD
+  cut of W_U and the key-frequency restriction predict the same answer on 0.610 of clean pairs; key vs uncut 0.978; SVD vs
+  uncut 0.658. At 0.8 of the grok all three agreements are low (0.064 / 0.104 / 0.077), as all three models are mostly
+  wrong there. Reading: on the finished model the key-frequency restriction behaves like the full model while the SVD cut
+  does not, so the two are different edits (consistent with Test 1's subspace-mismatch reading), not two routes to the
+  same predictions.
+- Rule 51 RESULT (Dec 1; notes/bezier51.md, figures/bezier51.png; 36 lines, 0 failed; descriptive). A trained quadratic
+  Bezier curve connects every pair with essentially no barrier: curve barrier <= 0.002 on all 18 edited lines (straight
+  barriers 0.02-2.11) and all 18 restart lines; minimum clean accuracy along the curve 0.993-1.000 (straight line: as low
+  as 0.356). Medians: low-overlap edited lines straight 0.79 -> curve 0.0005; high-overlap 0.14 -> 0.0001. Reading: the
+  rule-43 barriers are a property of the straight line, not of separate basins. Solutions built on different key
+  frequencies lie in one connected low-loss, fully generalising region (Garipov et al. 2018; Draxler et al. 2018 find the
+  same for standard networks). Rule 43's PASS stands as recorded, but it should be described as "straight-line barriers
+  track frequency overlap", not as "different frequencies are separate minima".
+
+## Dec 1: rules 53-54 (from the TA's midterm feedback, received Dec 1), fixed BEFORE any run. Decisions by Rhea (Q&A with Claude), wording by Claude
+TA feedback (Nov 17, notes kept by Rhea): centre the report on "rank cuts are not cleanup" and "rank cuts speed up later
+cleanup"; norm controls decide the second; add a cut rescaled back to the original Frobenius norm (Omnigrok, Liu et al.
+2023); use W_L = W_U W_out for the cleanup question (rule 15's rest share is already computed with W_L cuts, neuron_q3.py);
+check whether singular directions 2K+1..24 are non-key Fourier modes; report structure (two figures + table first,
+rules and decision log in an appendix).
+- Rule 53 (rescaled cuts; prefix ct53; 6 old bases; 10-step evaluation; src/cut_train_plan.py, CT_EVAL=10):
+  wu_2K_onorm = W_U rank-2K SVD cut rescaled back to W_U's original Frobenius norm (train.py mode cutnorm), at starts 0.5
+  and 0.8; we_four_onorm = the W_E Fourier projection rescaled back to the token rows' original norm (mode fouriernorm),
+  at 0.5 (Rhea: both). Comparisons: the unrescaled cut and the restart at the same start and evaluation: at 0.5 the
+  rule-21 10-step factorial runs ct23 fx_0100 (W_U 2K), fx_1000 (W_E Fourier) and fx_0000 (restart), same planner
+  settings (deterministic; tf_s2 is known to drift ~100 steps between batches); at 0.8 wu_2K and restart are run fresh
+  in this batch. 30 runs. DESCRIPTIVE (Rhea). Reported: T for each and ratios to the restart.
+- Rule 54 (src/svdirs54.py; analysis only): for the 12 base runs at the reference checkpoint, each of the top 24 left
+  singular directions of W_U and of W_L (over output tokens): share of its token-axis Fourier energy at the key
+  frequencies, at its single strongest non-key frequency, and elsewhere; per run medians over i <= 2K and 2K < i <= 24,
+  and how many directions beyond 2K have >= 0.5 at one non-key frequency (Rhea: W_L and W_U). DESCRIPTIVE (Rhea).
+- Code: train.py modes cutnorm / fouriernorm (checked in the cloud: norms restored, '=' row untouched; old version
+  scripts/old/train_pre_v53.py), cut_train_plan.py conditions wu_2K_onorm / we_four_onorm, src/svdirs54.py,
+  src/v53_summary.py, run_v53.sh.
