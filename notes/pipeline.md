@@ -1458,3 +1458,41 @@ rules and decision log in an appendix).
   norm restored, both cuts keep their speedup. Together with rule 18 (W_U: a random subspace of the same rank and norm
   does as well) and rule 30 (W_E: full-rank shrink to the same norm helps little), the W_U effect is about restricting to
   a low-rank subspace, and the W_E effect is about which subspace (Fourier) it keeps, not about norm.
+- Dec 2: REPRODUCIBILITY CHECK (during a full project review; read from saved metrics, nothing run). The rule-50 reference
+  runs zp113_f03_wdall_s0-2 use the same seeds and settings as the original bases zp113_f03_tf_s0-2 (config differences are
+  only logging/stopping flags), but do NOT reproduce them: train loss differs from step 100 (s0: 1.215 vs 1.220) and the
+  all-pairs grok step is 17897 vs 22800 (s0), 14637 vs 16100 (s1), 21020 vs 21200 (s2). Cause not identified (candidates:
+  the virtual environment rebuilt on Nov 27, MPS non-determinism, train.py changes since Nov 3). Consequences: (i) a
+  from-scratch run is a sample, not a bit-reproducible object; one seed's grok step moved by up to ~4900 steps (27%);
+  (ii) grok steps must not be compared across batches run at different times; all rule comparisons are within-batch
+  continuations from the SAME saved checkpoint (ct15b reproduced ct15 exactly), so no verdict changes; (iii) rule 50 was
+  compared with its own same-batch reference, as designed. To state in the report's reproducibility section.
+
+## Dec 2: rule 55 (POST HOC robustness checks on saved results; no training), fixed BEFORE computing. Decisions by Rhea (Q&A with Claude), wording by Claude
+Defined after all results were seen; nothing here replaces a recorded verdict. Rhea's standard restated: no number is
+reported from Claude's own arithmetic; only from a saved script run on the Mac.
+- 55a (src/robust55.py, numpy): share of the restart's time. For every base x start of rules 32/46/47a (seeds 3-5):
+  T(x) / T(restart) for the own-frequency Fourier edit, the wrong-frequency Fourier edit (mean of 3 draws) and the random
+  subspace (mean of 3 draws); ranges and medians per start.
+- 55b (same script): "stays grokked" (Rhea: never drops again). Sustained T = first evaluation from which clean accuracy
+  is >= 0.95 at every later evaluation of the run (visible window: runs stop 1000 steps after all-pairs 0.99). For the
+  runs of rules 22, p = 97, 27, 32, 44, 46, 47a, 49, 53: how many runs have sustained T different from first-crossing T,
+  how many never sustain, and the recipe-sooner-than-control counts of rules 22, p = 97, 27, 44, 49 recomputed with
+  sustained T, beside the first-crossing counts.
+- 55c (src/keys55.py, torch): composite moduli. Neuron-level definition-B key set (Rhea: as rules 43/47b; uses clean test
+  accuracy, hindsight, analysis only) at the last checkpoint of the six rule-49 bases; which keys share a factor with n,
+  and the share of all frequencies 1..(n-1)/2 that do.
+- Not run: p = 97 "key projection keeps only 0.60-0.69" (Test 1) stays an OPEN question, stated as such.
+- Rule 55a/55b RESULT (Dec 2; notes/robust55.md; POST HOC; script run on the Mac). 55a, T(x) / T(restart), median (range):
+  start 0.25 own Fourier 0.026 (0.018-0.058), wrong Fourier 0.042 (0.022-0.077), random 0.420 (0.150-0.660); start 0.5
+  0.039 (0.027-0.074), 0.065 (0.038-0.126), 0.263 (0.128-0.713); start 0.8 0.098 (0.045-0.246), 0.133 (0.068-0.303),
+  0.210 (0.097-0.258). So a random subspace removes a base-dependent part of the remaining time (most of it in some wd 3
+  bases, about a third in some wd 1 bases) and any Fourier basis removes nearly all of it; late (0.8) the three are close.
+  This replaces the Nov 18 and Nov 27 wording "most of the speedup comes from projecting at all". 55b: sustained T (never
+  below 0.95 again within the run) differs from first-crossing T in some runs of every group (largest delay 590-1170
+  steps), mostly restart (38/78) and random (34/107) runs, rarely Fourier edits (four 0/18, wrong 4/54, recipe 11/54).
+  Three runs cross 0.95 but never stay there, all 2-layer wd 3 random controls (ct27 wd3 s0 four, s1 tmem, s2 four rand0).
+  Recipe-sooner counts with sustained T are unchanged in 13 of 14 setting x control rows; 2 layers vs restart goes 12/12
+  -> 11/12. No verdict changes. 55c (composite key sets) needs torch: pending.
+- Dec 2: README.md rewritten as a factual summary and notes/project_status.md added (verdict table, rules 1-55); the
+  Nov 17 versions are in notes/archive/. notes/checkin_status.md left as it was.

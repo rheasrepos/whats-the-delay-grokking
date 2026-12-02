@@ -27,6 +27,10 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
 - Cut is not selective: 0/12 reach the rule-15 halfway mark (neuron_q3.md) (NULL).
 - Training from a cut checkpoint groks sooner, 5/6 cells (rule 16, CONF) - but random subspace cuts of the same rank and
   norm do as well (rule 18; v14_norm_control.md): "beyond norm, but not the top directions".
+- Not norm (TA's Omnigrok question; rule 53, DESC): the W_U rank-2K cut and the W_E Fourier projection rescaled back to
+  the original norm keep their speedup (v53_rule53_rescale.md).
+- Why the best rank exceeds 2K (TA's question; rule 54, DESC): directions beyond 2K carry almost no key energy and are
+  mostly diffuse, not Fourier modes at other frequencies, except at wd 0.3 (svdirs54.md).
 - Per-matrix weight decay (rule 50, DESC): decay only on W_U and W_out shrinks W_L but leaves it high-rank and never
   groks within 40k; decay on everything except them never groks either. Cleanup is not simply a rank penalty on W_L.
 - SVD cut vs key-frequency restriction predict differently (rule 52, DESC): agree on 0.61 of clean pairs at the
@@ -69,6 +73,10 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
   is needed after the W_E edit (12/12); confounded by total training time; a single-task readout, not a workspace.
 
 ## 7. Limitations (say plainly)
+- Robustness (rule 55, POST HOC; robust55.md): shares of the restart's time for own / wrong Fourier / random (55a table);
+  with T = "stays above 0.95", recipe-vs-control counts change in one cell (2 layers vs restart 12/12 -> 11/12); three
+  2-layer random-control runs cross 0.95 but do not stay there.
+- From-scratch runs are not bit-reproducible across batches (pipeline.md Dec 2): comparisons are within-batch only.
 - One task family; 1-2 layers; widths 128-512; wd 1 and 3 for edits. Pythia-160m: floor effect, LLM transfer untested.
 - Many rules reuse the same 6 base runs; general claims rest on the FRESH rules. ">= 4/6" passes 34% of the time by chance.
 - Old rand0 = one fixed draw (fixed by rule 47a). T = first crossing. Interpretations not tested: "memorization
