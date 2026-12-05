@@ -22,8 +22,10 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
 - T = steps from the edit to clean acc >= 0.95 (first crossing). Pre-registration: notes/pipeline.md.
 
 ## 3. Act I: LASER cuts do not do the cleanup
-- No cut unlocks generalization before the grok: rules 1-2 (NULL). checkin_status.md.
-- Best rank is above 2K in 11/11 runs (correction 14, recompute_k.md) (NULL for the 2K prediction).
+- Rules 1-2 (corrected Dec 3; was "NULL"): validation-selected W_out / W_U / W_L cuts gain >= 5 points before the grok in
+  11-12 of 12 runs, but late (0.04-0.42 of t_gen), and no cut reaches 0.95 more than one checkpoint early (2/12 one
+  checkpoint). Attention cuts (rule 10) never. v_part1_gaps.md, pipeline.md Nov 17.
+- Best rank is above 2K in 12/12 runs (corrected Dec 3 from 11/11; correction 14, recompute_k.md) (NULL for the 2K prediction).
 - Cut is not selective: 0/12 reach the rule-15 halfway mark (neuron_q3.md) (NULL).
 - Training from a cut checkpoint groks sooner, 5/6 cells (rule 16, CONF) - but random subspace cuts of the same rank and
   norm do as well (rule 18; v14_norm_control.md): "beyond norm, but not the top directions".
@@ -64,13 +66,42 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
 - Sharpness: 0/6 (rule 42, NULL); lam_max tracks the loss level.
 - Mode connectivity: STRAIGHT-line barrier > 0.5 follows key-frequency overlap 15/18 (rule 43, CONF, narrow), but a
   trained Bezier curve connects every pair with barrier <= 0.002 (rule 51, DESC): one connected, fully generalising region.
-- Freezing W_E or W_U blocks the grok (rules 29B, 34): necessity is not W_E-specific. W_E lr x10 helps little (29A, weak).
+- Freezing W_E from 0.5 blocks the grok in 6/6 (rule 29B); freezing W_U blocks it in 4/6 (2/6 still grok, rule 34;
+  corrected Dec 4 from "freezing W_E or W_U blocks the grok"). W_E lr x10 helps little (29A, weak).
 - Re-init everything but the edited W_E: 3/6, seed-dependent (rule 24, NULL).
 - After the edit: re-fit training set (~80-100 steps) then generalize (~100-400) (EXPL, posthoc_checks.md).
 
 ## 6b. Exploratory box (optional, appendix)
 - J-lens lead (rule 48, EXPL): in 2-layer models the readable mid-layer span is not needed by normally trained models but
   is needed after the W_E edit (12/12); confounded by total training time; a single-task readout, not a workspace.
+
+## 6c. Fact sheet: what forms when (Dec 4; facts with sources, for Rhea to write from; interpretation is hers)
+- Circuit vs memorization in the output. MLP logits split exactly: logit = L_key + L_rest (key = the run's neuron-level key
+  frequencies, rest = everything else; orthogonal over input pairs). Rest share s = |L_rest|^2 / |L|^2.
+  At 0.8 of the clean grok s = 0.27-0.91 across the 12 base runs; at the end of training 0.008-0.21 (neuron_q3.md, rule 15).
+- Memorization carries the training fit during the plateau: a rank-2K cut of W_U / W_out / W_L drops TRAINING accuracy
+  from 1.000 to a median 0.12 / 0.25 / 0.30 at 0.5 of the grok (pipeline.md, Nov 17).
+- The circuit is still growing late: between 0.8 of the grok and the end, the circuit part's norm ratio exceeds 1 in 7 of
+  10 runs (pipeline.md, Nov 12, correction 14).
+- Fourier structure appears in W_E before the grok: the four/w_e >= 0.192 trigger fired in every new run at 0.43-0.64 of
+  the grok (rule 22, pipeline.md line ~693).
+- "When does it first exist" depends on the measure: no-hindsight 10% onsets fire at 0.02-0.15 of the grok for almost
+  every measure (pipeline.md line ~500); transition_windows.md shows measures moving at different times (EXPLORATORY).
+- Grok time is not a fixed multiple of memorization time: the tmem trigger (m[wd] x t_mem, calibrated on seeds 0-2 to land
+  at 0.5 of the grok) landed at 0.18-1.05 on seeds 3-5 (rule 22).
+- Once Fourier structure is supplied, time to grok is roughly constant: 130-610 steps after an edit at 0.25 / 0.5 / 0.8
+  vs 650-21,150 for the restart (rule 32, 5/6); any frequencies work (rule 46); a random subspace is slower (rule 47a).
+- Which frequencies: set early and per seed (EXPLORATORY: same seed picks overlapping frequencies at wd 1 and wd 3,
+  rule 22 note); an early edit redirects them, at 0.8 about half return (rule 47b).
+- Reversals seen: re-memorize then generalize after an edit (rule 31, remem_then_generalize.png); repeated W_U cuts break
+  and recover (rule 25); Adam "slingshot" spikes near the end (laser.py reference-checkpoint choice). Per-pair flips were
+  not saved in this project (runs used --no_trajectories); Honors ML counts forgetting events (disclose if cited).
+- Weight decay: only decay on every matrix groks without supplied structure (rule 50); Honors ML: with Fourier-restricted
+  embeddings, no-weight-decay runs still grok (restrict2-summary.md, disclose).
+- Math to state (standard, Nanda et al.): cos(w(a+b)) = cos(wa)cos(wb) - sin(wa)sin(wb), w = 2 pi k / p, for EVERY k;
+  logit(c) = sum_k alpha_k cos(w_k (a+b-c)), maximal at c = a+b mod p.
+- Related laws (verified Dec 2 pass): Omnigrok (weight norm; liu2023omnigrok); Khanh et al. 2606.13753, "The Weight Norm
+  Sets the Grokking Timescale" (cite only what section A of citations_dec2.md records).
 
 ## 7. Limitations (say plainly)
 - Robustness (rule 55, POST HOC; robust55.md): shares of the restart's time for own / wrong Fourier / random (55a table);
@@ -99,3 +130,29 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
   speedup there; wrong FREQUENCIES do here). Hampton et al. 2026 (Fourier init). Mehendale & Chopra 2026 (rank from init).
   Liu et al. 2022. Nguyen 2026 (discrete log). Millière & Buckner (forthcoming): interventions validate mechanistic
   claims (verified Nov 30). Others in lit_novelty_nov27.md: UNVERIFIED.
+
+## 9. Claims check (Dec 4): every "why" or summary phrase above, traced
+Status: SOURCED = the words are in the cited file; INTERPRETATION = a reading of the data written by Claude, not a
+measurement (Rhea decides whether to keep, change or drop it); CHECK = needs a source before use.
+- Sec 1 "The delay looks like the embedding acquiring the right basis" - INTERPRETATION.
+- Sec 3 "Cut is not selective" - INTERPRETATION of the rule-15 count (measured: the rank-2K cut moves the rest share less
+  than halfway to its end-of-training value in 0/12 runs).
+- Sec 3 "beyond norm, but not the top directions" - INTERPRETATION; v14_norm_control.md's fixed wording is "beyond norm,
+  but a random subspace of the same rank does as well".
+- Sec 3 "Cleanup is not simply a rank penalty on W_L" - INTERPRETATION of the per-matrix weight-decay runs.
+- Sec 4 "the BASIS does most of the work; reading frequencies from the weights adds ~1.5x" - INTERPRETATION (measured:
+  wrong frequencies 170-960 steps, own frequencies a median 1.55x faster).
+- Sec 4 "The edit sets the circuit's frequencies early, not late" - INTERPRETATION of freq47.md (measured: share of final
+  keys in the kept set 1.00 / 1.00 / 0.50 at 0.25 / 0.5 / 0.8).
+- Sec 4 "Needs almost all of the non-Fourier part removed" - INTERPRETATION of the partial-projection runs.
+- Sec 4 "The basis cannot yet be found from data" - INTERPRETATION; measured: the two selectors tried did not find it.
+- Sec 6 "lam_max tracks the loss level" - CHECK: not stated in sharpness.md (it is a reading of its EXPLORATORY table).
+- Sec 6 "one connected, fully generalising region" - SOURCED: min clean accuracy along all 36 curves >= 0.993 (bezier51.md).
+- Sec 6b "a single-task readout, not a workspace" - INTERPRETATION.
+- Sec 6c "Memorization carries the training fit" - INTERPRETATION of a measurement (the rank-2K cut drops TRAINING accuracy
+  to a median 0.12-0.30); "the circuit is still growing late" = the key part of W_L's norm ratio exceeds 1 (measured).
+- Sec 7 "'>= 4/6' passes 34% of the time by chance" - SOURCED arithmetic under a coin-flip null: P(X >= 4), X ~ Bin(6, 0.5),
+  = 22/64 = 0.344; the null is an assumption.
+- Claims about other papers: Sec 8 and section E of citations_dec2.md; DeMoss, Xu 2026 and Chen et al. were corrected on
+  Dec 4 (citations_dec2.md section E). Use those wordings, not the proposal's.
+

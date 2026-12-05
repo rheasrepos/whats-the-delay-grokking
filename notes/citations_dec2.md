@@ -88,3 +88,46 @@ Consequences for our framing:
   Appendices D-G; Yildirim after Section 4.1.
 
 The .bib (blog/assets/bibliography/) now has entries for all of the above, built from the author lists read here.
+
+## E. Dec 4 pass: proposal citations, class papers, two bib fixes (pages read by a fetch agent; quotes <15 words)
+
+Proposal citations (never checked before):
+- "2026 paper: cutting single matrices destroys grokked solutions" = Xu 2026, arXiv 2602.18649, "Global Low-Rank, Local
+  Full-Rank: The Holographic Encoding of Learned Algorithms" (single author; venue not shown). Multi-task modular
+  arithmetic mod 97, shared-trunk transformers. Quote: "truncating the singular value decomposition of even a single weight
+  matrix destroys performance." CAUTIONS: (1) it truncates the CHANGE dW = W_final - W_init, not W itself (laser.py cuts W);
+  (2) internal inconsistency: intro says per-matrix rank 64 gives chance (~1%), its Table 4 lists 0.035-0.869 by weight
+  decay; (3) Mehendale & Chopra (already in bib, 2610.35112) report the opposite for W: truncation to the top d_0.99
+  directions "keeps at least 99.26% of test accuracy". The two are not direct contradictions (dW vs W, different ranks).
+  Project's own number for comparison: rank-2K cut of W_out / W_U at the reference checkpoint, median clean error 0.33 /
+  0.34 (interp_2K.md).
+- DeMoss et al., "The Complexity Dynamics of Grokking", arXiv 2412.09810 (DeMoss, Sapora, Foerster, Hawes, Posner; arXiv
+  page gives DOI 10.1016/j.physd.2025.134859, journal not named). Method read in full: complexity = size after SVD low-rank
+  truncation (per-layer threshold on normalised singular values) + quantization + bzip2, accepted only if loss changes
+  < epsilon; computed at checkpoints across training. Setup is close to this project: 1-layer transformer, p = 113,
+  d_model 128, 4 heads, MLP 512. CORRECTION to the proposal's wording ("only to measure complexity, not to unlock
+  generalization"): the measuring part is right, but they also train with a spectral-entropy regularizer ("penalizing
+  their intrinsic dimension") plus weight noise to induce grokking. So: SVD is used to measure; a rank-related penalty is
+  used during training; no post hoc cut is used to unlock.
+- "LASER follow-up" = Chen, Bruna & Bietti, "Distributional Associations vs In-Context Reasoning: A Study of Feed-forward and
+  Attention Layers", ICLR 2025 (arXiv 2406.03068). Abstract: feed-forward layers "tend to learn simple distributional
+  associations such as bigrams". Fig 1: MLPs learn these "before attention develops in-context reasoning" (synthetic
+  2-layer model). Pythia-1B: predicting "the" is learnt from ~10 steps, before the task; LASER on MLP weights at 14K steps
+  raises the [IO]/"the" ratio 2.3x -> 12.3x. The mechanism is framed as a possible explanation, not shown. NOTE for the
+  report: this paper ran LASER across Pythia (1B) training checkpoints on tasks Pythia can do (IOI, factual recall) -
+  the closest prior work to rule 56, which hit a floor at 160m on Bios Gender.
+
+Class papers (added to the bib, Dec 4):
+- Frankle & Carbin, ICLR 2019 (poster), arXiv 1803.03635.
+- Penedo et al., The FineWeb Datasets, NeurIPS 2024 Datasets and Benchmarks, vol 37, pp 30811-30849, arXiv 2406.17557.
+- DeepSeek-R1: Nature 645, 633-638 (2025), DOI 10.1038/s41586-025-09422-z, title "DeepSeek-R1 incentivizes reasoning in
+  LLMs through reinforcement learning"; arXiv 2501.12948 has a different title and credits "DeepSeek-AI". The received /
+  accepted dates were not read verbatim: do not quote them.
+- Yue et al., NeurIPS 2025 (oral), arXiv 2504.13837; two different authors are both named Yang Yue.
+- Liu et al. (Dr. GRPO), "Understanding R1-Zero-Like Training: A Critical Perspective": COLM 2025 per the paper's own header
+  (class PDF); arXiv 2503.20783 shows no venue; also an ICML 2025 AI for Math workshop poster.
+- Shenfeld, Pari & Agrawal, "RL's Razor: Why Online Reinforcement Learning Forgets Less", ICLR 2026, arXiv 2509.04259.
+
+Bib fixes: Littwin et al. author order confirmed on the NeurIPS 2024 page (order was already right; entry changed to
+NeurIPS 2024). Omnigrok confirmed ICLR 2023 (poster, "top 25%"). Bib now 56 entries, no duplicate keys, braces balanced;
+old version scripts/old/bib_pre_dec4.bib.

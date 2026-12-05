@@ -12,6 +12,10 @@ if os.environ.get("RECIPE_NEW"):
     NEW = [x.split(":")[0] for x in os.environ["RECIPE_NEW"].split()]
 RPREFIX = os.environ.get("RECIPE_PREFIX", "ct18")
 OUT = os.environ.get("RECIPE_OUT", "notes/v18_rule22.md")
+TITLE = os.environ.get("RECIPE_TITLE", "seeds 3-5")
+# pass marks fixed in notes/pipeline.md: >= 4 of 6 (rule 22, seeds 3-5); >= 2 of 3 (p = 97, Nov 22). Dec 4: the p = 97
+# file used to print the 6-run wording ("incomplete (3/6)"); the mark now follows the number of bases.
+NEED = {6: 4, 3: 2}[len(NEW)]
 
 
 def run(name):
@@ -39,7 +43,7 @@ def base_grok(b):
 
 fm = lambda x: "-" if x is None else ("never" if x == INF else f"{x:.0f}")
 out = [
-    "# Rule 22 (v18): no-hindsight recipe (W_E Fourier projection, K and timing read off during training), seeds 3-5",
+    f"# Rule 22 (v18): no-hindsight recipe (W_E Fourier projection, K and timing read off during training), {TITLE}",
     "",
 ]
 table = [
@@ -59,10 +63,11 @@ for trig in ("tmem", "four") + (("mid",) if os.environ.get("RECIPE_MID") else ()
                 ok += 1
             if r[1] < INF and v[1] < INF:
                 saved.append(v[1] - r[1])
-        verdict = "PASS" if n == 6 and ok >= 4 else ("FAIL" if n == 6 else f"incomplete ({n}/6)")
+        N = len(NEW)
+        verdict = "PASS" if n == N and ok >= NEED else ("FAIL" if n == N else f"incomplete ({n}/{N})")
         out.append(
             f"- {'PRIMARY' if trig != 'mid' else 'REPORTED (midpoint)'} trigger {trig}, recipe sooner than {vs}: {ok}/{n}, median steps saved "
-            f"{np.median(saved) if saved else float('nan'):.0f} -> **{verdict}** (pass: >= 4 of 6)"
+            f"{np.median(saved) if saved else float('nan'):.0f} -> **{verdict}** (pass: >= {NEED} of {N})"
         )
     for b in NEW:
         r = run(f"{RPREFIX}_{b}_{trig}_recipe")

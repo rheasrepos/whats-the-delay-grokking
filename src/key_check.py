@@ -98,6 +98,8 @@ out = [
     "|---|---|---|---|---|---|---|---|",
 ]
 for d in [x for g in RUN_GLOBS for x in sorted(glob.glob(g))]:
+    if not os.path.exists(f"{d}/laser.npz"):  # Dec 3: skip runs analysed later without laser.py (no laser.npz); reproduces the original 12-run set
+        continue
     cfg = json.load(open(f"{d}/config.json"))
     p = cfg["p"]
     L = np.load(f"{d}/laser.npz")

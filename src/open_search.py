@@ -158,6 +158,7 @@ def run(d):
 
 if __name__ == "__main__":
     dirs = [x for gl in RUN_GLOBS for x in sorted(glob.glob(gl))]
+    dirs = [x for x in dirs if os.path.exists(f"{x}/laser.npz")]  # Dec 3: skip runs analysed later without laser.py (no laser.npz); reproduces the original 12-run set
     require_one_laser_version(dirs)
     for d in dirs:
         if os.path.exists(f"{d}/open_search.npz"):

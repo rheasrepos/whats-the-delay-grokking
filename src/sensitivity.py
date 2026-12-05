@@ -32,6 +32,7 @@ from versions import require_one_laser_version
 _dirs = [
     x for g in os.environ.get("RUN_GLOBS", "runs/zp113_f03_* runs/zp97_f03_*").split() for x in sorted(glob.glob(g))
 ]
+_dirs = [x for x in _dirs if os.path.exists(f"{x}/laser.npz")]  # Dec 3: skip runs analysed later without laser.py (no laser.npz); reproduces the original 12-run set
 require_one_laser_version(_dirs)
 for d in _dirs:
     L, S, I, R = (

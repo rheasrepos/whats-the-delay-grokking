@@ -22,6 +22,15 @@ Also records, per checkpoint:
     s_2K(C) and ||M||_2  for the split W_L = C + M, C = F_K F_K^T W_L  (timing prediction)
 
 Outputs runs/<name>/laser.npz and figures/<name>_laser.png (+ _curves.png).
+
+Later versions (Dec 3 note; the text above is the v5 design, kept as written):
+  v6  rank chosen on the VALIDATION half of the clean test pairs, accuracy reported on the other half (q1v/*, rules 1-2);
+      prediction agreement of the rank-k* W_L cut with the F_K restriction (agree/*); overlap at every k.
+  v7  K uncapped; attention cuts W_Q/W_K/W_V/W_O (rule 10); fine grid k = 4..24 for w_out/w_u/w_l (fine/*, rule 11);
+      LASER's greedy composition (greedy/*, rule 12).
+  K, key_freqs and kstar stored here use the W_L OUTPUT-AXIS definition, superseded by the neuron-level K of
+  correction 14 (src/key_check.py, src/recompute_k.py). Q2 here is argmax on test labels (legacy); the reported
+  best rank is the validation-chosen one in src/recompute_k.py.
 """
 
 import argparse, glob, json, os, re, sys
@@ -147,7 +156,8 @@ def main():
     y_all = ((aa + bb) % p).ravel()
     itr, ite = split["idx_train"], split["idx_test"]
     # Addition is commutative: if (a,b) is a training pair, its swap (b,a) in the test set can be answered by
-    # memorization alone. "te_clean" = test pairs whose swap is not in the training set (and a != b).
+    # memorization alone. "te_clean" = test pairs whose swap is not in the training set (a == b pairs are their own
+    # swap and count as clean).
     in_train = np.zeros(p * p, bool)
     in_train[itr] = True
     swap = (bb * p + aa).ravel()
@@ -245,10 +255,11 @@ def main():
     steps, rows, over, s_c, m_2 = [], [], [], [], []
     C_norm, M_norm, PC_norm, PM_norm = [], [], [], []
     over_k, fk_rows, agree = [], [], {"wl_fk": [], "wl_base": [], "fk_base": []}
+    # uncut accuracy/loss per split; restricted/excluded loss (Nanda) with this run's key set
     base_rows, rex = (
         {},
         {},
-    )  # uncut accuracy/loss per split; restricted/excluded loss (Nanda) with this run's key set   # Q3: Frobenius norms of C, M and their SVD-kept parts
+    )
     for f in ck:
         step = int(re.findall(r"ckpt_(\d+)", f)[0])
         model.load_state_dict(torch.load(f, map_location="cpu"))

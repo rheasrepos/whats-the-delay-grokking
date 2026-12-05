@@ -19,6 +19,7 @@ INF = float("inf")
 OLD = [f"zp113_f03_tf_s{s}" for s in (0, 1, 2)] + [f"zp113_f03_wd3_s{s}" for s in (0, 1, 2)]
 NEW = [f"zp113_f03_tf_s{s}" for s in (3, 4, 5)] + [f"zp113_f03_wd3_s{s}" for s in (3, 4, 5)]
 STARTS = (0.25, 0.5, 0.8)
+NICE = {"we_four": "W_E Fourier projection", "we_four_rand0": "random token projection (same size, norm)", "restart": "no edit (restart)"}
 
 
 def T(name):
@@ -68,12 +69,17 @@ for ax, (lab, bases, new) in zip(
                     f"| {lab} | {b} | {c} | {f} | {t0 / g:.2f} | {'never' if t == INF else f'{t:.0f}'} | {g - t0:.0f} |"
                 )
             if xs:
-                ax.plot(xs, ys, "o-", color=col, alpha=0.6, lw=1, label=c if b == bases[0] else None)
+                ax.plot(xs, ys, "o-", color=col, alpha=0.6, lw=1, label=NICE[c] if b == bases[0] else None)
     ax.set_yscale("log")
-    ax.set_xlabel("cut step / base run's grok step")
+    ax.set_xlabel("when the edit was made: edit step / base run's clean grok step")
     ax.set_title(lab, fontsize=10)
     ax.legend(fontsize=8)
-axs[0].set_ylabel("steps from the cut to the clean grok")
+axs[0].set_ylabel("training steps from edit to clean acc. >= 0.95 (log scale)")
+fig.suptitle("Steps from edit to clean grok vs when the edit was made (fraction of the base run's grok step)",
+             x=0.01, y=1.0, ha="left", fontsize=11)
+fig.text(0.01, 0.915, "One line per base run and condition. Rule 33b, descriptive; seeds 0-2 first showed the pattern, "
+         "seeds 3-5 are rule 32's fresh test.", fontsize=8.5, color="0.35", ha="left")
+fig.subplots_adjust(top=0.82)
 os.makedirs("figures", exist_ok=True)
 fig.savefig("figures/two_timescale.png", dpi=160, bbox_inches="tight")
 out = [

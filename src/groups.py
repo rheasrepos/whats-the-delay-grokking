@@ -26,7 +26,8 @@ class CyclicGroup:
 class MultiplicativeGroup:
     """Z_p^* under multiplication mod p (p prime). Elements are 1..p-1, stored at index a-1, so n = p-1.
     Fourier structure over the TOKEN INDEX is misaligned with the task (the group is cyclic in the discrete log, not
-    in a); rule 26 uses this as the task where a hard-coded index-Fourier projection should fail."""
+    in a); rules 28 and 35 use it (planned as 'rule 26' on Nov 22, a number later given to Barlow R): the task where a
+    hard-coded index-Fourier projection should fail."""
 
     def __init__(self, p: int):
         self.p = p

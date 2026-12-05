@@ -430,6 +430,12 @@ def main():
         action="store_true",
         help="TransformerLens-style init, biases zero and frozen, float64 loss (see nanda_setup)",
     )
+    ap.add_argument(
+        "--hold_we",
+        default="",
+        help="rule 57E: hold W_E's token-row component in a subspace fixed at its starting value after every step: "
+        "'key:<k1,k2,...>' (cos/sin of those frequencies over the token index, no constant) or 'rand:<dim>:<seed>'",
+    )
     args = ap.parse_args()
 
     torch.manual_seed(args.seed)
@@ -532,6 +538,23 @@ def main():
     else:
         opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=args.wd, betas=(0.9, 0.98))
     ckpts = set(checkpoint_steps(args.steps)) if not args.eval_every else set(range(0, args.steps + 1, args.eval_every))
+    hold = None
+    if args.hold_we:  # rule 57E (Dec 4): basis Hb (p x m, orthonormal over the token index); W_E[:p]'s part in it is held
+        kind = args.hold_we.split(":")
+        c_ = np.arange(G.n)
+        if kind[0] == "key":
+            cols = []
+            for k_ in (int(v) for v in kind[1].split(",")):
+                for v_ in (np.cos(2 * np.pi * k_ * c_ / G.n), np.sin(2 * np.pi * k_ * c_ / G.n)):
+                    cols.append(v_ / np.linalg.norm(v_))
+            Hb = np.stack(cols, 1)
+        elif kind[0] == "rand":
+            Hb, _ = np.linalg.qr(np.random.default_rng(int(kind[2])).standard_normal((G.n, int(kind[1]))))
+        else:
+            raise ValueError(args.hold_we)
+        Hb = torch.tensor(Hb, dtype=model.embed.weight.dtype, device=dev)
+        hold = (Hb, model.embed.weight.data[: G.n].clone())
+        print(f"hold_we: {args.hold_we} ({Hb.shape[1]} directions of W_E's token rows held at their starting values)")
 
     ytr_cpu = ytr.cpu()
     rows, Ltr, Mtr, Lte, Mte, steps_logged = [], [], [], [], [], []
@@ -572,6 +595,11 @@ def main():
         opt.zero_grad()
         loss.backward()
         opt.step()
+        if hold is not None:  # rule 57E: undo the step's change inside the held subspace
+            with torch.no_grad():
+                Hb, W0 = hold
+                Wt = model.embed.weight.data[: G.n]
+                Wt -= Hb @ (Hb.T @ (Wt - W0))
         if args.cut_every and args.cut and (step + 1) % args.cut_every == 0:  # rule 25 (v21): repeated cuts
             with torch.no_grad():
                 apply_cuts(model, args.cut, args.d_model, data=(xtr, ytr))

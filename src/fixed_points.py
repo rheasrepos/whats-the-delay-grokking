@@ -23,6 +23,8 @@ def ci(p, n):
 
 rows = []
 for d in sorted(glob.glob("runs/zp113_f03_*")) + sorted(glob.glob("runs/zp97_f03_*")):
+    if not os.path.exists(f"{d}/laser.npz"):  # Dec 3: skip runs analysed later without laser.py (no laser.npz); reproduces the original 12-run set
+        continue
     L, M = np.load(f"{d}/laser.npz"), np.load(f"{d}/metrics.npz")
     sp = np.load(f"{d}/split.npz")
     st = L["step"]

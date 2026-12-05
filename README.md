@@ -11,7 +11,10 @@ model. Can a rank cut do the cleanup? The project then follows what the answer p
 
 ## Results (every number has a source file; verdict table in `notes/project_status.md`)
 **Part 1: rank cuts are not cleanup.**
-- No cut unlocks generalization before the natural grok (rules 1-2); the best rank is above 2K in 11 of 11 runs
+- Cuts of W_out, W_U and W_L chosen on validation pairs gain >= 5 points before the natural grok in 11-12 of 12 runs,
+  but only late (0.04-0.42 of t_gen before it), and no cut reaches 0.95 accuracy more than one checkpoint before the
+  uncut model (rules 1-2, `notes/v_part1_gaps.md`, pipeline.md Nov 17); attention cuts never do (rule 10). The best rank
+  is above 2K in 12 of 12 runs
   (`notes/recompute_k.md`); the cut is not selective, 0 of 12 runs reach the rule-15 halfway mark (`notes/neuron_q3.md`).
 - Training continued from a cut checkpoint groks sooner than a no-cut restart in 5 of 6 cells (rule 16), beyond what norm
   explains, but a random subspace of the same rank and norm does as well (rule 18, `notes/v14_norm_control.md`); rescaling

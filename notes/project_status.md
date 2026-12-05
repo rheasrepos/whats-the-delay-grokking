@@ -5,16 +5,20 @@ FRESH = on seeds or models not used to design it. Numbers are quoted from the so
 
 | rule | question | verdict | type | source |
 |---|---|---|---|---|
-| 1-2 | Does a cut unlock generalization early? | No | NULL | pipeline.md Nov 17 |
-| 14 | Is the best rank 2K? | No, higher in 11/11 | NULL | recompute_k.md |
-| 15 | Does the cut do what cleanup does? | No, 0/12 | NULL | neuron_q3.md |
+| 1-2 | Does a cut unlock generalization early? | Rule 2's +5-point mark: met by W_out 12/12, W_U 12/12, W_L 11/12, W_E 4/12 runs, late (lead 0.02-0.42 of t_gen); never by W_in, attention, random, bottom-k. No cut reaches 0.95 more than one checkpoint before the uncut model (2/12 one checkpoint early) | mixed (see note) | v_part1_gaps.md, v6_results.md, pipeline.md Nov 17 |
+| 3, 7 | Effective-rank onset before the grok (uses t_gen / online) | descriptive | DESC | v_part1_gaps.md |
+| 10 | Attention cuts (W_Q, W_K, W_V, W_O) under rules 1-2 | no unlock in 12/12 for each | NULL | v_part1_gaps.md |
+| 12 | Greedy composed cuts (LASER's procedure) | descriptive | DESC | v_part1_gaps.md |
+| 14 | Is the best rank 2K? | No, higher in 12/12 (was 11/11 before the wd0.3_s2 rerun; corrected Dec 3) | NULL | recompute_k.md, v_counts.md |
+| 15 | Does the cut do what cleanup does? | No, 0/12 | NULL | neuron_q3.md, v_counts.md |
 | 16 | Does a cut speed up later training? | 5 of 6 cells | CONF | cut_train.md |
+| 17 | Width sweep on HPC (Part 1 questions) | not run (closed Dec 3; rule 44 tests the recipe at widths, not these questions) | not run | pipeline.md Nov 16-17, Dec 3 |
 | 18 | Is that just norm? | Beyond norm; random subspace does as well | mixed | v14_norm_control.md |
 | 19 | W_E Fourier projection vs norm-matched random (one fixed draw) at 0.5 | 6/6 sooner | CONF | v15_rule19.md |
 | 20 (+addendum) | SVD cut of W_E vs random / vs Fourier | 0/6, 0/6 | NULL | v16_rule20.md, v29_rule29_30.md |
 | 21 | W_E x W_U redundancy | 3/6, split by weight decay (fragile near the floor) | NULL | v17_rule21.md, v23_rule21_fine.md |
 | 22 | No-hindsight recipe on seeds 3-5 | 4/4 primaries | CONF, FRESH | v18_rule22.md |
-| 22 at p = 97 | same recipe | 3/3 per primary | CONF | v22_rule22_p97.md |
+| 22 at p = 97 | same recipe | 3/3 per primary (pass mark 2 of 3) | CONF | v22_rule22_p97.md |
 | 23 | Can the basis be found from training data? | No (both selectors) | NULL | v19_rule23.md |
 | 24 | Circuit waiting downstream? | 3/6, unresolved | NULL | v20_rule24.md |
 | 25 | Repeated cuts | W_U repeat helps 6/6; W_E repeat 2/6 | CONF / NULL | v21_rule25.md |
@@ -47,6 +51,10 @@ FRESH = on seeds or models not used to design it. Numbers are quoted from the so
 | 55 | Post hoc robustness (time shares, stays grokked, composite keys) | see files | EXPL | robust55.md, keys55.md |
 
 ## Corrections and cautions to carry into the report
+- Dec 3 correction (rules 1-2): this table and the README said "No" (no early unlock). By rule 2's own definition
+  (validation-selected cut beats the uncut model by >= 5 points on the report half before t_gen) the output-side cuts DO
+  unlock, late in the plateau; what they do not do is reach 0.95 earlier (Nov 17 check). Both statements are in
+  v_part1_gaps.md / v6_results.md and pipeline.md Nov 17; the report should state both, with the definitions.
 - Nov 27 corrections (three wrong numbers), fixed-seed random control in rules 19/22/27/44/49, T = first crossing:
   pipeline.md Nov 27. Rule 43's wording after rule 51; reproducibility across batches: pipeline.md Dec 1-2.
 - Open: p = 97 key projection keeps only 0.60-0.69 accuracy (test1_keyproj.md); wd 0.3 edits never run; rule 48

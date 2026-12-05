@@ -23,7 +23,8 @@ class Block(nn.Module):
 
 
 class Transformer(nn.Module):
-    """n_layers=1 with defaults reproduces Nanda et al.'s model exactly."""
+    """n_layers=1 with defaults has Nanda et al.'s architecture. Not identical to their setup: PyTorch default init,
+    trainable MLP biases, float32 loss (train.py --nanda_init matches theirs; README, Setup)."""
 
     def __init__(self, n_vocab, d_model=128, n_heads=4, d_mlp=512, n_layers=1, n_ctx=3):
         super().__init__()

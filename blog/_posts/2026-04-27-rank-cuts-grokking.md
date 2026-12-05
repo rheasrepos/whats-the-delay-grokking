@@ -82,6 +82,7 @@ $$
 ### Does a cut unlock generalization early?
 
 [TODO: Q1. Source: notes/v6_results.md and the laser results.]
+<!-- NOTE (Dec 3, Claude): rules 1-2 verdict corrected; see notes/project_status.md (Dec 3 correction) and notes/v_part1_gaps.md. -->
 
 [TODO: figure. The Nov 9 unlock figure was archived (rank was chosen on test labels). The red panel of aligned_average.png shows the validation-selected W_U gain.]
 <div class="caption">
@@ -126,10 +127,12 @@ $$
 ### Robustness
 
 [TODO: exploratory checks, outside the pre-registered rules. Nanda-matched setup (notes/v9_nanda_match.md, notes/v10_cut_train.md); no shared basin <d-cite key="frankle2020linear"></d-cite>.]
+<!-- STALE (Dec 3, Claude): "no shared basin" predates rule 51. Straight-line barriers only; every pair is joined by a low-loss curve (bezier51.md). -->
 
 ## Limitations
 
 [TODO: seeds per setting, one continuation per cell, 100-step evaluation grid, run-to-run drift on MPS, rank 2K uses the reference checkpoint.]
+<!-- STALE (Dec 3, Claude): later rules use 10-step evaluation, not only the 100-step grid. -->
 
 ## Conclusion
 

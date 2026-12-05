@@ -14,3 +14,14 @@ old name (older notes refer to it); the redraw from the same script, unchanged, 
 
 The `_dec2` copies were drawn on Dec 2 by `python scripts/check_figures.py --fast` (numpy-only writers, run in the
 device VM; matplotlib 3.10.9), then copied here. No new analysis or metric.
+
+## Figure style (Rhea, Dec 4; applies to every figure script)
+- Training time (steps, or steps as a fraction of the grok step) goes on the x-axis, increasing left to right, whenever
+  the figure shows something changing over training.
+- Title: "<what is on y> vs <what is on x>", naming the measure and the unit or entity measured (e.g. "training steps",
+  "clean test accuracy", "share of variance").
+- Subtitle (one smaller grey line): what the figure shows and how to read it (what one line / dot is, which rule,
+  descriptive or pre-registered).
+- Axis labels give the unit and the scale when it is not linear ("(log scale)").
+- Legends use plain words, not code names (e.g. "W_E Fourier projection", not "we_four").
+- Every label change is checked with scripts/fig_data_check.py: the plotted data must be identical to git HEAD.
