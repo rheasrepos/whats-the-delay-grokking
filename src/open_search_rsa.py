@@ -1,7 +1,7 @@
 """EXPLORATORY: do the measures move TOGETHER, and is that pattern of togetherness the same across runs?
 An RSA-style comparison of the measures' dynamics (Nov 17, Rhea's request).
 
-    python src/open_search_rsa.py              # explore runs -> notes/open_search_rsa_explore.md, figures/...png
+    python src/open_search_rsa.py              # explore runs -> notes/open_search_rsa_explore.md, figures/open_search_rsa_explore.png
     HOLDOUT=1 python src/open_search_rsa.py    # refused until notes/open_search_rule.md exists
 
 For each run and measure: speed of change after 1.5 x t_mem (|change between checkpoints| per step, divided by the

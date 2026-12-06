@@ -146,7 +146,7 @@ measurement (Rhea decides whether to keep, change or drop it); CHECK = needs a s
   keys in the kept set 1.00 / 1.00 / 0.50 at 0.25 / 0.5 / 0.8).
 - Sec 4 "Needs almost all of the non-Fourier part removed" - INTERPRETATION of the partial-projection runs.
 - Sec 4 "The basis cannot yet be found from data" - INTERPRETATION; measured: the two selectors tried did not find it.
-- Sec 6 "lam_max tracks the loss level" - CHECK: not stated in sharpness.md (it is a reading of its EXPLORATORY table).
+- Sec 6 "lam_max tracks the loss level" - SOURCED (Dec 6, POST HOC): notes/lam_loss_check.md (src/lam_loss_check.py), Spearman rho per run; continuations have only 6-7 checkpoints each. Rhea to reword with the rho values.
 - Sec 6 "one connected, fully generalising region" - SOURCED: min clean accuracy along all 36 curves >= 0.993 (bezier51.md).
 - Sec 6b "a single-task readout, not a workspace" - INTERPRETATION.
 - Sec 6c "Memorization carries the training fit" - INTERPRETATION of a measurement (the rank-2K cut drops TRAINING accuracy

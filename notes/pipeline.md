@@ -1778,3 +1778,16 @@ DESCRIPTIVE, no pass marks (Rhea: "proposal good").
   and stops unless IDENTICAL). Verification (not a result): with the seed-0 column, the summary's counting reproduces the
   recorded "recipe sooner than random" for n = 111 + 115 (6/6 + 6/6 = 12/12). Report Figure 2's switch to the per-base
   mean (decided above) is made in src/figs_report.py after the runs. Start after run_v57r.sh ends.
+
+## Dec 6: check of the outline sentence "lam_max tracks the loss level" (POST HOC: the sentence came from reading rule 42's EXPLORATORY table), fixed BEFORE computing. Decision by Rhea ("Rank correlation, no bar"), wording by Claude
+- Data: the lam_max and training-loss values rule 42 cached at every checkpoint it measured (runs/<run>/sharpness.npz;
+  24 runs: 6 old bases + their ct15b f0.5 we_four / we_four_rand0 / restart continuations). Nothing recomputed.
+- Measure: per run, Spearman rank correlation rho between lam_max and training loss across its cached checkpoints (average
+  ranks for ties), with the number of checkpoints. No bar: the sentence is rewritten to state the rho values.
+- Code: src/lam_loss_check.py -> notes/lam_loss_check.md (numpy only).
+- Dec 6: src/lam_loss_check.py run (VM on Rhea's Mac, numpy) -> notes/lam_loss_check.md, 24 runs. Rank code checked on known cases (+1, -1, ties). blog_outline.md section 9 line updated from CHECK to SOURCED (archive notes/archive/blog_outline_pre_dec6.md).
+- Dec 6 walkthrough, automated pass: scripts/doc_audit.py compares the output files each src/*.py docstring names with the
+  paths in its code (prints only, changes nothing). 40 files flagged; all but one are references to files the script reads
+  (pipeline.md, key_check.md, recipe_calib.md) or paths built at run time (f-strings, env vars). One docstring fix:
+  src/open_search_rsa.py "figures/...png" -> "figures/open_search_rsa_explore.png" (scripts/ast_same.py: SAME).
+  Note: the Dec 4 bibliography edits were not in commit ca3bcdf (its git add listed blog/_posts, not blog/assets).
