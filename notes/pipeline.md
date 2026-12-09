@@ -1960,3 +1960,11 @@ scripts/blog_widgets.py (widgets).
   build_transfer) reads the first table of notes/v_prand.md (recipe, shared seed-0 random, no edit); the per-base random
   draws stay "not run". Open oddity for Rhea: v_prand.md row "width 512 | s7_tmem" has T no edit = 0.
   (oddity explained from notes/v44_rule44_width.md: for width 512, seed 7, the tmem trigger fired at step 5400 = 1.17 of that base's grok step 4600, i.e. after the base had grokked, so the no-edit run starts at clean accuracy >= 0.95 and T = 0.)
+- Dec 9: blog post restructured (structure only; Rhea approved the section list and chose to open the post with the
+  path views). blog/_posts/2026-04-27-rank-cuts-grokking.md now follows notes/blog_outline.md plus the Dec 4-9 parts:
+  14 top-level sections, a [TODO] under each heading pointing to its outline section and notes files; her existing
+  bullets, equations and the Future work notes are kept; title and description left for her (YAML comment). Five widgets
+  embedded (answertable, rankcut, wefourier, transfer; pathplane3d linked). Previous version:
+  notes/archive/blog_post_pre_dec9.md. Post figures refreshed from figures/ (12 files in blog/assets/img/...); the five
+  Nov 15-17 copies moved to blog/_stale_figures/*_nov17_copy.png. One table of numbers was placed in the post (trained-
+  model ablation, copied from ablate57.md / ablate57r.md / ablate57n.md) and is marked for Rhea to check.
