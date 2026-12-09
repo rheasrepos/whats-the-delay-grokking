@@ -12,6 +12,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
 rows = []
 for d in sorted(glob.glob("runs/zp113_f03_*")) + sorted(glob.glob("runs/zp97_f03_*")):
     if not os.path.exists(f"{d}/neuron_q3.npz"):
@@ -47,12 +51,14 @@ for j, r in enumerate(rows):
     )
 ax.set_xticks(x)
 ax.set_xticklabels([r[0] for r in rows], rotation=45, ha="right", fontsize=8)
-ax.set_ylabel("rest share (non-circuit share of MLP logit signal)")
+ax.set_ylabel("rest share of the MLP logit signal (0-1)")
+ax.set_xlabel("base run")
 ax.set_ylim(0, 1)
 ax.legend(frameon=False, fontsize=8)
 npass = sum(r[2] <= (r[1] + r[3]) / 2 for r in rows)
-ax.set_title(f"Rule 15: the cut reaches the halfway mark in {npass} of {len(rows)} runs", fontsize=10)
-fig.tight_layout()
+header(fig, "Rest share (non-circuit share of the MLP logit signal) vs base run: uncut at 0.8 of the grok, after the rank-2K cut, end of training",
+       f"One column per base run; the dotted mark is halfway from the uncut value to the end-of-training value. The cut reaches it in "
+       f"{npass} of {len(rows)} runs. Pre-registered (rule 15).")
 fig.savefig("figures/checkin_rule15.png", dpi=200)
 plt.close(fig)
 
@@ -71,8 +77,8 @@ for j, (f, c) in enumerate(order):
     v = np.array([r[c] - r["restart"] for (b, ff), r in sorted(cells.items()) if ff == f and c in r and "restart" in r])
     wd3 = np.array(["wd3" in b for (b, ff), r in sorted(cells.items()) if ff == f and c in r and "restart" in r])
     jit = np.linspace(-0.18, 0.18, len(v))
-    ax.scatter(j + jit[~wd3], v[~wd3], c="tab:blue", s=40, label="wd 1" if j == 0 else None, zorder=3)
-    ax.scatter(j + jit[wd3], v[wd3], c="tab:orange", s=40, marker="s", label="wd 3" if j == 0 else None, zorder=3)
+    ax.scatter(j + jit[~wd3], v[~wd3], c="tab:blue", s=40, label="weight decay 1" if j == 0 else None, zorder=3)
+    ax.scatter(j + jit[wd3], v[wd3], c="tab:orange", s=40, marker="s", label="weight decay 3" if j == 0 else None, zorder=3)
     ax.plot([j - 0.3, j + 0.3], [np.nanmedian(v)] * 2, c="black", lw=1.5)
     ax.text(j, ax.get_ylim()[1], "", ha="center")
     ax.annotate(f"{int((v < 0).sum())}/{len(v)}", (j, 420), ha="center", fontsize=9)
@@ -80,12 +86,12 @@ ax.axhline(0, c="gray", ls="--", lw=1)
 ax.set_ylim(-2000, 600)
 ax.set_xticks(range(len(order)))
 ax.set_xticklabels([f"start {f} t_gen\n{names[c]}" for f, c in order], fontsize=8)
-ax.set_ylabel("cut minus restart: clean grok step")
+ax.set_ylabel("clean grok step, cut minus restart (training steps)")
+ax.set_xlabel("start of continued training and what was cut")
 ax.legend(frameon=False, fontsize=8, loc="lower left")
-ax.set_title(
-    "Rule 16: steps saved by cutting before continuing training (below 0 = cut groks sooner; bar = median)", fontsize=10
-)
-fig.tight_layout()
+header(fig, "Steps saved by a rank cut before continued training vs start point and what was cut",
+       "One dot per base run (weight decay 1 and 3); below 0 = the cut run groks sooner than the uncut restart; bar = median; n/6 = runs below 0. "
+       "Pre-registered (rule 16). Not shown: a random subspace of the same rank and norm gives the same speedup (rule 18, notes/v14_norm_control.md).")
 fig.savefig("figures/checkin_rule16.png", dpi=200)
 plt.close(fig)
 print("wrote figures/checkin_rule15.png and figures/checkin_rule16.png")

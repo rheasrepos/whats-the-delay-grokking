@@ -282,11 +282,15 @@ for c_idx, title in enumerate(col_titles):
     axes[0, c_idx].set_title(title, fontsize=10.2, fontweight="bold", pad=10)
 
 fig.suptitle(
-    "Film Strip Across Training & Cuts — zp113_f03_tf_s0 (p=113, wd=1, K=4, keys=[5, 18, 27, 48])",
+    "Embeddings, attention spectra, MLP neurons, logit surface and unembedding vs training time and rank cut, run zp113_f03_tf_s0",
     fontsize=13,
     fontweight="bold",
     y=0.992,
+    x=0.01,
+    ha="left",
 )
+fig.text(0.01, 0.972, "One row per checkpoint or cut (labels at left, with clean test accuracy); one column per part of the model (titles at top). "
+         "p = 113, weight decay 1, K = 4 key frequencies [5, 18, 27, 48]. Descriptive.", fontsize=9, color="gray", ha="left")
 plt.subplots_adjust(left=0.175, right=0.985, top=0.935, bottom=0.035)
 plt.savefig(OUT_PNG, dpi=180)
 print(f"Saved {OUT_PNG}")

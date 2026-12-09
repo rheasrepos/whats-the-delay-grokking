@@ -10,7 +10,7 @@ Spike definition (fixed before looking at any real output):
   spike    = a local maximum of rate(t) that is at least 3 x the median rate of that measure in that run.
   Times are fractions of the clean grok step t_gen (1.0 = the grok). 'Near the grok' = within 0.9 to 1.1.
 Reported per measure: number of spikes per run, time of the largest spike, and in how many runs the largest spike
-is near the grok. The figure is a raster: one row per measure, one tick per spike, colour = run, x = time / t_gen.
+is near the grok. The figure is a raster: one row per measure, one tick per spike, color = run, x = time / t_gen.
 POST_MEM=1 (added Nov 17 AFTER seeing the explore output; logged in notes/pipeline.md): only spikes after 1.5 x t_mem
 count, so the memorization phase at the start of training is ignored. Output names end in _postmem.
 Windows (Nov 17, Rhea's decision for the hold-out rule): PRIMARY = the largest spike lands within NCK = 2 checkpoints
@@ -26,6 +26,10 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
 
 EXPLORE = [
     "runs/zp113_f03_tf_s0",
@@ -175,11 +179,13 @@ ax.axvline(1.0, color="gray", ls="--", lw=0.8)
 ax.set_yticks(range(len(order)))
 ax.set_yticklabels(order, fontsize=6)
 ax.set_xlim(0, XMAX)
-ax.set_xlabel("step / clean grok step (1.0 = grok)")
+ax.set_xlabel("training step / clean grok step (1.0 = the grok, dashed)")
+ax.set_ylabel("measure")
 ax.invert_yaxis()
-ax.set_title(f"Spikes in every measure ({tag} runs). Tick size = spike height", fontsize=9)
 ax.legend(fontsize=6, loc="lower right", frameon=False)
-fig.tight_layout()
+header(fig, f"When each saved measure spikes vs training time ({tag} runs)",
+       "One row per measure, one color per run; each tick is a spike (a local maximum of the measure's speed of change >= 3x its median rate), "
+       "tick size = spike height. Exploratory; measure names are defined in notes/measure_names.md.")
 os.makedirs("figures", exist_ok=True)
 fig.savefig(f"figures/open_search_spikes_{tag}.png", dpi=200)
 print("wrote figure")

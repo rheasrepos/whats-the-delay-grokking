@@ -21,6 +21,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
 EXPLORE = [
     "runs/zp113_f03_tf_s0",
     "runs/zp113_f03_tf_s1",
@@ -143,9 +147,9 @@ for ax, M, lab in zip(axs, (A, B), (la, lb)):
     ax.set_yticks(range(len(names)))
     ax.set_yticklabels(names, fontsize=7)
 fig.colorbar(im, ax=axs, shrink=0.8, label="correlation of speed-of-change curves")
-fig.suptitle(
-    f"Which measures change at the same moments? Spearman r between panels = {r:.2f} (p = {p:.4f})", fontsize=10
-)
+header(fig, "Correlation between measures' speed-of-change curves, measure vs measure, for two groups of runs",
+       f"Each cell: correlation of when two measures change fastest over training (+1 = same moments). Spearman r between the two panels = {r:.2f} "
+       f"(p = {p:.4f}). Exploratory; definitions in the script docstring.")
 os.makedirs("figures", exist_ok=True)
 fig.savefig(f"figures/open_search_rsa_{tag}.png", dpi=180, bbox_inches="tight")
 print("wrote figure")

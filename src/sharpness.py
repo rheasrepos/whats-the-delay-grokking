@@ -299,9 +299,11 @@ if not A.smoke:
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from figstyle import header
 
     fig, axs = plt.subplots(1, 3, figsize=(16, 4.4))
     col = {"we_four": "C3", "we_four_rand0": "C1", "restart": "C0"}
+    nice = {"we_four": "W_E Fourier projection", "we_four_rand0": "random token projection (same size, norm)", "restart": "no edit (restart)"}
     for k, T in traces.items():
         if len(k) == 2 and T:
             axs[0].plot(
@@ -311,24 +313,28 @@ if not A.smoke:
                 color=col[k[1]],
                 alpha=0.6,
                 lw=1,
-                label=k[1] if k[0] == BASES[0] else None,
+                label=nice[k[1]] if k[0] == BASES[0] else None,
             )
         if len(k) == 3:
-            axs[2].plot(T[:, 0], T[:, 1], color=col[k[1]], alpha=0.6, lw=1, label=k[1] if k[0] == BASES[0] else None)
+            axs[2].plot(T[:, 0], T[:, 1], color=col[k[1]], alpha=0.6, lw=1, label=nice[k[1]] if k[0] == BASES[0] else None)
     for b, T in base_tr.items():
         MB = np.load(f"runs/{b}/metrics.npz")
         g = ev(MB, "test_acc", 0.99, 0) or 1
         axs[1].plot([s / g for s, _ in T], [r["lam_max"] for _, r in T], lw=1, alpha=0.7, label=b)
-    axs[0].set(yscale="log", xlabel="steps after the cut", title="lam_max after the cut (exploratory trace)")
-    axs[1].set(yscale="log", xlabel="step / all-pairs grok step", title="lam_max along the base runs (exploratory)")
+    axs[0].set(yscale="log", xlabel="training steps after the edit", ylabel="top Hessian eigenvalue of the training loss (log scale)",
+               title="sharpness vs steps after the edit (exploratory trace)")
+    axs[1].set(yscale="log", xlabel="training step / all-pairs grok step (1 = the grok, dashed)", ylabel="top Hessian eigenvalue (log scale)",
+               title="sharpness vs training time along the base runs (exploratory)")
     axs[1].axvline(1, color="k", ls="--", lw=0.8)
     axs[2].set(
-        xlabel="alpha (0 = base endpoint, 1 = continuation endpoint)",
-        ylabel="train loss",
-        title="straight line between endpoints",
+        xlabel="position on the straight line (0 = base run's end, 1 = continuation's end)",
+        ylabel="training loss",
+        title="training loss vs position on the straight line between the two ends",
     )
     for ax in axs:
         ax.legend(fontsize=6)
+    header(fig, "Sharpness (top Hessian eigenvalue of the training loss) after the W_E edit and along training, and the straight-line loss between ends",
+           "Old seeds 0-2, start 0.5. The pre-registered sharpness test (rule 42) is read at matched events in notes/sharpness.md; these traces are exploratory.")
     os.makedirs("figures", exist_ok=True)
     fig.savefig("figures/sharpness.png", dpi=160, bbox_inches="tight")
     print("wrote figure")

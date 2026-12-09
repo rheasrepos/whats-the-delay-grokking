@@ -13,7 +13,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
 from versions import require_one_laser_version
 
 EXAMPLE = os.environ.get("EXAMPLE", "zp113_f03_tf_s2")
@@ -94,7 +96,7 @@ if ex:
     a0.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
     a0.set_ylabel("how far the measure has moved\n(0% = plateau value, 100% = end-of-training value)", fontsize=9)
     a0.set_xlabel("training time as a fraction of the grok step (1.0 = the grok)", fontsize=9)
-    a0.set_title(f"One run as an example ({ex[0]})", fontsize=10)
+    a0.set_title(f"progress of each measure vs training time, one run as an example ({ex[0]})", fontsize=10)
     a0.legend(frameon=False, fontsize=7.5, loc="upper left", bbox_to_anchor=(0.0, 0.86))
 seen = set()
 n = len(tags)
@@ -127,12 +129,11 @@ a1.set_yticks(range(len(order)))
 a1.set_yticklabels([NAMES[k] for k in order[::-1]], fontsize=9)
 a1.grid(axis="x", alpha=0.3)
 a1.set_xlabel("training time as a fraction of the grok step (1.0 = the grok)", fontsize=9)
-a1.set_title(
-    "All 12 runs: bar = from start (10%) to finish (90%) of each measure's change, tick = halfway", fontsize=10
-)
+a1.set_title("transition window of each measure vs training time, all 12 runs", fontsize=10)
 a1.legend(frameon=False, fontsize=8, loc="lower right")
 a1.text(1.02, len(order) - 0.5, "start / half / finish", transform=a1.get_yaxis_transform(), fontsize=8, color="gray")
-fig.tight_layout()
+header(fig, "When each measure changes: progress (left) and transition windows (right) vs training time as a fraction of the grok step",
+       "Right: one bar per run and measure from 10% to 90% of the measure's change, tick = halfway; dashed = the grok. Descriptive (transition windows).")
 fig.savefig("figures/transition_windows.png", dpi=200)
 out = [
     "# Transition windows (src/transition_fig.py) -- EXPLORATORY, outside rules 1-17",

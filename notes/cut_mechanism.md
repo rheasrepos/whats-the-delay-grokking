@@ -1,6 +1,6 @@
 # Cut mechanism (src/cut_mechanism.py) -- EXPLORATORY, defined after seeing results; not a pre-registered test
 
-Runs: 12 (neuron-level key set; wd0.3_s2 excluded as in rule 4).
+Runs: 12 (neuron-level key set; runs excluded by rule 4 are left out).
 
 ## A. Gain vs log(||C||/||M||), controlling for time
 

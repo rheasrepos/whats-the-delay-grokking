@@ -27,7 +27,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
 from open_search import freq_share_1d
 
 INF = float("inf")
@@ -161,11 +163,13 @@ for ax, grp in zip(axs, ("EXPLORE", "HELD-OUT")):
         S = [r for r in R if r["cond"] == c and r["T"] < INF]
         ax.scatter([r["four"] for r in S], [r["T"] for r in S], s=14, label=c, color=plt.cm.tab20(i % 20))
     ax.set_yscale("log")
-    ax.set_xlabel("four/w_e right after the intervention")
-    ax.set_title(grp)
+    ax.set_xlabel("Fourier concentration of W_E right after the intervention (share of energy in its top 5 frequencies)")
+    ax.set_title(f"{grp.lower()} runs", fontsize=10)
     if R:
         ax.legend(fontsize=6, ncol=2)
-axs[0].set_ylabel("steps from intervention to clean grok")
+axs[0].set_ylabel("training steps from the intervention to clean accuracy >= 0.95 (log scale)")
+header(fig, "Steps to the clean grok vs Fourier concentration of W_E right after the intervention, by condition",
+       "One dot per run; conditions in the legend (code names as in notes/we_stat_vs_T.md). Exploratory (rule 33a), no pass mark.")
 os.makedirs("figures", exist_ok=True)
 fig.savefig("figures/we_stat_vs_T.png", dpi=160, bbox_inches="tight")
 print("wrote figure")

@@ -26,6 +26,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from model import make_model_from_config
 
 EXPLORE = [
@@ -152,10 +155,12 @@ for ax, (grp, names) in zip(axs, (("explore", EXPLORE), ("held-out", HOLD))):
         ax.plot(r["step"] / float(r["t_gen"]), r["R"], label=b)
     ax.axvline(1, color="k", lw=0.8, ls="--")
     ax.set_xlim(0, 1.6)
-    ax.set_xlabel("step / clean grok step")
-    ax.set_title(grp)
+    ax.set_xlabel("training step / clean grok step (1 = the grok, dashed)")
+    ax.set_title(f"{grp} runs", fontsize=10)
     ax.legend(fontsize=6)
-axs[0].set_ylabel("R (mean squared neuron correlation)")
+axs[0].set_ylabel("neuron redundancy R (mean squared correlation between MLP neurons)")
+header(fig, "Neuron redundancy R vs training time, explore and held-out base runs",
+       "One line per run; R = mean squared correlation between MLP neuron activations over the input grid. Pre-registered (rule 26): R was predicted to fall at the grok.")
 os.makedirs("figures", exist_ok=True)
 fig.savefig("figures/barlow_r.png", dpi=160, bbox_inches="tight")
 print("wrote figure")

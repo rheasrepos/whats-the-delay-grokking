@@ -13,7 +13,8 @@ old name (older notes refer to it); the redraw from the same script, unchanged, 
 | `open_search_spikes_explore.png`, `notes/open_search_spikes_explore.md` (Nov 17, 06:56) | `open_search_spikes_explore_dec2.png`, `notes/open_search_spikes_explore_dec2.md` | Drawn before the same day's extension of `src/open_search_spikes.py` (extra measures from `open_search_extra.npz`, the 2-checkpoint window). The `_postmem` and hold-out versions were drawn with the extended code and match it. |
 
 The `_dec2` copies were drawn on Dec 2 by `python scripts/check_figures.py --fast` (numpy-only writers, run in the
-device VM; matplotlib 3.10.9), then copied here. No new analysis or metric.
+device VM; matplotlib 3.10.9), then copied here. No new analysis or metric. Dec 6: the `_dec2` copies were redrawn with the
+restyled scripts (labels only; `scripts/redraw_figs.py`); the dated originals are untouched.
 
 ## Figure style (Rhea, Dec 4; applies to every figure script)
 - Training time (steps, or steps as a fraction of the grok step) goes on the x-axis, increasing left to right, whenever
@@ -25,3 +26,5 @@ device VM; matplotlib 3.10.9), then copied here. No new analysis or metric.
 - Axis labels give the unit and the scale when it is not linear ("(log scale)").
 - Legends use plain words, not code names (e.g. "W_E Fourier projection", not "we_four").
 - Every label change is checked with scripts/fig_data_check.py: the plotted data must be identical to git HEAD.
+- Implementation: `src/figstyle.py` `header(fig, title, subtitle)`; restyle checked with `scripts/fig_data_check.py` (runs the
+  script) or, for scripts too slow to re-run, `scripts/text_only_check.py` (static). Dec 6 status in `notes/pipeline.md`.

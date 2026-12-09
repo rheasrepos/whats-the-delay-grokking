@@ -218,18 +218,22 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
 fig, ax = plt.subplots(figsize=(6.5, 4))
 for b, (xs, ys) in curves.items():
     ax.plot(xs, ys, label=b.replace("zp113_f03_L2_", ""), lw=1.2)
 ax.axvline(1, color="gray", ls=":")
 ax.axhline(1, color="gray", lw=0.6)
 ax.set(
-    xlabel="training step / clean grok step",
-    ylabel="share(2K) / random share",
+    xlabel="training step / clean grok step (1 = the grok, dotted)",
+    ylabel="share of block-1 input variance in the J-lens span,\nrelative to a random span of the same size (log scale)",
     yscale="log",
-    title="J-lens span share of the block-1 input (2-layer bases)",
 )
 ax.legend(fontsize=7)
+header(fig, "J-lens span share of the block-1 input, relative to random, vs training time (2-layer base runs)",
+       "One line per 2-layer base run; 1 = no more than a random subspace of the same size. Exploratory (rule 48).")
 os.makedirs("figures", exist_ok=True)
 fig.savefig("figures/jlens48.png", dpi=160, bbox_inches="tight")
 print("wrote notes/jlens48.md and figures/jlens48.png")

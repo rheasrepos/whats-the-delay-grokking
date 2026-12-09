@@ -35,6 +35,7 @@ toc:
       - name: Which early signal needs no hindsight?
       - name: Robustness
   - name: Limitations
+  - name: Future work
   - name: Conclusion
 ---
 
@@ -133,6 +134,21 @@ $$
 
 [TODO: seeds per setting, one continuation per cell, 100-step evaluation grid, run-to-run drift on MPS, rank 2K uses the reference checkpoint.]
 <!-- STALE (Dec 3, Claude): later rules use 10-step evaluation, not only the 100-step grid. -->
+
+## Future work
+
+[TODO: Rhea writes this section from the notes below.]
+<!-- FUTURE WORK NOTES (Dec 7; Rhea's list, pasted as she gave it; working notes, not post text).
+Before publishing: the review version is anonymous, so the Honors ML project can be mentioned only without
+identifying it, or left out until camera-ready; any mention needs the disclosure line used in both READMEs.
+Candidate citations (verified Dec 7): hoogland2024stagewise (developmental interpretability, LLC stages),
+hu2025unlearning (relearning brings back unlearned knowledge).
+
+* Timing an intervention to test a stage. Dev interp mostly detects stages by observation. Your SDL edits at 0.25, 0.5 and 0.8 of the plateau ask whether the time of an intervention changes its effect. Your data: T after the edit stays at 130–610 steps whenever you edit, while the restart's T shrinks steadily (rule 32's secondary result, 6 of 6). Whether that means the plateau isn't a series of required stages for this mechanism is your interpretation.
+* Validating a signal by intervening. Honors has a signal (the defect leads in transformers). SDL has interventions. The dev-interp move is: does an intervention that ends the plateau also move the signal right away? That would test whether the signal tracks the mechanism or just correlates with time. It's a future-work idea, not something to run now.
+* Structure coming back. SDL rule 47b (about half the frequencies return after the 0.8 edit) and the Honors un-grokking runs both show that removed structure can return. That's a dev-interp point about how stable stages are, and it links to the unlearning literature from before.
+* Signals that need no hindsight. SDL has a section on early signals that don't need hindsight, and the Honors defect is computed online from outputs only. Detecting a stage without hindsight is an open problem dev interp cares about.
+-->
 
 ## Conclusion
 

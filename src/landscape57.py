@@ -26,6 +26,8 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from model import make_model_from_config
+from figstyle import header
+from matplotlib.lines import Line2D
 from r57_common import (BASES, STARTS, CONDS, TS, ckpts, data, sd, first, bezier, curve_params, barrier, ranking,
                         def_b_K, keys_b, token_basis, share_in, four_we, neuron_key_share, evaluate)
 
@@ -127,13 +129,16 @@ def part_A():
             axs[1].plot(R[:, 0], R[:, 3], ls, color=col, lw=0.8, alpha=0.6)
             axs[2].plot(R[:, 0], R[:, 4], ls, color=col, lw=0.8, alpha=0.6)
     axs[0].set(yscale="symlog", ylabel="training loss (cross-entropy, symlog scale)", title="Training loss vs position on the path")
-    axs[1].set(ylabel="four/w_e (share of W_E's non-constant Fourier energy in top 5 frequencies)", title="Fourier share of W_E vs position on the path")
+    axs[1].set(ylabel="Fourier concentration of W_E\n(share of non-constant energy in its top 5 frequencies)", title="Fourier concentration of W_E vs position on the path")
     axs[2].set(ylabel="neuron-level key count K (definition B)", title="Circuit size K vs position on the path")
     for a in axs:
-        a.set_xlabel("position t on the path (0 = base checkpoint, 1 = continuation's last checkpoint)")
-    fig.suptitle("Rule 57A (descriptive): along each path between a base solution and a continuation's solution. Solid = optimised curve, "
-                 "dotted = straight line; red = W_E-projected continuations, blue = no-edit restarts", x=0.01, ha="left", fontsize=10)
-    fig.tight_layout()
+        a.set_xlabel("position on the path (0 = base run's end, 1 = continuation's end)")
+    axs[2].legend(handles=[Line2D([], [], ls=ls, color=c, lw=0.8) for c in ("C3", "C0") for ls in ("-", ":")],
+                  labels=["W_E Fourier edit continuation, fitted curve", "W_E Fourier edit continuation, straight line",
+                          "no edit (restart), fitted curve", "no edit (restart), straight line"], fontsize=7, frameon=False)  # proxies, not drawn
+    header(fig, "Training loss, Fourier concentration of W_E and circuit size K vs position on the path between a base run's end and a continuation's end",
+           "36 paths (fresh seeds, three starts, edited and restart continuations); each drawn as the fitted low-loss curve (solid) and the straight line (dotted). "
+           "Descriptive; the curve fits reproduce notes/bezier51.md.")
     os.makedirs("figures", exist_ok=True)
     fig.savefig("figures/landscape57A.png", dpi=160, bbox_inches="tight")
     print("wrote notes/landscape57A.md, figures/landscape57A.png")
@@ -259,10 +264,9 @@ def part_D(b="zp113_f03_tf_s3", f=0.5, n=41):
     axs[0].set_title("Training loss (log10) vs position on the plane")
     axs[1].set_title("Clean test error vs position on the plane")
     axs[1].legend(fontsize=7, loc="upper right", framealpha=1)
-    fig.suptitle(f"Rule 57D (descriptive): loss surface on the plane through {b}'s step-{t0} checkpoint, its last checkpoint, and the "
-                 "W_E-projected start (W_E token rows projected onto their top-K Fourier frequencies; nothing else changed)",
-                 x=0.01, ha="left", fontsize=9.5)
-    fig.tight_layout()
+    header(fig, "Training loss and clean test error vs position on one plane through the edit-step checkpoint, the base run's end and the edited start",
+           f"Base run {b}, edit at step {t0}. Edited start = W_E token rows projected onto their top-K Fourier frequencies, nothing else changed. "
+           "Points off the plane are shown at their projection; notes/landscape57D.md gives each point's off-plane share. Descriptive.")
     os.makedirs("figures", exist_ok=True)
     fig.savefig("figures/landscape57D.png", dpi=160, bbox_inches="tight")
     print("\n".join(out))

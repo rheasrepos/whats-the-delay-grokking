@@ -19,6 +19,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
 EXPLORE = [
     "zp113_f03_tf_s0",
     "zp113_f03_tf_s1",
@@ -130,8 +133,10 @@ for ax, k in zip(axs, ("w_e", "w_u")):
     ax.axvline(1, color="k", ls="--", lw=0.8)
     ax.axhline(0.5, color="gray", ls=":", lw=0.8)
     ax.set_xlim(0, 2.2)
-    ax.set_title(f"{k.upper()}: overlap of SVD top-(2K+1) with the circuit subspace", fontsize=9)
-    ax.set_xlabel("step / clean grok step")
-axs[0].set_ylabel("overlap (blue explore, red held-out)")
+    ax.set_title(f"{k.upper()}: overlap of the SVD top-(2K+1) subspace with the circuit subspace vs training time", fontsize=9)
+    ax.set_xlabel("training step / clean grok step (1 = the grok, dashed)")
+axs[0].set_ylabel("subspace overlap (0-1; blue = explore runs, red = held-out runs)")
+header(fig, "Overlap of each matrix's top singular subspace with the circuit's subspace vs training time, W_E and W_U",
+       "One line per base run; dotted = 0.5, the pre-registered threshold (rule 33c: predicted below 0.5 before the grok and above it after).")
 fig.savefig("figures/laser_timing.png", dpi=160, bbox_inches="tight")
 print("wrote figure")

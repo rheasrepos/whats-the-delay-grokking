@@ -28,7 +28,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+from matplotlib.lines import Line2D
 from model import make_model_from_config
 
 torch.set_default_dtype(torch.float64)
@@ -192,18 +195,22 @@ axs[0].axhline(0.5, color="gray", ls=":")
 axs[0].axvline(2 / 3, color="gray", ls=":")
 axs[0].set_yscale("symlog", linthresh=0.01)
 axs[0].set(
-    xlabel="key-frequency overlap of the two ends",
-    ylabel="loss barrier on the straight line",
-    title="edited lines (red = follows prediction)",
+    xlabel="key-frequency overlap of the two ends (share of the base's keys kept; dotted = 2/3)",
+    ylabel="loss barrier on the straight line (symlog scale; dotted = 0.5)",
+    title="straight-line loss barrier vs key overlap, edited lines (red = follows the prediction)",
 )
 for (b, f, c), L in lines_.items():
     axs[1].plot(L[:, 0], L[:, 1], color="C3" if c == "we_four" else "C0", alpha=0.5, lw=1)
 axs[1].set(
-    xlabel="alpha (0 = base, 1 = continuation)",
-    ylabel="train loss",
+    xlabel="position on the straight line (0 = base run's end, 1 = continuation's end)",
+    ylabel="training loss (symlog scale)",
     yscale="symlog",
-    title="all lines (red we_four, blue restart)",
+    title="training loss vs position on the line, all lines",
 )
+axs[1].legend(handles=[Line2D([], [], color="C3", lw=1), Line2D([], [], color="C0", lw=1)],
+              labels=["W_E Fourier edit continuation", "no edit (restart) continuation"], fontsize=8, frameon=False)  # legend proxies, not drawn
+header(fig, "Straight-line mode connectivity: loss barrier vs key-frequency overlap, and loss along each line (fresh seeds, three starts)",
+       "Pre-registered (rule 43): a high barrier was predicted when the two ends share few key frequencies.")
 os.makedirs("figures", exist_ok=True)
 fig.savefig("figures/mode_conn.png", dpi=160, bbox_inches="tight")
 print("wrote notes/mode_conn.md and figure")

@@ -21,6 +21,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
 INF = float("inf")
 B6 = [f"zp113_f03_tf_s{s}" for s in (0, 1, 2)] + [f"zp113_f03_wd3_s{s}" for s in (0, 1, 2)]
 out = [
@@ -221,10 +225,11 @@ lim = [30, 10000]
 ax.plot(lim, lim, "k--", lw=0.8)
 ax.set_xscale("log")
 ax.set_yscale("log")
-ax.set_xlabel("steps after the cut until train acc >= 0.95")
-ax.set_ylabel("steps until clean test acc >= 0.95")
+ax.set_xlabel("training steps from the edit until training accuracy >= 0.95 (log scale)")
+ax.set_ylabel("training steps from the edit until clean test accuracy >= 0.95 (log scale)")
 ax.legend(fontsize=7)
-ax.set_title("After the edit: re-memorise first, then generalise (above the dashed line)", fontsize=9)
+header(fig, "Steps to generalise vs steps to re-memorise after the W_E Fourier edit, per edited run",
+       "One dot per edited run (sets in the legend); above the dashed line = training accuracy recovers before clean test accuracy. Post hoc check.")
 os.makedirs("figures", exist_ok=True)
 fig.savefig("figures/remem_then_generalize.png", dpi=160, bbox_inches="tight")
 out.append("")

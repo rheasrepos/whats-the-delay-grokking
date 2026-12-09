@@ -23,7 +23,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+from matplotlib.lines import Line2D
 from model import make_model_from_config
 
 torch.set_default_dtype(torch.float64)
@@ -202,11 +205,15 @@ for (b, f, c), (Ls, Lc) in curves.items():
     axs[0 if lowv else 1].plot(Lc[:, 0], Lc[:, 1], color="C3", lw=1.2)
 for a, ttl in zip(axs, ("edited lines, low key overlap", "edited lines, high key overlap")):
     a.set(
-        xlabel="t (0 = base, 1 = continuation)",
-        ylabel="train loss",
+        xlabel="position along the path (0 = base run's end, 1 = edited continuation's end)",
+        ylabel="training loss (symlog scale)",
         yscale="symlog",
-        title=ttl + " (grey straight, red curve)",
+        title="training loss vs position: " + ttl,
     )
+    a.legend(handles=[Line2D([], [], color="0.6", lw=1), Line2D([], [], color="C3", lw=1.2)],
+             labels=["straight line", "fitted quadratic Bezier curve"], fontsize=8, frameon=False)  # legend proxies, not drawn
+header(fig, "Training loss along the straight line and along a fitted low-loss curve between a base run's end and its edited continuation's end",
+       "One pair of paths per edited line (fresh seeds, three starts). Left: ends share <= 2/3 of their key frequencies; right: more. Descriptive (rule 51).")
 os.makedirs("figures", exist_ok=True)
 fig.savefig("figures/bezier51.png", dpi=160, bbox_inches="tight")
 print("wrote notes/bezier51.md and figure")

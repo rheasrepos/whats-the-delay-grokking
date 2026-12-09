@@ -14,7 +14,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
 from versions import require_one_laser_version
 
 dirs = sorted(glob.glob("runs/zp113_f03_*")) + sorted(glob.glob("runs/zp97_f03_*"))
@@ -26,6 +28,8 @@ COL = {
     "circuit fraction": "tab:blue",
     "erank(W_L)": "tab:purple",
 }
+NICE = {"clean acc": "clean test accuracy", "rest share": "rest share (non-circuit signal)", "overlap(2K)": "overlap of top-2K directions with circuit",
+        "circuit fraction": "circuit share of W_L norm", "erank(W_L)": "effective rank of W_L"}
 GRID = np.linspace(0.0, 1.5, 601)
 WIN = (GRID >= 0.3) & (GRID <= 1.0)
 dx = GRID[1] - GRID[0]
@@ -98,7 +102,7 @@ for ax, (name, tg, prog) in zip(axes.ravel(), runs):
     ax.axhline(0.5, color="gray", ls=":", lw=0.8)
     ax.set_xlim(0, 1.5)
     ax.set_ylim(-0.25, 1.3)
-    ax.set_title(f"{name}  (t_gen = {tg:.0f})", fontsize=9)
+    ax.set_title(f"{name}  (grok step t_gen = {tg:.0f})", fontsize=9)
     ax.grid(alpha=0.25)
     m = {k: mid(p) for k, p in prog.items()}
     order = " < ".join(sorted(m, key=lambda k: (np.isnan(m[k]), m[k])))
@@ -121,21 +125,24 @@ leads.append(
     + f" | {min(Sp):.2f}-{max(Sp):.2f} |"
 )
 for ax in axes[-1]:
-    ax.set_xlabel("step / t_gen (clean pairs)")
+    ax.set_xlabel("training step / grok step t_gen (1 = the clean grok)")
 for ax in axes[:, 0]:
-    ax.set_ylabel("progress (0 = plateau, 1 = end of training)")
+    ax.set_ylabel("progress of the measure\n(0 = plateau value, 1 = end of training)")
 h = [plt.Line2D([], [], color=c, lw=1.6) for c in COL.values()] + [
     plt.Rectangle((0, 0), 1, 1, color="gray", alpha=0.18)
 ]
 fig.legend(
     h,
-    list(COL) + ["spread of rest share / overlap / erank, x in 0.3-1"],
+    [NICE[k] for k in COL] + ["spread of rest share / overlap / effective rank, x in 0.3-1"],
     loc="lower center",
     ncol=3,
     frameon=False,
     fontsize=9,
 )
-fig.tight_layout(rect=(0, 0.7 / (3.3 * nrow), 1, 1))
+header(fig, "Progress of five measures from their plateau value to their final value vs training time, one panel per base run",
+       "Each line is one measure rescaled so 0 = its plateau value and 1 = its end-of-training value; dotted = halfway; dashed = the grok. "
+       "Descriptive (transition windows).", top=None)
+fig.tight_layout(rect=(0, 0.7 / (3.3 * nrow), 1, 1 - (0.19 + 0.145 + 0.04) / fig.get_size_inches()[1]))
 fig.savefig("figures/all_measures_progress.png", dpi=200)
 open("notes/progress_alignment.md", "w").write("\n".join(out + leads) + "\n")
 print("\n".join(out + leads))

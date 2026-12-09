@@ -18,6 +18,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
 # Reference categorical palette, fixed order (dataviz skill palette.md): cuts always keep the same color
 CUT_COLORS = {"w_out": "#2a78d6", "w_u": "#eb6834", "w_l": "#1baf7a", "w_in": "#eda100", "w_e": "#e87ba4"}
 CUT_LABELS = {"w_out": "W_out", "w_u": "W_U", "w_l": "W_L (product)", "w_in": "MLP input", "w_e": "embedding"}
@@ -73,30 +77,25 @@ def fig1(runs, out):
     fig, axes = plt.subplots(1, len(runs), figsize=(4.2 * len(runs), 3.2), sharey=True)
     for ax, d in zip(axes, runs):
         s = np.maximum(d["ms"], 1)
-        ax.plot(s, d["tr"], c=CUT_COLORS["w_out"], label="train")
-        ax.plot(s, d["te"], c=CUT_COLORS["w_u"], label="test (all pairs)")
+        ax.plot(s, d["tr"], c=CUT_COLORS["w_out"], label="training accuracy")
+        ax.plot(s, d["te"], c=CUT_COLORS["w_u"], label="test accuracy (all pairs)")
         if d["split"] == "tc":
             ax.plot(
                 np.maximum(d["L"]["step"], 1),
                 d["L"]["base_acc/tc"],
                 c=CUT_COLORS["w_l"],
-                label="test, swap not in train",
+                label="clean test accuracy (swap not in training)",
             )
         ax.axvline(d["t_gen"], c=INK2, ls="--", lw=1)
         ax.text(d["t_gen"], 0.5, f" grok\n step {d['t_gen']:.0f}", color=INK2, fontsize=8, va="center")
         ax.set_xscale("log")
         ax.set_title(seed_label(d))
-        ax.set_xlabel("training step")
-    axes[0].set_ylabel("accuracy")
+        ax.set_xlabel("training step (log scale)")
+    axes[0].set_ylabel("accuracy (0-1)")
     axes[0].legend(loc="center left")
-    fig.suptitle(
-        "Grokking reproduces (p = 113, 30% of pairs). The ~27% plateau is commutativity: "
-        "on pairs whose swap (b,a) was not trained, accuracy stays at chance until the grok",
-        x=0.01,
-        ha="left",
-        fontsize=10,
-    )
-    fig.tight_layout()
+    header(fig, "Training, test and clean test accuracy vs training step, p = 113 with 30% of pairs in training",
+           "One panel per seed; dashed = the grok (all-pairs test accuracy reaches 0.95). The plateau in all-pairs test accuracy before the grok is "
+           "commutativity: pairs whose swap (b, a) was trained are right, pairs whose swap was not stay at chance.")
     fig.savefig(out, dpi=200)
     plt.close(fig)
 

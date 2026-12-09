@@ -25,6 +25,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from model import make_model_from_config
 from groups import make_group
 from data import make_dataset
@@ -144,6 +147,9 @@ out += [
     "|---|---|---|---|",
 ] + lines
 open("notes/postcut_trace.md", "w").write("\n".join(out) + "\n")
+NICE_K = {"acc/clean": "clean test accuracy", "four/w_u": "Fourier concentration of W_U", "erank/w_l": "effective rank of W_L",
+          "attn_ab": "attention from '=' to the two operands", "neur/key": "key-frequency share of MLP neuron activations"}
+NICE_C = {"we_four": "W_E Fourier projection", "we_four_rand0": "random token projection (same size, norm)", "restart": "no edit (restart)"}
 fig, axs = plt.subplots(2, 3, figsize=(14, 7.5))
 for ax, k in zip(axs.ravel()[:5], ("acc/clean", "four/w_u", "erank/w_l", "attn_ab", "neur/key")):
     for (b, c), T in traces.items():
@@ -157,16 +163,20 @@ for ax, k in zip(axs.ravel()[:5], ("acc/clean", "four/w_u", "erank/w_l", "attn_a
             lw=1,
             label=c if b == BASES[0] else None,
         )
-    ax.set_title(k, fontsize=10)
-    ax.set_xlabel("steps after the cut")
-axs.ravel()[0].legend(fontsize=8)
+    ax.set_title(NICE_K.get(k, k) + " vs steps after the edit", fontsize=10)
+    ax.set_xlabel("training steps after the edit")
+    ax.set_ylabel(NICE_K.get(k, k))
+h_, l_ = axs.ravel()[0].get_legend_handles_labels()
+axs.ravel()[0].legend(h_, [NICE_C.get(l, l) for l in l_], fontsize=8)
 ax = axs.ravel()[5]
 for (b, c), L in traces.items():
     if c == "line":
         ax.plot(L[:, 0], L[:, 1], lw=1, label=b)
-ax.set_title("training loss along uncut -> cut (W_E line)", fontsize=10)
-ax.set_xlabel("alpha")
+ax.set_title("training loss along the straight line from the uncut W_E to the edited W_E", fontsize=10)
+ax.set_xlabel("position on the line (0 = uncut W_E, 1 = edited W_E)")
+ax.set_ylabel("training loss")
 ax.legend(fontsize=6)
-fig.tight_layout()
+header(fig, "Five measures vs training steps after the W_E edit, and the loss along the edit line (first 1000 steps, checkpoints every 100)",
+       "One line per base run and condition. Descriptive (rule 31).")
 fig.savefig("figures/postcut_trace.png", dpi=160)
 print("wrote notes/postcut_trace.md and figures/postcut_trace.png")

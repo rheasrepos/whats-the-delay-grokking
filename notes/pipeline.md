@@ -1656,7 +1656,7 @@ keys55) at the checkpoint named in each part.
   value at the start, i.e. held fixed. Conditions: hold_key = constant-free key-frequency subspace (2K dims; keys =
   definition B at the base's LAST checkpoint, hindsight) ; hold_rand = a random 2K-dim token-axis subspace (seed 0 per
   base) [CORRECTION Dec 5: the same seed 0 for every base, so bases with the same K share ONE random subspace
-  (tf_s3, tf_s4 and wd3_s4: K = 3, 6 directions). Not a per-base draw. Claude's design error; see the Dec 5 entry]. Compared with ct32_<base>_f0.25_restart (same start; continuations from the same checkpoint reproduce, Dec 2).
+  (tf_s3, tf_s4 and wd3_s4: K = 3, 6 directions). Not a per-base draw. Claude's design error; see the Dec 5 entry]. Compared with ct32_<base>_f0.25_restart (same start; continuations from the same checkpoint reproduce, Dec 2) [CORRECTION Dec 7: to float noise, not bitwise; see the Dec 7 entry].
   Reported: T = steps to clean accuracy >= 0.95 (and sustained, rule 55b), never-grokked counts within the budget.
   Implementation: train.py --hold_we "key:<freqs>" | "rand:<dim>:<seed>" (default off: existing behaviour unchanged,
   checked by tests/test_edits.py and a replay of one ct32 continuation).
@@ -1791,3 +1791,172 @@ DESCRIPTIVE, no pass marks (Rhea: "proposal good").
   (pipeline.md, key_check.md, recipe_calib.md) or paths built at run time (f-strings, env vars). One docstring fix:
   src/open_search_rsa.py "figures/...png" -> "figures/open_search_rsa_explore.png" (scripts/ast_same.py: SAME).
   Note: the Dec 4 bibliography edits were not in commit ca3bcdf (its git add listed blog/_posts, not blog/assets).
+- Dec 6: run_v57r.sh finished (logs/v57r.log ALL DONE, Dec 5 18:16 EST); 24/24 runs, no FAILED line, no traceback. Outputs notes/v57r_rand_draws.md, notes/ablate57r.md. Not yet read by Rhea.
+
+## Dec 6: figure restyle to the Dec 4 standard (labels only; no plotted data changed)
+- src/figstyle.py: shared header(fig, title, subtitle): left-aligned "Y vs X" title, grey one-to-three-line subtitle, then
+  tight_layout. Legend code names replaced by plain words; axis labels give units and "(log scale)"; time on x where the
+  figure is over training.
+- Restyled, 27 scripts (old versions scripts/old/<name>_pre_dec6_style.py): numpy - wd_fig, checkin_figs, dynamics_scan,
+  open_search_spikes, posthoc_checks, laser_run_fig, open_search_rsa, rule15_time_fig, midpoint_fig, progress_fig,
+  transition_fig, all_measures_fig, aligned_fig, summary_figs; torch - barlow_r, jlens48, laser_timing, postcut_trace,
+  svdirs54, we_stat_vs_T, bezier51, mode_conn, sharpness, grad57, landscape57, filmstrip_fig, spectra.
+- Checks: (1) the 14 numpy scripts: scripts/fig_data_check.py SAME for every one (run in the device VM; plotted data
+  identical to git HEAD); (2) all 27: new scripts/text_only_check.py TEXT-ONLY (syntax trees equal once strings and
+  text-setting calls are stripped; it reports DIFFERS on a deliberate data edit, checked); (3) bezier51.py and mode_conn.py:
+  every function's syntax tree identical to HEAD (r57_common.py copies bezier51's). The 13 torch scripts still need
+  fig_data_check on the Mac before their figures are redrawn: ./run_figcheck_mac.sh (stops if any is not SAME).
+  landscape57 A and B are not re-run by it (hours); text_only_check only.
+- Redrawn (numpy, device VM, scripts/redraw_figs.py: runs in the check_figures sandbox and copies PNGs in; never writes a
+  dated snapshot, replaces its _dec2 copy; never creates a figure that is not already in figures/): checkin_rule15/16,
+  dynamics_scan_dec2, open_search_rsa_explore/holdout, open_search_spikes_explore_dec2/_explore_postmem/_holdout_postmem,
+  remem_then_generalize, rule15_over_time, transition_windows, aligned_average, cut_train_km, all_measures,
+  summary_fig1_training, the 12 <run>_laser_2K (6 as _dec2). Pixel changes are text only.
+- Incident, fixed: the first redraw pass re-created three figures that had been archived as stale on Nov 17
+  (summary_fig6_wd, all_measures_progress, midpoints; their scripts still exist). Moved to figures/_to_delete/ as
+  <name>_dec6_redraw_of_archived.png; redraw_figs.py now refuses to create a figure that is not already present.
+- Tool fixes: fig_data_check.py puts src/ on the path (scripts that import siblings failed before), passes a script's
+  check_figures job arguments (summary_figs needs runs), and deletes its throw-away copies (they filled the VM disk).
+  check_figures.py JOBS gains grad57 and landscape57 D.
+- Not restyled, with reasons: figs_report.py (Rhea's Dec 4 call: left as is); laser.py (core analysis script, version-
+  checked; its 3 nanda113 diagnostic figures would need a full re-run to verify); interp.py (12 per-run figures, NOT REDRAWN
+  tier); pythia_edit.py (figure needs the Pythia downloads); measures.py (its outputs are archived); laser56.py (no figure
+  was produced: floor).
+- Dec 6: project review document written by Claude for Rhea (Claude Doc "Grokking project review: results, lineage and open
+  items": results per part with why each experiment was run, corrections, figure status, what is left, and reviewer-style
+  notes). Reviewer points that name possible NEW work, none run, none registered (Rhea decides): norm-matched control for
+  the trained-model key-zeroing ablation (the key part removes 62-76% of W_E's norm, the random part 2-7%); zeroing at the
+  0.8 start; gradient share with per-checkpoint keys (no hindsight); sign-test p-values for cited counts; an unstructured
+  noise control for cut-then-train; a figure for the hold / zeroing results.
+
+## Dec 7: reproducibility correction; reviewer follow-ups fixed BEFORE any code or run. Decisions by Rhea (Q&A with Claude), wording by Claude
+- CORRECTION (reproducibility). The Dec 3 replay (scripts/replay_check.py ct32_zp113_f03_wd3_s4_f0.5_we_four, run by Rhea
+  on the Mac) printed "DIFFERENT metrics"; Claude missed it until Rhea pasted the terminal log on Dec 7. Read-out of the two
+  metrics.npz files (device VM): T identical (140 steps); every metric within float noise (max |diff|: train loss 4.6e-6,
+  test loss 2.1e-5, clean acc 4.8e-4), first differences at evaluations 2-5. So continuations from the same checkpoint
+  reproduce to float noise, NOT bitwise; earlier "reproduce exactly" wording (Nov 18 ct15b, Dec 2) is superseded for runs
+  made with the current train.py on MPS. Cross-batch comparisons (hold / zero runs vs the ct32 restarts) carry this noise.
+- Replay gate (Rhea: "T equal + tolerance"): replay_check.py gains --tol: PASS if T (first clean acc >= 0.95 minus start)
+  is equal AND every metric differs by at most 1e-3; run_prand.sh uses it.
+- Trained-model ablation controls (57G; Rhea: all three; DESCRIPTIVE, POST HOC - the review raised them after results):
+  at each fresh base's last checkpoint, beside the existing key-zeroed and random-zeroed rows: (i) shrink: W_E token rows
+  scaled to the norm left after key-zeroing; (ii) random, norm-matched: a random token subspace (QR of a p x p Gaussian,
+  rule-47a seed 100 i + 10 s + r, r = 0-2) with its leading m columns zeroed, m = the smallest m whose removal takes at
+  least the key part's share of W_E's squared norm; (iii) top-SVD: W_E token rows' top 2K left singular directions
+  zeroed. Reported: clean accuracy, training loss, share of norm removed, m. Code src/ablate57n.py -> notes/ablate57n.md.
+- Zeroing at the 0.8 start (57F at 0.8; Rhea: key + 3 random draws; DESCRIPTIVE, POST HOC): exactly as 57F except the start
+  = each fresh base's ct32 f0.8 start (asserted equal), random draws per base with the rule-47a seeds r = 0-2 (none
+  shared). 24 runs, prefix ct57z8. Comparison: ct32_<base>_f0.8_restart. Reported as 57F: T, sustained T, never counts,
+  end keys (definition B), K, overlap with the zeroed keys, and the "Fourier circuit" label with the Kmax as fixed Dec 4
+  (bases, 0.25 restarts, 0.25 hold runs; not recomputed from 0.8 runs). Rhea's Dec 4 readings (a) and (c) apply as written.
+  Code src/zero80_plan.py, src/v57z8_summary.py.
+- P-values (Rhea: exact one-sided sign test, Holm across cited counts): the counts to test are fixed now in
+  notes/cited_counts.md (every count in the status table and blog outline, written before any p-value is computed), tested
+  against chance 1/2 in the direction the count states; Holm-adjusted across all of them. src/signtests.py ->
+  notes/signtests.md.
+- Figures (text or new descriptive figure; no new metric): rule-16 figure subtitle names the rule-18 random-subspace result;
+  measure code names get a key file notes/measure_names.md built from src/open_search.py's docstring (not retyped);
+  new src/holdzero_fig.py -> figures/holdzero.png: T per base for restart, key held, random held (3 draws), key zeroed,
+  random zeroed (3 draws), at 0.25 (and 0.8 once those runs exist), log y.
+- Run order on the Mac: run_dec7.sh (ablation controls, 24 zeroing runs at 0.8, summaries, figure), then run_prand.sh
+  (126 runs). Not added: any other start, subspace, threshold or measure.
+- Dec 7: src/signtests.py run (device VM, standard library) -> notes/signtests.md: 41 counts from notes/cited_counts.md (list written before any p-value). Holm-adjusted p < 0.05 in 3 of 41 (the three n = 12 counts: r26, r49a, r49b); no n = 6 count can pass after Holm (smallest raw p = 1/64, Holm factor up to 41). Binomial tails checked by hand: 6/6 -> 1/64, 5/6 -> 7/64, 12/12 -> 1/4096.
+- Dec 7 code (before any run): scripts/replay_check.py --tol / --compare-only (old version scripts/old/
+  replay_check_pre_dec7.py); checked on the existing Dec 3 replay: tol 1e-3 -> TOLERANCE PASS (T = 140 both), tol 1e-5
+  -> TOLERANCE FAIL (so the check is not vacuous). run_prand.sh gate uses it (old version scripts/old/run_prand_pre_dec7.sh).
+  src/ablate57n.py, src/zero80_plan.py, src/v57z8_summary.py written and tested in the cloud on the fake p = 23 base
+  (mechanics only, no result): every script runs; the key-zeroed share in ablate57n equals ablate57's (0.105);
+  norm-matched random removals >= that share; zeroed component of W_E 7e-9 at the 0.8 start and 1e-8 after training for
+  key and random. Files on the Mac md5-identical to the tested ones. src/holdzero_fig.py (numpy) run in the device VM ->
+  figures/holdzero.png (0.25 panel; its points match notes/v57_rule57E.md, v57z_rule57F.md, v57r_rand_draws.md by eye;
+  the 0.8 panel appears once the ct57z8 runs exist). notes/measure_names.md built by copying the docstrings of
+  src/open_search.py and src/open_search_extra.py. Subtitles: open_search_spikes points to it; checkin_rule16 names the
+  rule-18 random-subspace result (text_only_check TEXT-ONLY for both). run_dec7.sh chains everything, then run_prand.sh.
+- Dec 7 (registered before running; Rhea: "stage that for next"): drift check on a LONG continuation. run_dec7.sh first
+  replays ct32_zp113_f03_tf_s3_f0.25_restart (T = 21150) with replay_check.py --tol 1e-3 -> logs/replay_long.log.
+  Reading fixed now: if T matches or moves by tens of steps, float noise does not affect any claim; if it moves by
+  hundreds, comparisons whose T differ by less than that move are reported as ties, not orderings. Descriptive; it does
+  not gate the later runs.
+
+## Dec 8: path-plane loss surface and four circuit-free views of training (POST HOC, DESCRIPTIVE; decisions by Rhea (Q&A with Claude), wording by Claude)
+
+Written before any code for them exists or runs. Breaks the Dec 3 experiment freeze by Rhea's decision (Dec 8): analysis of
+saved checkpoints and metrics only, no training. Purpose: figures and blog widgets only; no pass mark, no verdict, no new
+claim; anything seen in them is post hoc. No Fourier basis, key frequency or edit enters any of them.
+
+Run: base zp113_f03_tf_s3 (the rule 57 D base), every saved checkpoint (every 100 steps, step 0 to its last). Its
+continuations ct32_zp113_f03_tf_s3_f0.5_we_four and _restart saved only first and last checkpoints (save_ckpts = ends),
+so they appear as start / end snapshots only.
+
+- Path-plane loss surface (Li et al. 2018, Sec. 7.2): centre = the last checkpoint; directions = the top two principal
+  components of (checkpoint - last checkpoint) over all saved checkpoints, all parameters flattened together;
+  coordinates in units of |step-0 checkpoint - last checkpoint|. Grid 41 x 41 covering every projected checkpoint with a
+  25% margin (rule 57 D settings); at each grid point training loss and clean test error (rule 57 D evaluation code).
+  Reported: share of the path's variance in the two components; each checkpoint's off-plane share (distance from the
+  plane / distance from the centre).
+- Embedding cloud: W_E's 113 token rows at each checkpoint, minus the last checkpoint's mean token row, projected onto the
+  top-3 principal components of the last checkpoint's centred token rows (one fixed set of axes for the whole animation).
+  Reported per checkpoint: share of that checkpoint's centred token-row variance inside the 3 axes.
+- Answer table: for every pair (a, b) at each checkpoint, correct / wrong and the loss on the true answer; pairs marked as
+  training, swapped-training (test pair whose swap is in training) or clean, from split.npz.
+- Neuron surface: one MLP neuron's activation (ReLU output at the '=' position) over all 113 x 113 inputs at each
+  checkpoint. Proposed choice rule: the neuron with the largest norm of its W_out column at the last checkpoint (ties:
+  lowest index). PENDING Rhea's confirmation; not computed until she confirms or changes the rule.
+- Path in metric space: each run as a 3-D curve of training loss, test loss (all test pairs; both log scale) and clean
+  test accuracy, from metrics.npz, for the base, the 0.5 edit, the 0.5 restart, and the 0.5 wrong-frequency (ct46) and
+  random-subspace (ct47) controls. Weight norm is not used: continuation runs did not log it.
+Code: src/pathviews.py (checkpoint parts, torch) -> runs/zp113_f03_tf_s3/pathviews.npz, notes/pathviews.md;
+scripts/blog_widgets.py (widgets).
+- Dec 8 (code, before any run on the real data): src/pathviews.py and scripts/blog_widgets.py (pathplane, cloud, table,
+  metricpath) tested in the cloud on a 7-checkpoint copy of the base (mechanics only, no result read): the table's clean
+  accuracy equals r57_common.evaluate's at 3 checkpoints (assert); principal directions orthonormal (assert). Two static
+  figures of the same registered quantities (no new metric), src/pathviews_figs.py: the path-plane surface as a contour map
+  with the path on it, and a ridgeline of the clean-pair loss on the true answer at 10 evenly spaced checkpoints plus t_mem
+  and T. Neuron surface still pending Rhea's choice rule (pathviews.py --neuron not run).
+- Dec 8, after seeing the Dec 7 batch's logs (decisions by Rhea (Q&A with Claude), wording by Claude):
+  (a) Long drift check: replay of ct32_zp113_f03_tf_s3_f0.25_restart gave T = 21100 vs 21150 (50 steps; runs stop
+      1000 steps after the grok, so lengths differ; overlapping clean accuracy first differs by > 1e-3 at step 12950 after
+      the start). By the reading fixed Dec 7 ("tens of steps -> no effect") float noise does not affect any claim.
+  (b) run_prand.sh gate FAILED: replay of ct22_zp97_f03_tf_s0_four_rand0 gave T = 7800 vs 7820 (gate: T equal, metrics
+      within 1e-3), so the 126 per-base random draws did not run. Rhea's decision: replay once more with no other change;
+      if the gate passes, run them; if not, report them as not run. The gate itself is unchanged.
+  (c) Neuron surface: Rhea asked for both proposed neurons in the same view: (1) largest norm of its W_out column at the
+      last checkpoint, (2) largest mean activation over all 113 x 113 inputs at the last checkpoint (ties: lowest index for
+      both). If both rules pick the same neuron it is shown once and the view says so.
+  (b, cont.) The first gate replay is kept as runs/_replay_try1_ct22_zp97_f03_tf_s0_four_rand0 (moved, not deleted) so the second replay writes a fresh folder.
+- Dec 8, second gate replay (Rhea's rule above): ct22_zp97_f03_tf_s0_four_rand0 replayed again -> T = 7610 (original 7820,
+  first replay 7800). Gate FAILED again, so by Rhea's rule the 126 per-base random draws are reported as NOT RUN. Both
+  replays kept: runs/_replay_try1_ct22_..., runs/_replay_ct22_.... Spread of T across the three runs of the same config:
+  210 steps (fact only; whether this changes how close comparisons are read is Rhea's decision, not yet made).
+- Dec 8, presentation changes to the two path-view figures, made AFTER seeing the first real-run versions (Rhea asked for them
+  to be easier to read; same registered quantities, no new metric; src/pathviews_figs.py):
+  path map: second panel with clean test error on the same plane (already saved in pathviews.npz), contours at whole powers of
+  ten, 31 path dots equally spaced in time with arrows, labels "memorized" / "grokked" / "plateau" (Rhea's wording), shorter
+  subtitle. Ridgeline replaced by figures/clean_loss_heatmap.png: share of clean pairs per loss bin at every checkpoint, median
+  and quartiles on top; y axis floored at the 1st percentile of all pair-checkpoint losses (values below drawn in the bottom
+  row, share stated in the subtitle); a zoom panel from step 25000, a window chosen after seeing the full-run panel. Old
+  ridgeline moved to figures/_to_delete/clean_loss_ridgeline_dec8_replaced_by_heatmap.png.
+- Dec 8, labels made consistent across the views (Rhea: "clear up confusion"; presentation only, after seeing the views):
+  loss heatmap gains a training-pairs row (per-pair training losses were already in pathviews.npz; same axes and colour scale as
+  the clean-pairs row); path map's right panel shows clean test accuracy (= 1 - the stored clean test error), teal = good in
+  both panels; timeline and run-paths widgets now say that the logged test loss covers ALL test pairs while accuracy is on
+  clean pairs; 3-D surfaces label the button "clean test error (1 - clean accuracy)". Neuron widget card showed 1.000 at
+  step 0 where the true maximum is 0 (both neurons off for every input): fixed. Widgets built in the device VM by Claude
+  (numpy only); wefourier needs torch and is Rhea's to run.
+- Dec 9 (presentation only; Rhea asked to see the loss on the way down for the edit runs): wefourier widget gains a "show"
+  toggle: clean test accuracy / training loss / test loss (all test pairs), read from each run's metrics.npz; dashed grey
+  line in the loss views = the unedited checkpoint's own loss (the restart's first evaluation). No new run, no new metric.
+  The weight-space path of an edited run is not available (continuations saved first and last checkpoints only).
+- Dec 9 (style only; Rhea): selected buttons and sliders in every widget changed from orange to raddotcom's green (#4caf3f) so controls never share a colour with data. Fixed a drawing bug in the wefourier widget: in the 'full' view the after-edit line was drawn at full opacity instead of hidden (opacity 0 was read as unset); data unaffected.
+- Dec 9 (spelling only; Rhea: 'color', not 'colour'): American spelling in all reader-facing text of scripts/blog_widgets.py, src/pathviews_figs.py, tools/runviz (template, README, one comment) and three figure subtitles (src/midpoint_fig.py, src/open_search_spikes.py, src/spectra.py; old versions scripts/old/*_pre_dec9_spelling.py; text_only_check TEXT-ONLY for all three). Also Centre -> Center, centred -> centered, grey -> gray in the widgets. Rebuilt: 9 widgets, the two path-view figures, the open_search_spikes figures (midpoints.png is archived, not re-created). Still to redraw on the Mac: spectra figures; wefourier widget.
+- Dec 9: scripts/check_notes.sh reported notes/cut_mechanism.md DIFFERS (Dec 8). Rhea re-ran src/cut_mechanism.py on the Mac: the only difference is the header sentence (line 3): the file said 'wd0.3_s2 excluded as in rule 4', the script writes 'runs excluded by rule 4 are left out'. Every number is identical. The old sentence was stale (wd0.3_s2 is one of the 12 runs in the file's own tables since its 120k rerun). Line 3 replaced with the script's sentence (taken from Rhea's diff; old file notes/archive/cut_mechanism_pre_dec9_header.md), so check_notes.sh should now report it identical. The numpy matmul RuntimeWarnings on the Mac are the Apple-Silicon spurious warnings; outputs equal the committed numbers.
+- Dec 9: README.md and notes/project_status.md brought up to date with the Dec 4-9 results (facts quoted from the notes files; no reading added; old versions notes/archive/README_dec2.md, notes/archive/project_status_dec2.md).
+- Dec 9, record gaps closed (facts only): (1) rule 56 had no row in notes/project_status.md; added from the Dec 4 entry
+  (floor, grid not run), and one sentence in README Limits. (2) The hold result was described in chat and in the review
+  doc's peer-review note as "slows 4 of 6 runs and stops one"; notes/v57_rule57E.md gives T longer than the restart's by
+  1,280 to 10,160 steps in 4 bases, by 30 steps in 1 (wd3_s4) and never reached in 1 (tf_s5). README and status now say
+  exactly that. The same peer-review note said zeroing "does not slow" the runs; notes/v57z_rule57F.md gives longer in 3
+  bases, shorter in 3. (3) No widget showed the transfer settings: new transfer.html (scripts/blog_widgets.py
+  build_transfer) reads the first table of notes/v_prand.md (recipe, shared seed-0 random, no edit); the per-base random
+  draws stay "not run". Open oddity for Rhea: v_prand.md row "width 512 | s7_tmem" has T no edit = 0.
+  (oddity explained from notes/v44_rule44_width.md: for width 512, seed 7, the tmem trigger fired at step 5400 = 1.17 of that base's grok step 4600, i.e. after the base had grokked, so the no-edit run starts at clean accuracy >= 0.95 and T = 0.)

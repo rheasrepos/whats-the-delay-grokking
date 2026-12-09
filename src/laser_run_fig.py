@@ -21,7 +21,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
 from versions import require_one_laser_version
 
 RUN_GLOBS = os.environ.get("RUN_GLOBS", "runs/zp113_f03_* runs/zp97_f03_*").split()
@@ -34,10 +36,10 @@ for line in open(KEY_MD):
         KEYS[m.group(1)] = len(m.group(3).split(","))
 CUTC = {"w_u": "tab:red", "w_out": "tab:blue", "w_l": "tab:green"}
 OS = [
-    ("four/w_e", "Fourier conc. W_E", "tab:purple"),
-    ("four/w_u", "Fourier conc. W_U", "tab:pink"),
-    ("erank/w_u", "eff. rank W_U", "tab:red"),
-    ("erank/w_l", "eff. rank W_L", "tab:green"),
+    ("four/w_e", "Fourier concentration of W_E", "tab:purple"),
+    ("four/w_u", "Fourier concentration of W_U", "tab:pink"),
+    ("erank/w_u", "effective rank of W_U", "tab:red"),
+    ("erank/w_l", "effective rank of W_L", "tab:green"),
 ]
 
 
@@ -69,19 +71,19 @@ for d in dirs:
     ax[0].plot(x[m], tc[m], c="k", lw=1.6, label="uncut")
     for c, col in CUTC.items():
         ax[0].plot(
-            x[m], L[f"fine/acc/{c}/tc"][m, j], c=col, lw=1.1, label=f"{c.upper().replace('_', '_')} cut to rank {k2}"
+            x[m], L[f"fine/acc/{c}/tc"][m, j], c=col, lw=1.1, label=f"{c.upper()} cut to rank {k2} (2K)"
         )
-    ax[0].set_ylabel("clean test acc")
+    ax[0].set_ylabel("clean test accuracy")
     ax[0].set_ylim(-0.02, 1.02)
     ax[0].legend(fontsize=7, loc="upper left", frameon=False)
     for c, col in CUTC.items():
         sk = L[f"fine/sel_k/{c}"].astype(float)
         sk[sk <= 0] = np.nan
-        ax[1].step(x[m], sk[m], where="post", c=col, lw=1.0, label=c)
+        ax[1].step(x[m], sk[m], where="post", c=col, lw=1.0, label=c.upper())
     ax[1].axhline(k2, c="gray", ls="--", lw=0.9)
     ax[1].text(XMAX * 0.99, k2, f" 2K = {k2}", va="bottom", ha="right", fontsize=7)
     ax[1].set_yscale("log")
-    ax[1].set_ylabel("rank picked\n(validation half)")
+    ax[1].set_ylabel("rank picked on the\nvalidation half (log scale)")
     ax[1].legend(fontsize=7, frameon=False, ncol=3)
     held = ("wd0.3" in name or "wd3" in name) and not os.path.exists(
         "notes/open_search_rule.md"
@@ -94,7 +96,7 @@ for d in dirs:
             series.append((Z["step"].astype(float) / tg, Z[k].astype(float), lab, col))
     if os.path.exists(f"{d}/neuron_q3.npz"):
         Q = np.load(f"{d}/neuron_q3.npz")
-        series.append((Q["step"].astype(float) / tg, Q["s"].astype(float), '"rest share"', "tab:orange"))
+        series.append((Q["step"].astype(float) / tg, Q["s"].astype(float), "rest share (non-circuit part)", "tab:orange"))
     for xs, v, lab, col in series:
         mm = xs <= XMAX
         ax[2].plot(xs[mm], unit(v)[mm], c=col, lw=1.1, label=lab)
@@ -102,18 +104,20 @@ for d in dirs:
         rate = rate / max(rate[xs[1:] > tm * 1.5].max() if (xs[1:] > tm * 1.5).any() else rate.max(), 1e-12)
         mr = xs[1:] <= XMAX
         ax[3].plot(xs[1:][mr], np.clip(rate[mr], 0, 1.2), c=col, lw=0.9)
-    ax[2].set_ylabel("each rescaled\nto 0-1")
+    ax[2].set_ylabel("measure, rescaled\nto 0-1 within the run")
     ax[2].legend(fontsize=7, frameon=False, ncol=2, loc="center left")
-    ax[3].set_ylabel("speed of change\n(1 = peak after\nmemorization)")
+    ax[3].set_ylabel("speed of change of\nthe measure (1 = its peak\nafter memorization)")
     ax[3].set_ylim(0, 1.25)
     for a in ax:
         a.axvline(1.0, c="gray", ls="--", lw=0.8)
         a.axvline(tm, c="gray", ls=":", lw=0.8)
         a.grid(alpha=0.2)
     ax[3].set_xlim(0, XMAX)
-    ax[3].set_xlabel("step / clean grok step  (dashed = grok, dotted = memorization)")
-    fig.suptitle(f"{name}  (t_gen = {tg:.0f}, K = {KEYS[name]}, 2K = {k2})", fontsize=10)
-    fig.tight_layout()
+    ax[3].set_xlabel("training step / clean grok step (dashed = the grok, dotted = memorization)")
+    header(fig, f"Clean test accuracy, rank picked and Fourier measures vs training time: run {name}",
+           f"Top: uncut run and the three output-side matrices cut to rank 2K = {k2} (K = {KEYS[name]} key frequencies; grok step t_gen = {tg:.0f}). "
+           "Second: the rank the validation half picks over time. Third and fourth: open-search measures and the rest share, each rescaled, and how fast they change. "
+           "Descriptive (rules 1-2, 15; open search).")
     fig.savefig(f"figures/{name}_laser_2K.png", dpi=170)
     plt.close(fig)
     print(

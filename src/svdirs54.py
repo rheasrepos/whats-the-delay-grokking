@@ -19,6 +19,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
 KEYS = {}
 for line in open("notes/key_check.md"):
     m = re.match(r"\| (\S+) \| ref \d+ \| \S+ \| (\d+) \| \[([\d, ]+)\]", line)
@@ -78,10 +82,12 @@ for ax, (mn, cs) in zip(axs, curves.items()):
         ax.plot(x, a[:, 0], color="#257de0", lw=0.9, alpha=0.6)
         ax.plot(x, a[:, 1], color="#f47230", lw=0.9, alpha=0.6)
     ax.axvline(1, color="#8a8a8a", ls=":")
-    ax.set(xlabel="singular direction index / 2K", title=mn)
-axs[0].set_ylabel("share of the direction's Fourier energy")
+    ax.set(xlabel="singular direction index / 2K (1 = the circuit's size, dotted)", title=f"{mn}: Fourier shares vs singular direction index")
+axs[0].set_ylabel("share of the direction's token-axis Fourier energy (0-1)")
 axs[0].plot([], [], color="#257de0", label="key frequencies")
 axs[0].plot([], [], color="#f47230", label="strongest non-key frequency")
 axs[0].legend(frameon=False, fontsize=8)
+header(fig, "Fourier content of each singular direction vs its index, W_U and W_L, 6 base runs",
+       "Blue: energy in the key frequencies; orange: in the single strongest non-key frequency. One pair of lines per run; the first 24 left singular directions. Descriptive (rule 54).")
 fig.savefig("figures/svdirs54.png", dpi=200, bbox_inches="tight")
 print("wrote notes/svdirs54.md and figures/svdirs54.png")

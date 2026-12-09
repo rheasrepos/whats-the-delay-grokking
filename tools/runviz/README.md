@@ -14,7 +14,7 @@ A subfolder with `config.json` (any JSON; nested keys are flattened to `a.b`) an
 `step` array is picked up automatically, and its series appear as `<file>/<key>`.
 
 ## Views
-- **Curves**: one metric for many runs, coloured by any config field, filtered by any field or a name regex; x axis =
+- **Curves**: one metric for many runs, colored by any config field, filtered by any field or a name regex; x axis =
   step, steps since the run's start, or step divided by an event (e.g. its grok step); log axes.
 - **Hyperparameter → outcome**: a config field against a per-run outcome (event steps, final/min/max of each series).
   Runs where the event never happened are counted, not plotted.

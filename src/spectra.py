@@ -19,6 +19,9 @@ Outputs runs/<name>/spectra.npz, figures/<name>_spectra.png, figures/spectra_all
 """
 
 import glob, json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
 import numpy as np
 import torch
 
@@ -113,30 +116,29 @@ def plot_run(name, m, M, figd):
         pc = ax.pcolormesh(st, np.arange(1, S.shape[1] + 1), S.T, shading="nearest", cmap="viridis", vmin=-3, vmax=0)
         ax.set_xscale("log")
         ax.set_ylabel("singular value index i")
-        ax.set_xlabel("step")
+        ax.set_xlabel("training step (log scale)")
         ax.axvline(m["t_gen"], c="w", ls="--", lw=1)
-        ax.set_title(f"{title}: log10(s_i / s_1)", fontsize=9)
+        ax.set_title(f"{title}: singular values relative to the largest, log10(s_i / s_1), vs training step", fontsize=9)
         fig.colorbar(pc, ax=ax, fraction=0.04)
     ax = axes[2]
-    ax.plot(st, m["erank/w_l"], c="#1baf7a", lw=2, label="eff. rank W_L")
-    ax.plot(st, m["erank/w_out"], c="#2a78d6", lw=2, label="eff. rank W_out")
+    ax.plot(st, m["erank/w_l"], c="#1baf7a", lw=2, label="effective rank of W_L")
+    ax.plot(st, m["erank/w_out"], c="#2a78d6", lw=2, label="effective rank of W_out")
     for key, c in [("w_l", "#1baf7a"), ("w_out", "#2a78d6")]:
         if np.isfinite(m[f"onset/{key}"]):
             ax.axvline(m[f"onset/{key}"], c=c, ls=":", lw=1.5)
-    ax.axvline(m["t_gen"], c="k", ls="--", lw=1, label="t_gen (test acc 95%)")
+    ax.axvline(m["t_gen"], c="k", ls="--", lw=1, label="the grok (test accuracy 0.95)")
     ax.set_xscale("log")
-    ax.set_xlabel("step")
-    ax.set_ylabel("effective rank")
+    ax.set_xlabel("training step (log scale)")
+    ax.set_ylabel("effective rank (exp of spectral entropy)")
+    ax.set_title("effective rank vs training step", fontsize=9)
     ax.grid(alpha=0.3)
     ax2 = ax.twinx()
     ax2.plot(np.maximum(M["step"], 1), M["test_acc"], c="#52514e", lw=1, alpha=0.6)
     ax2.set_ylabel("test accuracy (grey)")
     ax2.set_ylim(0, 1.02)
     ax.legend(fontsize=7, loc="lower left")
-    fig.suptitle(
-        f"{name}: spectra across training (dotted = onset: effective rank 10% below plateau)", x=0.01, ha="left"
-    )
-    fig.tight_layout()
+    header(fig, f"Singular-value spectra of W_L and W_out, and their effective rank, vs training step: run {name}",
+           "Dashed = the grok; dotted = onset, where the effective rank first falls 10% below its plateau value. Descriptive (rules 3, 7).")
     fig.savefig(os.path.join(figd, f"{name}_spectra.png"), dpi=160)
     plt.close(fig)
     # v6: rank over time for every matrix (relative to its own plateau value)
@@ -149,11 +151,11 @@ def plot_run(name, m, M, figd):
     ax.axvline(1, c="k", ls="--", lw=1)
     ax.set_xlim(0, 1.5)
     ax.grid(alpha=0.3)
-    ax.set_xlabel("step / t_gen")
-    ax.set_ylabel("effective rank / plateau value")
+    ax.set_xlabel("training step / grok step t_gen (1 = the grok, dashed)")
+    ax.set_ylabel("effective rank relative to its plateau value")
     ax.legend(fontsize=7, ncol=3)
-    ax.set_title(f"{name}: effective rank of every weight matrix", fontsize=9)
-    fig.tight_layout()
+    header(fig, f"Effective rank of every weight matrix, relative to its plateau value, vs training time: run {name}",
+           "One line per matrix (thick = W_L). Descriptive (rules 3, 7).")
     fig.savefig(os.path.join(figd, f"{name}_rank_all.png"), dpi=160)
     plt.close(fig)
 
@@ -178,13 +180,14 @@ def plot_all(res, figd):
         ax.axvline(1, c="k", ls="--", lw=1)
         ax.set_xlim(0, 1.5)
         ax.grid(alpha=0.3)
-        ax.set_xlabel("step / t_gen")
-        ax.set_title(f"effective rank of {t}, relative to plateau", fontsize=9)
-    axes[0].set_ylabel("eff. rank / plateau eff. rank")
+        ax.set_xlabel("training step / grok step t_gen (1 = the grok, dashed)")
+        ax.set_title(f"effective rank of {t} relative to its plateau value vs training time", fontsize=9)
+    axes[0].set_ylabel("effective rank / plateau effective rank")
     for wd, c in col.items():
-        axes[1].plot([], [], c=c, label=f"wd {wd}")
+        axes[1].plot([], [], c=c, label=f"weight decay {wd}")
     axes[1].legend(fontsize=8)
-    fig.tight_layout()
+    header(fig, "Effective rank of W_L and W_out, relative to their plateau values, vs training time, all 12 base runs",
+           "One line per run, colored by weight decay. Descriptive (rules 3, 7).")
     fig.savefig(os.path.join(figd, "spectra_all.png"), dpi=160)
     plt.close(fig)
 

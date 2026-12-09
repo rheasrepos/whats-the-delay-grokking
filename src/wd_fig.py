@@ -20,6 +20,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
 WD_COL = {"0.3": "#eda100", "1": "#1baf7a", "3": "#e87ba4"}
 rows = []
 for d in sorted(glob.glob("runs/zp113_f03_*")):
@@ -50,9 +54,9 @@ for d in sorted(glob.glob("runs/zp113_f03_*")):
 
 fig, axes = plt.subplots(1, 3, figsize=(12, 3.8), sharey=True)
 titles = {
-    "unlock": "rank cut first helps (+5 pts, W_U)",
-    "cm": "‖C‖ > ‖M‖ (circuit outweighs rest)",
-    "rank": "effective rank of W_L down 10%",
+    "unlock": "first W_U rank-cut unlock (+5 points)",
+    "cm": "circuit outweighs rest (‖C‖ > ‖M‖)",
+    "rank": "10% drop in effective rank of W_L",
 }
 for ax, key in zip(axes, titles):
     for r in rows:
@@ -64,18 +68,17 @@ for ax, key in zip(axes, titles):
         ax.plot(x, f * x, c="#52514e", lw=1, ls=ls, label=f"lead = {f:g} × t_gen")
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.set_title(titles[key], fontsize=10)
-    ax.set_xlabel("grok step t_gen")
+    ax.set_title(titles[key], fontsize=9.5)
+    ax.set_xlabel("grok step t_gen (training steps, log scale)")
     ax.grid(alpha=0.3, which="both")
-axes[0].set_ylabel("lead: steps before the grok")
+axes[0].set_ylabel("lead: training steps before the grok (log scale)")
 for wd, c in WD_COL.items():
     axes[2].scatter([], [], color=c, s=55, label=f"weight decay {wd}")
 axes[2].scatter([], [], color="none", edgecolors="#52514e", s=55, label="did not finish grokking")
 axes[2].legend(fontsize=8, loc="lower right")
-fig.suptitle(
-    "Across weight decay, the early signals move with the grok time (‖C‖ > ‖M‖ is the noisiest)", x=0.01, ha="left"
-)
-fig.tight_layout()
+header(fig, "Lead of three early signals (training steps before the grok) vs the run's grok step, by weight decay",
+       "One dot per base run (12 runs: p = 113 at weight decay 0.3, 1, 3 and p = 97). Dashed lines: lead = 0.1 and 0.3 of the grok step. "
+       "Descriptive (rules 1-3, 7, 15).")
 os.makedirs("figures", exist_ok=True)
 fig.savefig("figures/summary_fig6_wd.png", dpi=200)
 print(f"{'run':22s} {'t_gen':>6s} {'unlock':>7s} {'C>M':>7s} {'rank':>7s}")

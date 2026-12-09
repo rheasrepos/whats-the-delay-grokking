@@ -17,6 +17,7 @@ import torch.nn.functional as F
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from model import make_model_from_config
+from figstyle import header
 from r57_common import BASES, ckpts, data, sd, first, keys_b, token_basis, share_in
 
 rows, curves = [], {}
@@ -72,15 +73,15 @@ for b, (xs, g, u, w, base) in curves.items():
     lab = b.replace("zp113_f03_", "")
     for ax, v in zip(axs, (g, u, w)):
         ax.plot(xs, v, lw=1, label=lab)
-for ax, ttl in zip(axs, ("Gradient of training loss on W_E", "Actual change of W_E between checkpoints (AdamW + decay)", "W_E itself")):
+for ax, ttl in zip(axs, ("gradient of the training loss on W_E", "actual change of W_E between checkpoints", "W_E itself")):
     ax.axvline(1, color="gray", ls=":", lw=1)
     ax.axhline(np.mean([c[4] for c in curves.values()]), color="gray", lw=0.8, ls="--")
-    ax.set(xscale="log", xlabel="training step / clean grok step (log scale; 1 = grok)", title=f"{ttl}: share in circuit subspace vs time")
-axs[0].set_ylabel("share of squared norm inside constant + key-frequency subspace")
-axs[0].legend(fontsize=7)
-fig.suptitle("Rule 57C (descriptive): how much of W_E's gradient, update and weights lie in the subspace of the frequencies the run "
-             "ends with (dashed = random-subspace baseline (2K+1)/p; hindsight keys)", x=0.01, ha="left", fontsize=9.5)
-fig.tight_layout()
+    ax.set(xscale="log", xlabel="training step / clean grok step (log scale; 1 = the grok, dotted)")
+    ax.set_title(f"{ttl}:\nshare in the circuit's subspace vs training time", fontsize=10)
+axs[0].set_ylabel("share of squared norm in the\nconstant + key-frequency subspace (0-1)")
+axs[0].legend(fontsize=7, title="base run", title_fontsize=7)
+header(fig, "Share of W_E's gradient, actual update and weights that lies in the final circuit's subspace vs training time, 6 fresh base runs",
+       "Subspace = constant + cos/sin of the key frequencies the run ends with (hindsight). Dashed = the share a random subspace of that size would hold, (2K+1)/p. Descriptive.")
 os.makedirs("figures", exist_ok=True)
 fig.savefig("figures/grad57.png", dpi=160, bbox_inches="tight")
 print("wrote notes/grad57.md, figures/grad57.png")

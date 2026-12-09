@@ -68,7 +68,7 @@ const B64 = "__DATA__";
 const PAL = ["#3a5bd9","#d9483a","#2f9e6b","#c98a12","#8a4fd0","#1a9bb0","#d04f98","#6d7a1c","#7a5230","#4d6680","#e07b39","#5aa1e3"];
 const $ = (s, r=document) => r.querySelector(s), el = (t, a={}, ...k) => {const e=document.createElement(t); for (const [x,v] of Object.entries(a)) (x in e && x!=="style") ? e[x]=v : e.setAttribute(x,v); k.flat().forEach(c=>e.append(c)); return e;};
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const PC = {bg:"#ffffff", ink:"#2a2a2e", muted:"#5f5f66", grid:"#e8e8ea", none:"#f0f0f2"};   // plot colours: always a white background
+const PC = {bg:"#ffffff", ink:"#2a2a2e", muted:"#5f5f66", grid:"#e8e8ea", none:"#f0f0f2"};   // plot colors: always a white background
 let D, RUNS, FIELDS = [], ST = {tab:"curves", metric:null, color:null, xmode:"step", xevent:null, logx:false, logy:false, filt:{}, search:"",
   ox:null, oy:null, ocolor:null, ologx:false, ology:false, picked:[], layer:0, frame:0};
 try { const s = JSON.parse(localStorage.getItem("runviz:" + document.title) || "{}"); Object.assign(ST, s, {picked: s.picked || []}); } catch(e) {}
@@ -265,7 +265,7 @@ function curves() {
   ST.metric = keep(ST.metric, mets);
   const shown = runs.filter(r => seriesOf(r, ST.metric)).slice(0, 300), [vary, same] = split(shown);
   ST.color = keep(ST.color, vary); const C = colorer(ST.color, shown);
-  $("#side").replaceChildren(...selG("metric", mets, ST.metric, v=>ST.metric=v), ...sel("colour by", vary, ST.color, v=>ST.color=v),
+  $("#side").replaceChildren(...selG("metric", mets, ST.metric, v=>ST.metric=v), ...sel("color by", vary, ST.color, v=>ST.color=v),
     ...sel("x axis", ["step","steps since start"].concat(D.events.map(e=>"step / "+e)), ST.xmode, v=>ST.xmode=v),
     el("div",{className:"row"}, check("log x", ST.logx, v=>ST.logx=v), check("log y", ST.logy, v=>ST.logy=v)), filters());
   const series = [];
@@ -296,7 +296,7 @@ function outcome() {
   ST.ox = keep(ST.ox, vary); ST.ocolor = keep(ST.ocolor, vary);
   const runs = withY.filter(r => r.config[ST.ox] !== undefined);
   $("#side").replaceChildren(...sel("x: config field", vary, ST.ox, v=>ST.ox=v), ...sel("y: outcome", outs, ST.oy, v=>ST.oy=v),
-    ...sel("colour by", vary, ST.ocolor, v=>ST.ocolor=v), el("div",{className:"row"}, check("log x", ST.ologx, v=>ST.ologx=v), check("log y", ST.ology, v=>ST.ology=v)),
+    ...sel("color by", vary, ST.ocolor, v=>ST.ocolor=v), el("div",{className:"row"}, check("log x", ST.ologx, v=>ST.ologx=v), check("log y", ST.ology, v=>ST.ology=v)),
     el("p",{className:"small"}, "Runs where the outcome never happened (e.g. never grokked) are left out; their count is shown above the plot."), filters());
   const C = colorer(ST.ocolor, runs), numx = runs.every(r => typeof r.config[ST.ox] === "number");
   const cats = numx ? null : [...new Set(runs.map(r => String(r.config[ST.ox])))].sort();
@@ -339,7 +339,7 @@ function sweeps() {
   const [wk, key] = ST.sweep.split("::"), have = filtered().filter(r => r.sweeps && r.sweeps[wk] && r.sweeps[wk].series[key]);
   if (!have.find(r => r.name === ST.srun)) ST.srun = have.length ? have[0].name : null;
   $("#side").replaceChildren(...sel("sweep (file:axis :: array)", D.sweeps, ST.sweep, v=>ST.sweep=v), ...sel("run", have.map(r=>r.name), ST.srun, v=>ST.srun=v, true),
-    el("div",{className:"row"}, check("log colour", !!ST.slog, v=>ST.slog=v)),
+    el("div",{className:"row"}, check("log color", !!ST.slog, v=>ST.slog=v)),
     el("p",{className:"small"}, "Heatmap: one column per saved checkpoint (equal width, labelled by step), one row per k. Below: the value against k at the checkpoint under the slider."), filters());
   const r = have.find(r => r.name === ST.srun);
   if (!r) { $("#view").replaceChildren(el("div",{className:"card"}, "No run with this sweep matches the filters.")); return; }
@@ -350,8 +350,8 @@ function sweeps() {
   const cv = el("canvas"), tip = el("div",{className:"tip"}), wrap = el("div",{className:"plotwrap"}, cv, tip);
   const slider = el("input",{type:"range", min:0, max:nT-1, value:ST.scol, style:"width:100%", oninput:e=>{ST.scol=+e.target.value; drawSlice(); drawHeat();}});
   const sw = el("div",{className:"plotwrap"});
-  $("#view").replaceChildren(ctxPanel(key, {role: `heatmap colour (${nice(wk.split(":")[1])} on the vertical axis)`}), el("div",{className:"card"}, el("h3",{}, `${r.name} · ${ST.sweep}`), wrap,
-    el("div",{className:"legend"}, el("span",{}, el("i",{style:`background:${ramp(0)}`}), fmt(ST.slog?10**lo:lo)), el("span",{}, el("i",{style:`background:${ramp(1)}`}), fmt(ST.slog?10**hi:hi)+(ST.slog?" (log colour)":"")))),
+  $("#view").replaceChildren(ctxPanel(key, {role: `heatmap color (${nice(wk.split(":")[1])} on the vertical axis)`}), el("div",{className:"card"}, el("h3",{}, `${r.name} · ${ST.sweep}`), wrap,
+    el("div",{className:"legend"}, el("span",{}, el("i",{style:`background:${ramp(0)}`}), fmt(ST.slog?10**lo:lo)), el("span",{}, el("i",{style:`background:${ramp(1)}`}), fmt(ST.slog?10**hi:hi)+(ST.slog?" (log color)":"")))),
     el("div",{style:"height:12px"}), el("div",{className:"card"}, el("div",{className:"small",id:"slab"}), slider, sw));
   function drawHeat() {
     const Wd = wrap.clientWidth || 600, H = 320, dpr = devicePixelRatio||1, L=58, R=10, T=8, Bm=34; cv.width=Wd*dpr; cv.height=H*dpr; cv.style.height=H+"px";
@@ -383,7 +383,7 @@ function layers() {
     el("label",{className:"f"},"checkpoint"), slider, el("div",{className:"row"},
       el("button",{className:"tb", onclick:()=>{ if (PLAY) {clearInterval(PLAY); PLAY=null;} else PLAY=setInterval(()=>{ST.frame=(ST.frame+1)%n; slider.value=ST.frame; draw();}, 120); }}, "play / pause"),
       el("span",{className:"small", id:"stepl"}, "")),
-    el("p",{className:"small"}, "Drag any panel to rotate all four. Colour = token value (W_E, W_U) or a+b mod p (MLP, logits), going once around the hue circle."),
+    el("p",{className:"small"}, "Drag any panel to rotate all four. Color = token value (W_E, W_U) or a+b mod p (MLP, logits), going once around the hue circle."),
     el("p",{className:"small"}, D.layersCaption || ""));
   const panes = ["w_e","mlp","w_l","w_u"].map(k => { const c = el("canvas",{height:260}); return [k, c]; });
   const sideG = el("div",{className:"grid"});

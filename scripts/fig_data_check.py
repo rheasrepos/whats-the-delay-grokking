@@ -8,7 +8,7 @@ axes: line coordinates, scatter positions and values, bar/patch geometry, image 
 Text is NOT recorded. Prints SAME if every recorded array matches (to 1e-9), else what differs. Nothing in the project
 is written.
 """
-import json, os, subprocess, sys, tempfile
+import json, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = open(os.path.join(HERE, "check_figures.py")).read().split("\ndef compare")[0]
@@ -59,12 +59,13 @@ def run(script, version):
         open(os.path.join(tmp, script), "w").write(old)
     open(os.path.join(tmp, "_fighook.py"), "w").write(HOOK)
     out = os.path.join(tmp, "_figdata.json")
-    code = f"import _fighook, runpy, sys; sys.argv=[{script!r}]; runpy.run_path({script!r}, run_name='__main__')"
+    argv = next((j[0] for j in ns["JOBS"] if j[0][0] == script), [script])  # the script's check_figures job arguments, if any
+    code = f"import _fighook, runpy, sys; sys.argv={argv!r}; runpy.run_path({script!r}, run_name='__main__')"
     p = subprocess.run([sys.executable, "-c", code], cwd=tmp, capture_output=True, text=True,
-                       env=dict(os.environ, FIGDATA_OUT=out, MPLBACKEND="Agg", PYTHONPATH=tmp))
-    if p.returncode:
-        return None, (p.stderr.strip().splitlines() or [""])[-1][:200]
-    return json.load(open(out)) if os.path.exists(out) else {}, ""
+                       env=dict(os.environ, FIGDATA_OUT=out, MPLBACKEND="Agg", PYTHONPATH=os.pathsep.join([tmp, os.path.join(tmp, "src")])))  # src/ on the path, as "python src/x.py" has it
+    res = (json.load(open(out)) if os.path.exists(out) else {}, "") if not p.returncode else (None, (p.stderr.strip().splitlines() or [""])[-1][:200])
+    shutil.rmtree(tmp, ignore_errors=True)  # Dec 6: the throw-away copies filled the disk
+    return res
 
 
 bad = 0

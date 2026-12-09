@@ -53,6 +53,8 @@ JOBS = [
     (["src/spectra.py"] + RUNS12, {}, True, False),  # as run_v11.sh: all 12 runs, so spectra_all.png keeps every run
     (["src/mode_conn.py"], {}, True, True),
     (["src/bezier51.py"], {}, True, True),
+    (["src/grad57.py"], {}, True, False),  # Dec 4 figures
+    (["src/landscape57.py", "D"], {}, True, False),  # A (1.5 h) and B (40 min) are not redrawn by the check
 ] + [(["src/laser.py", f"runs/nanda113_f03_s{s}"], {}, True, True) for s in (0, 1, 2)]
 DATED = {  # kept on purpose as dated snapshots (figures/README.md); the redraw is checked against the _dec2 copy
     **{f"zp113_f03_wd{w}_s{s}_laser_2K.png": "Nov 17 blinded hold-out version" for w in ("0.3", "3") for s in (0, 1, 2)},

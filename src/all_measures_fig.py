@@ -22,7 +22,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
 try:
     from versions import require_one_laser_version
 except ImportError:  # versions.py not present: run without the guard
@@ -43,6 +45,9 @@ COL = {
     "circuit fraction": "tab:blue",
     "erank(W_L) / erank at t_mem": "tab:purple",
 }
+NICE = {"clean acc": "clean test accuracy", "W_U cut gain": "accuracy added by the best W_U cut (points / 100)", "rest share": "rest share (non-circuit signal)",
+        "overlap(2K)": "overlap of top-2K directions with circuit", "circuit fraction": "circuit share of W_L norm",
+        "erank(W_L) / erank at t_mem": "effective rank of W_L relative to its value at memorization"}
 
 
 def load(d, f):
@@ -104,17 +109,19 @@ for ax, (name, tg, curves) in zip(axes.ravel(), runs):
         m = x / tg <= XMAX
         ax.plot(x[m] / tg, y[m], color=COL[lab], lw=1.4, label=lab)
     ax.axvline(1.0, color="gray", ls="--", lw=0.8)
-    ax.set_title(f"{name}  (t_gen = {tg:.0f})", fontsize=9)
+    ax.set_title(f"{name}  (grok step t_gen = {tg:.0f})", fontsize=9)
     ax.set_xlim(0, XMAX)
     ax.set_ylim(-0.05, 1.1)
     ax.grid(alpha=0.25)
 for ax in axes[-1]:
-    ax.set_xlabel("step / t_gen (clean pairs)")
+    ax.set_xlabel("training step / grok step t_gen (1 = the clean grok)")
 for ax in axes[:, 0]:
-    ax.set_ylabel("value (all on a 0-1 scale)")
+    ax.set_ylabel("measure value (each on a 0-1 scale)")
 h = [plt.Line2D([], [], color=c, lw=1.6) for c in COL.values()]
-fig.legend(h, list(COL), loc="lower center", ncol=3, frameon=False, fontsize=9)
-fig.tight_layout(rect=(0, 0.7 / (3.3 * nrow), 1, 1))  # keep 0.7 inch at the bottom for the legend
+fig.legend(h, [NICE[k] for k in COL], loc="lower center", ncol=3, frameon=False, fontsize=9)
+header(fig, "Six measures of the circuit and the cut vs training time, one panel per base run",
+       "Each measure on its own 0-1 scale (see legend); dashed = the clean grok. Descriptive (Part 1 read-out).")
+fig.tight_layout(rect=(0, 0.7 / (3.3 * nrow), 1, 1 - (0.19 + 0.145 + 0.04) / fig.get_size_inches()[1]))  # 0.7 inch at the bottom for the legend
 os.makedirs(os.path.dirname(OUT_PNG) or ".", exist_ok=True)
 fig.savefig(OUT_PNG, dpi=200)
 print("wrote", OUT_PNG)

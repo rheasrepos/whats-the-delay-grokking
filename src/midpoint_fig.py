@@ -11,6 +11,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
 names, rows = None, []
 for line in open("notes/progress_alignment.md"):
     c = [x.strip() for x in line.strip().strip("|").split("|")]
@@ -58,7 +62,7 @@ ax.set_xlabel(
 )
 ax.grid(axis="x", alpha=0.3)
 ax.legend(frameon=False, fontsize=8, loc="lower left")
-ax.set_title("When does each measure reach its halfway point? One dot per run (12 runs)", fontsize=10)
-fig.tight_layout()
+header(fig, "Time at which each measure is halfway from its plateau value to its final value vs measure, 12 base runs",
+       "One dot per run (color = setting), x = training time as a fraction of the grok step. Descriptive (open search / transition windows).")
 fig.savefig("figures/midpoints.png", dpi=200)
 print("wrote figures/midpoints.png", V.shape)

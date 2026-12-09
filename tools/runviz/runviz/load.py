@@ -19,7 +19,7 @@ DEFAULT = {
     "max_points": 400,  # per series, after downsampling
     "max_str_len": 80,  # config strings longer than this are dropped
     "note": "",  # banner text shown at the top of the page
-    "hide_fields": ["name", "wall_s", "device"],  # config fields not offered as filters / colours
+    "hide_fields": ["name", "wall_s", "device"],  # config fields not offered as filters / colors
     "exclude_npz": [],  # file-name globs left out of the page (still on disk), e.g. old versions
     "profile_x": ["alphas"],  # 1-D arrays used as an x axis for 'profiles' (curves not over training steps)
     "sweep_axes": ["ks"],  # 1-D arrays used as the second axis of 2-D (step x k) 'sweeps'

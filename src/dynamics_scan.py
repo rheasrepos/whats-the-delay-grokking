@@ -21,6 +21,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
+
 
 def load(d):
     for _ in range(5):
@@ -123,12 +127,16 @@ for b in base:
     x = M["step"] / b["t_gen"]
     axs[0].plot(x, M["test_loss"], lw=0.8, alpha=0.6)
     axs[1].plot(x, b["acc"], lw=0.8, alpha=0.6)
-for ax, t in zip(axs, ("test loss", "test accuracy (clean where saved)")):
+for ax, t in zip(axs, ("test loss (log scale) vs training time", "test accuracy (clean pairs where saved) vs training time")):
     ax.axvline(1, color="k", ls="--", lw=0.8)
     ax.set_xlim(0, 2)
-    ax.set_xlabel("step / grok step")
+    ax.set_xlabel("training step / grok step (1 = the grok)")
     ax.set_title(t, fontsize=10)
 axs[0].set_yscale("log")
+axs[0].set_ylabel("test loss (log scale)")
+axs[1].set_ylabel("test accuracy")
+header(fig, f"Test loss and test accuracy vs training time, every saved base run ({len(base)} runs)",
+       "One faint line per run, time rescaled so that the grok is at 1 (dashed). Exploratory scan, no pass mark.")
 os.makedirs("figures", exist_ok=True)
 fig.savefig("figures/dynamics_scan.png", dpi=160, bbox_inches="tight")
 print("wrote figure")

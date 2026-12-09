@@ -14,7 +14,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figstyle import header
 from versions import require_one_laser_version
 
 dirs = sorted(glob.glob("runs/zp113_f03_*")) + sorted(glob.glob("runs/zp97_f03_*"))
@@ -72,11 +74,8 @@ for ax, (nm, c, unit) in zip(axes.ravel(), PAN):
     ax.set_xlim(0, 1.5)
 for ax in axes[-1]:
     ax.set_xlabel("training time as a fraction of the grok step (1.0 = the grok)", fontsize=9)
-fig.suptitle(
-    f"All {len(TG)} runs aligned at the grok: thin lines = runs, thick line = median, band = middle half of runs",
-    fontsize=11,
-)
-fig.tight_layout()
+header(fig, f"Six measures vs training time as a fraction of the grok step, all {len(TG)} base runs aligned at the grok",
+       "Thin lines = runs, thick line = median, band = middle half of runs; dashed = the grok. Descriptive (Part 1 read-out).")
 fig.savefig("figures/aligned_average.png", dpi=200)
 plt.close(fig)
 
@@ -117,10 +116,11 @@ for ax, f in zip(axes, ("0.5", "0.8")):
     ax.set_xlabel(
         "time since the start checkpoint, as a fraction of the time\nthe original run still needed to grok", fontsize=9
     )
-axes[0].set_ylabel("share of base runs not yet grokked")
+axes[0].set_ylabel("share of base runs not yet grokked (0-1)")
 axes[0].legend(frameon=False, fontsize=8, loc="lower left")
-fig.suptitle("Cut-then-train (rule 16): curves further left grok sooner", fontsize=11)
-fig.tight_layout()
+header(fig, "Share of runs not yet grokked vs time since the start checkpoint, cut-then-train conditions and the uncut restart",
+       "One step down per base run that groks; a curve further left groks sooner. Time is relative to how long the original run still needed. "
+       "Pre-registered (rule 16).")
 fig.savefig("figures/cut_train_km.png", dpi=200)
 print(
     "wrote figures/aligned_average.png and figures/cut_train_km.png;",
