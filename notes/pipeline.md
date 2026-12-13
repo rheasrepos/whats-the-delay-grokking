@@ -1968,3 +1968,21 @@ scripts/blog_widgets.py (widgets).
   notes/archive/blog_post_pre_dec9.md. Post figures refreshed from figures/ (12 files in blog/assets/img/...); the five
   Nov 15-17 copies moved to blog/_stale_figures/*_nov17_copy.png. One table of numbers was placed in the post (trained-
   model ablation, copied from ablate57.md / ablate57r.md / ablate57n.md) and is marked for Rhea to check.
+
+## Dec 10: percent speedups for the talk (POST HOC, presentation units only; no new runs, no new measure)
+Decisions by Rhea (Q&A with Claude), wording by Claude. Rhea asked for speedups as percentages instead of steps.
+Same numbers already in the notes files, re-expressed; definitions fixed here before the script runs:
+- Edit and controls (v32, v47): share of the restart's time saved = 100 * (1 - T_x / T_restart), same base and start;
+  also the fold speedup T_restart / T_x.
+- Cut-then-train (cut_train.md): time the restart still needed = restart grok step - start step; share saved =
+  100 * (restart grok - cut grok) / (restart grok - start step). Negative = slower.
+- Hold (v57_rule57E) and zero (v57z_rule57F, v57z8_zero80): percent longer = 100 * (T_x / T_restart - 1).
+Script: scripts/pct_speedups.py -> notes/pct_speedups.md (reads the notes tables; computes nothing else).
+
+## Dec 12: class submission (tooling only; no results touched)
+- Class repo: github.com/Ced3-han/SDL26Fall-FinalProject; slug 2026-12-15-rm7722-rank-cuts-grokking (Rhea's NetID).
+- scripts/make_submission.py copies blog/ (never written) into a clone of the class repo under the slug: date 2026-12-15,
+  authors = Rhea Madhogarhia, NYU CSCI-GA.3033-134 (rm7722) (was Anonymous), tags/categories added, iframe paths given a
+  leading slash per the class README, only the 12 figures and 5 widgets the post references copied.
+- Checked in a scratch clone on the device VM: bin/check_local.sh PASSED (19 files); all 6 cited keys present in the .bib;
+  img 2.6 MB, html 2.9 MB in total, every file < 10 MB. Not yet checked: Jekyll build (CI does it on the PR).
