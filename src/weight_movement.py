@@ -101,7 +101,7 @@ def main(runs):
         ys = []
         for _, d in res:
             x = d["step"] / d["grok"]
-            ax.plot(x, d[f"r/{a}"], color="#9aa5b1", lw=0.7)
+            ax.plot(x, d[f"r/{a}"], color="#bbbbbb", lw=0.7)
             ys.append(np.interp(grid, x, d[f"r/{a}"], right=np.nan))
         ax.plot(grid, np.nanmedian(np.array(ys), 0), color="#333333", lw=2)
         ax.axvline(1.0, color="#333333", ls="--", lw=0.8)

@@ -34,12 +34,12 @@ for line in open(KEY_MD):
     m = re.match(r"\| (\S+) \| ref \d+ \| \S+ \| (\d+) \| \[([\d, ]+)\]", line)
     if m:
         KEYS[m.group(1)] = len(m.group(3).split(","))
-CUTC = {"w_u": "tab:red", "w_out": "tab:blue", "w_l": "tab:green"}
+CUTC = {"w_u": "#4ecdc4", "w_out": "#3498db", "w_l": "#4caf3f"}
 OS = [
-    ("four/w_e", "Fourier concentration of W_E", "tab:purple"),
-    ("four/w_u", "Fourier concentration of W_U", "tab:pink"),
-    ("erank/w_u", "effective rank of W_U", "tab:red"),
-    ("erank/w_l", "effective rank of W_L", "tab:green"),
+    ("four/w_e", "Fourier concentration of W_E", "#ff8c42"),
+    ("four/w_u", "Fourier concentration of W_U", "#4ecdc4"),
+    ("erank/w_u", "effective rank of W_U", "#1f8a85"),
+    ("erank/w_l", "effective rank of W_L", "#4caf3f"),
 ]
 
 
@@ -68,7 +68,7 @@ for d in dirs:
     ks = list(L["fine/ks"])
     j = ks.index(k2)
     fig, ax = plt.subplots(4, 1, figsize=(7.5, 9.5), sharex=True, gridspec_kw=dict(height_ratios=[1.2, 0.9, 1.1, 0.9]))
-    ax[0].plot(x[m], tc[m], c="k", lw=1.6, label="uncut")
+    ax[0].plot(x[m], tc[m], c="#39ff14", lw=2.4, label="uncut")
     for c, col in CUTC.items():
         ax[0].plot(
             x[m], L[f"fine/acc/{c}/tc"][m, j], c=col, lw=1.1, label=f"{c.upper()} cut to rank {k2} (2K)"
@@ -96,7 +96,7 @@ for d in dirs:
             series.append((Z["step"].astype(float) / tg, Z[k].astype(float), lab, col))
     if os.path.exists(f"{d}/neuron_q3.npz"):
         Q = np.load(f"{d}/neuron_q3.npz")
-        series.append((Q["step"].astype(float) / tg, Q["s"].astype(float), "rest share (non-circuit part)", "tab:orange"))
+        series.append((Q["step"].astype(float) / tg, Q["s"].astype(float), "rest share (non-circuit part)", "#9b59b6"))
     for xs, v, lab, col in series:
         mm = xs <= XMAX
         ax[2].plot(xs[mm], unit(v)[mm], c=col, lw=1.1, label=lab)

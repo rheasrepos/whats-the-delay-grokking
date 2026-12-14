@@ -2036,3 +2036,15 @@ seen: a NEW measure after results, so it supports no claim and goes in the appen
   cut_train, neurons, open_search, grad_we, edit, holdzero, edit_trace, all_weights. Rhea asked for one key per slide.
 - Dec 13 (later): redrawn as a residual-stream diagram (4 attention heads each with W_Q W_K W_V, then W_O; + nodes where attention and MLP add back; W_L shown as a dashed link W_out to W_U); PNG + SVG. Earlier version kept in scripts/old/arch_diagram_pre_dec13_v2.py.
 - Dec 13 (later 2): matrices drawn as grids with their weight shapes, colored with summary_figs.py CUT_COLORS (W_E pink, W_in amber, W_out blue, W_U orange, W_L green; attention/W_O grey); insets sketch the rank-k cut (U Sigma V^T, top k kept), the Fourier edit and hold/zero (illustrations, not data). Previous version: scripts/old/arch_diagram_pre_dec13_v3.py.
+
+## Dec 13 (night): recolor ALL figures to the raddotcom palette (STYLE ONLY). Decisions by Rhea (Q&A with Claude), wording by Claude
+- Baseline commit 46eceb0. New src/palette.py = raddotcom colors as in Honors ML project-grokking-defect/src/common.py
+  (raddotcom src/lib/theme.js), plus a matrix mapping chosen by Rhea: W_E orange #ff8c42, W_U teal #4ecdc4, W_out blue
+  #3498db, W_L green #4caf3f, W_in yellow #feca57, neurons purple #9b59b6; roles: accuracy neon green #39ff14 (Rhea),
+  loss red #e74c3c, training grey #999999, ink #333333; edit orange, wrong frequencies teal, random subspace blue,
+  restart/uncut #333 (as in the blog widgets). Rest share is a neuron measure -> purple. Old palettes: Dec 6 dataviz
+  palette in summary_figs.py (W_E pink etc.) and matplotlib tab colors.
+- Check: scripts/fig_data_check.py vs HEAD must print SAME for every edited script (only colors may change);
+  torch scripts are checked on the Mac. Old script versions: git 46eceb0.
+- Dec 14 (UTC) progress: fig_data_check SAME for all 22 numpy writers (two_timescale, holdzero, aligned, all_measures, checkin, figs_report, rule15_time, transition, laser_run_fig x12, summary_figs, wd, midpoint, progress, open_search_rsa, pathviews_figs, open_search_spikes, posthoc_checks, dynamics_scan); redrawn with scripts/redraw_figs.py. Accuracy lines neon #39ff14 at lw 2.4 (Rhea). Torch writers edited, NOT yet checked or redrawn (need the Mac): bezier51, landscape57, mode_conn, laser_timing, postcut_trace, sharpness, svdirs54, spectra, filmstrip_fig, laser (nanda), interp, laser56, measures, pythia_edit, slide_circle, weight_movement.
+- Dec 13: src/edit_vs_cut_fig.py -> presentation_figures/edit_vs_cut.png: schematic of LASER cut (U_k U_k^T W) vs W_E Fourier edit (B B^T W_E) on one toy matrix; illustration, not run data.
