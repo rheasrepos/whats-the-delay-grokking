@@ -75,7 +75,7 @@ for d in dirs:
         )
     ax[0].set_ylabel("clean test accuracy")
     ax[0].set_ylim(-0.02, 1.02)
-    ax[0].legend(fontsize=7, loc="upper left", frameon=False)
+    ax[0].legend(fontsize=7, loc="center left", frameon=False)
     for c, col in CUTC.items():
         sk = L[f"fine/sel_k/{c}"].astype(float)
         sk[sk <= 0] = np.nan
@@ -112,12 +112,14 @@ for d in dirs:
         a.axvline(1.0, c="gray", ls="--", lw=0.8)
         a.axvline(tm, c="gray", ls=":", lw=0.8)
         a.grid(alpha=0.2)
+    ax[0].text(tm, 0.93, " memorized", color="gray", fontsize=7, va="top")  # Dec 13: label the dotted line (Rhea)
+    ax[0].text(1.0, 0.08, " grokked", color="gray", fontsize=7, va="center")
     ax[3].set_xlim(0, XMAX)
     ax[3].set_xlabel("training step / clean grok step (dashed = the grok, dotted = memorization)")
-    header(fig, f"Clean test accuracy, rank picked and Fourier measures vs training time: run {name}",
-           f"Top: uncut run and the three output-side matrices cut to rank 2K = {k2} (K = {KEYS[name]} key frequencies; grok step t_gen = {tg:.0f}). "
+    header(fig, f"Clean test accuracy, rank picked, internal measures and their speed of change vs training time: run {name}",
+           f"Top: uncut run and the three output-side matrices cut to rank 2K = {k2} (K = {KEYS[name]} key frequencies; clean grok step {tg:.0f}). "
            "Second: the rank the validation half picks over time. Third and fourth: open-search measures and the rest share, each rescaled, and how fast they change. "
-           "Descriptive (rules 1-2, 15; open search).")
+           "Descriptive: the rank-cut accuracy test, the rest-share test and the open search of measures.")
     fig.savefig(f"figures/{name}_laser_2K.png", dpi=170)
     plt.close(fig)
     print(

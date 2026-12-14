@@ -86,15 +86,17 @@ def fig1(runs, out):
                 c=CUT_COLORS["w_l"],
                 label="clean test accuracy (swap not in training)",
             )
-        ax.axvline(d["t_gen"], c=INK2, ls="--", lw=1)
-        ax.text(d["t_gen"], 0.5, f" grok\n step {d['t_gen']:.0f}", color=INK2, fontsize=8, va="center")
+        # Dec 12: the grok marked here is the CLEAN one (first laser.npz checkpoint with clean test acc >= 0.95), as everywhere else
+        tg = float(d["L"]["step"][np.argmax(d["L"]["base_acc/tc"] >= 0.95)]) if d["split"] == "tc" else d["t_gen"]
+        ax.axvline(tg, c=INK2, ls="--", lw=1)
+        ax.text(tg, 0.5, f" grok\n step {tg:.0f}", color=INK2, fontsize=8, va="center")
         ax.set_xscale("log")
         ax.set_title(seed_label(d))
         ax.set_xlabel("training step (log scale)")
     axes[0].set_ylabel("accuracy (0-1)")
     axes[0].legend(loc="center left")
     header(fig, "Training, test and clean test accuracy vs training step, p = 113 with 30% of pairs in training",
-           "One panel per seed; dashed = the grok (all-pairs test accuracy reaches 0.95). The plateau in all-pairs test accuracy before the grok is "
+           "One panel per seed; dashed = the grok (clean test accuracy reaches 0.95). The plateau in all-pairs test accuracy before the grok is "
            "commutativity: pairs whose swap (b, a) was trained are right, pairs whose swap was not stay at chance.")
     fig.savefig(out, dpi=200)
     plt.close(fig)

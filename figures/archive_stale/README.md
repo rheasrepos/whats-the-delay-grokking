@@ -12,3 +12,5 @@
 | all_measures_progress.png, midpoints.png | Nov 17. Not wrong, but hard to read (unitless progress axis; one point per curve). Replaced by transition_windows.png and aligned_average.png. |
 | *_interp_oldk.png (12 files) | Barrier paths cut at the old output-axis rank; redone at 2K in v13. |
 | *_laser_oldk.png, *_laser_curves_oldk.png (24 files) | Nov 17. Per-run rank-cut figures drawn with the superseded output-axis k*; replaced by figures/<run>_laser_2K.png (src/laser_run_fig.py). |
+
+Dec 13 (Rhea): summary_fig3_q3_removed.png and summary_fig5_q2_rank.png moved to figures/_to_delete/ as *_stale_nov9.png (moved, not deleted).

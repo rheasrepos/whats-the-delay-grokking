@@ -1986,3 +1986,53 @@ Script: scripts/pct_speedups.py -> notes/pct_speedups.md (reads the notes tables
   leading slash per the class README, only the 12 figures and 5 widgets the post references copied.
 - Checked in a scratch clone on the device VM: bin/check_local.sh PASSED (19 files); all 6 cited keys present in the .bib;
   img 2.6 MB, html 2.9 MB in total, every file < 10 MB. Not yet checked: Jekyll build (CI does it on the PR).
+
+## Dec 12: plateau figure grok line (figure fix; Rhea: "we should fix the plateau figure")
+- summary_fig1_training.png marked the grok at all-pairs test acc >= 0.95. Now marked at the CLEAN grok (first laser.npz
+  checkpoint with clean test acc >= 0.95), the definition used everywhere else; subtitle changed to match. fig1 only;
+  fig2-5 and their t_gen untouched. Clean grok steps 17897, 14637, 20602 (seed 1 moves from 14346; seeds 0 and 2 same),
+  matching notes/cut_train.md "original run". Old script: scripts/old/summary_figs_pre_dec12_cleangrok.py; old PNG:
+  figures/_to_delete/summary_fig1_training_pre_dec12_allpairs_grok.png. Redrawn with scripts/redraw_figs.py.
+- Dec 12, checks: scripts/check_figures.py JOBS gain src/holdzero_fig.py and src/pathviews_figs.py (numpy writers that
+  were never in the provenance check). Old version: scripts/old/check_figures_pre_dec12_jobs.py.
+- Dec 12, reading of the replay spread (the Dec 8 open decision; decision by Rhea, wording by Claude): continuations on
+  MPS reproduce to float noise, not bitwise; replays moved T by 0, 50, 20 and 210 steps. Rhea: "it doesn't matter too
+  much" - no main claim changes (those effects are thousands of steps). Comparisons whose gap is under a few hundred steps
+  (e.g. key part held, wd3_s4: +30 steps; random part held: +90 and +110 in two bases; own vs wrong Fourier at the 0.8
+  edit) are described as within replay noise.
+- Dec 12: notes/blog_outline.md gains "Questions from Rhea's own notes" blocks at the end of sections 1, 3, 4, 6, 7, 7b and 8
+  (her questions from the vault, Stream, Apple Notes and the Oct 8 OH doc, each with a pointer to the data or "open"); the
+  Kumar et al., Millière & Buckner and Minegishi et al. pages re-read Dec 12. Old version: notes/archive/blog_outline_pre_dec12_questions.md.
+
+## Dec 12 (night): weight movement from initialization (POST HOC, DESCRIPTIVE; appendix only). Decisions by Rhea (Q&A with Claude), wording by Claude
+Rhea approved one no-training readout as a lazy -> rich indicator (Kumar et al., arXiv 2310.06110), after all results were
+seen: a NEW measure after results, so it supports no claim and goes in the appendix only. Fixed before the script runs:
+- Runs: the 12 base runs (check_figures RUNS12). Every saved checkpoint; ckpt_0 is the initialization.
+- Matrices: pos, W_E (embed.weight), W_Q, W_K, W_V (thirds of attn in_proj_weight), W_O (attn out_proj), W_in (mlp_in),
+  W_out (mlp_out), W_U (unembed); biases skipped. Plus all of these together.
+- Measures per matrix and checkpoint: relative distance from init r(t) = ||W_t - W_0||_F / ||W_0||_F, and norm ratio
+  n(t) = ||W_t||_F / ||W_0||_F (needed because weight decay alone pushes r toward 1 as W_t shrinks to 0).
+- Time axis: step / clean grok step (first laser.npz checkpoint with clean test acc >= 0.95, as summary_fig1); t_mem =
+  first metrics.npz step with train acc >= 0.99.
+- Reported (notes/weight_movement.md): r and n at the checkpoints nearest t_mem, 0.25, 0.5, 0.8, 1.0 x grok and the last
+  checkpoint, per run, plus medians over runs. Figure figures/weight_movement.png: r vs step / grok, one panel per matrix,
+  thin line per run, thick median. No pass mark, no threshold, no comparison is tested.
+- Code: src/weight_movement.py (torch; runs on the Mac). Tested on one run in Claude's sandbox before Rhea runs it.
+- Dec 13 (labels only; Rhea: "relabel with plain names"): src/laser_run_fig.py title/subtitle use plain names (no rule
+  numbers; "clean grok step" instead of t_gen) and the top panel labels the dotted line "memorized" and the dashed line
+  "grokked"; legend moved to center left so the labels do not overlap. scripts/text_only_check.py: TEXT-ONLY vs HEAD. Redrawn with scripts/redraw_figs.py (12 per-run figures; the
+  dated Nov 17 snapshots kept, their _dec2 copies replaced). Old script: scripts/old/laser_run_fig_pre_dec13_plainnames.py.
+- Dec 13 (Rhea): figures/archive_stale/summary_fig3_q3_removed.png and summary_fig5_q2_rank.png moved to figures/_to_delete/ (*_stale_nov9.png); reasons in archive_stale/README.md.
+- Dec 13 08:17: src/weight_movement.py run by Rhea on the Mac (12 runs) -> notes/weight_movement.md, figures/weight_movement.png, runs/<r>/weight_movement.npz. Clean grok steps match notes/cut_train.md for tf_s0-2. Readings are Rhea's.
+- Dec 13: presentation_figures/ = copies of the talk figures, named by slide number of Rhea's Google Slides scaffold (README inside). No figure changed.
+- Dec 13 (Rhea: "move all corrected figures into figures"): figures/two_timescale.png redrawn from src/two_timescale_fig.py with scripts/redraw_figs.py (plain legend; byte-identical to notes/check_figures_diffs/two_timescale_redraw_dec10.png). Old Nov 24 file: figures/_to_delete/two_timescale_nov24_stale_legend.png (folder re-created; the earlier figures/_to_delete/ was no longer there on Dec 13). summary_fig1_training.png and the 12 *_laser_2K figures were already corrected in figures/.
+- Dec 13 (Rhea): blog/assets/img copies of summary_fig1_training.png and two_timescale.png replaced with the corrected figures/ versions; all 12 blog figures now match figures/.
+- Dec 13 (Rhea): loose figures/summary_fig3_q3_removed.png (Dec 2, untracked, withdrawn figure) moved to figures/_to_delete/summary_fig3_q3_removed_dec2_loose.png.
+
+## Dec 13: src/arch_diagram.py (presentation schematic; no data, no results). Decision by Rhea, wording by Claude
+- Schematic of the 1-layer transformer as built in src/model.py (W_E + pos -> W_Q/W_K/W_V, W_O -> W_in -> ReLU,
+  512 neurons -> W_out -> W_U; bracket W_L = W_U W_out). One PNG per slide role in presentation_figures/keys/
+  (orange = matrix changed by the experiment, blue = what is measured): plain, read_we, train_all, cut, cut_measure,
+  cut_train, neurons, open_search, grad_we, edit, holdzero, edit_trace, all_weights. Rhea asked for one key per slide.
+- Dec 13 (later): redrawn as a residual-stream diagram (4 attention heads each with W_Q W_K W_V, then W_O; + nodes where attention and MLP add back; W_L shown as a dashed link W_out to W_U); PNG + SVG. Earlier version kept in scripts/old/arch_diagram_pre_dec13_v2.py.
+- Dec 13 (later 2): matrices drawn as grids with their weight shapes, colored with summary_figs.py CUT_COLORS (W_E pink, W_in amber, W_out blue, W_U orange, W_L green; attention/W_O grey); insets sketch the rank-k cut (U Sigma V^T, top k kept), the Fourier edit and hold/zero (illustrations, not data). Previous version: scripts/old/arch_diagram_pre_dec13_v3.py.

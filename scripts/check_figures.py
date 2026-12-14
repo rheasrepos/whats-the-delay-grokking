@@ -42,6 +42,8 @@ JOBS = [
     (["src/transition_fig.py"], {}, False, False),
     (["src/two_timescale_fig.py"], {}, False, False),
     (["src/summary_figs.py"] + RUNS12[:3] + ["--exclude-k", "1"], {}, False, False),
+    (["src/holdzero_fig.py"], {}, False, False),  # Dec 12: added (numpy writer, was not in JOBS)
+    (["src/pathviews_figs.py"], {}, False, False),  # Dec 12: added (numpy writer, was not in JOBS)
     (["src/barlow_r.py"], {}, True, False),
     (["src/filmstrip_fig.py"], {}, True, False),
     (["src/jlens48.py"], {}, True, False),

@@ -17,6 +17,10 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
 - One-line answer: no; but projecting the token embedding onto a Fourier basis mid-plateau ends the plateau in a few
   hundred steps. The delay looks like the embedding acquiring the right basis (cf. Liu 2022; Jeong 2026).
 
+Questions from Rhea's own notes (added Dec 12; source in brackets; pointers are facts, the answers are Rhea's):
+- "Is the grok shift the cleanup? Is the plateau just the two losses moving in opposite proportions?" [vault: Progress measures (Nanda) notes, p. 2] -> heatmap, path map, rule 15 (0/12).
+- "So grokking is not considered emergent?" [vault: Emergent abilities (Wei) notes] and "not scale emergence" [Stream, Nov 29] -> mirage thread: proposal footnote (Schaeffer et al. 2023), check-in threshold checks (mirage_checks.md, 0.5-0.99), dynamics scan (test loss leads accuracy in some settings; all-pairs loss).
+
 ## 2. Setup
 - Nanda task/model; p = 113 (and 97); 30% train; wd 0.3/1/3; clean test pairs (all-pairs plateau 0.27 is the swap symmetry).
 - T = steps from the edit to clean acc >= 0.95 (first crossing). Pre-registration: notes/pipeline.md.
@@ -41,6 +45,13 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
   v16_rule20.md, v29_rule29_30.md). SVD's subspace overlaps the circuit only after cleanup (rule 33c, laser_timing.md).
   Literature check: not found in prior work (lit_novelty_nov27.md, claim 3).
 
+Questions from Rhea's own notes (added Dec 12; source in brackets; pointers are facts, the answers are Rhea's):
+- "Is SVD special, or does any removal work?" [OH oct 8 doc, LASER] -> rule 18: a random subspace of the same rank does as well (v14_norm_control.md).
+- "Is it LASER-as-grokking-in-practice?" [vault: LASER notes, p. 8] -> all of Act I.
+- "Excluded loss improving: is that what pruning is effectively doing?" [vault: Nanda notes, p. 2] -> rule 15, 0/12.
+- "Rank over time: is there a pattern?" [vault: Nanda notes, p. 1] -> erank W_L falls at the grok (aligned_average.png); rules 3, 7.
+- "Weight decay: does stripping learned weights let it grok?" [vault: Grokking (Power) notes, p. 2] -> v50: only decay on every matrix groks; shrink to same norm never faster than restart (0/6, v14).
+
 ## 4. Act II: the embedding edit
 - Fourier projection of W_E vs norm-matched random at 0.5: 6/6 sooner, median 550 steps (rule 19, CONF; one fixed random draw).
 - Proper random control, a different subspace per base and draw (rule 47a, DESC, FRESH): random / wrong-Fourier
@@ -54,6 +65,11 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
   0.25 and 0.5, 0.50 at 0.8. Earlier: freq switch imposed by the cut (Nov 22, EXPL), stays through re-projections (rule 25).
 - Needs almost all of the non-Fourier part removed: partial alpha 0.25 -> 7.9-32x slower (rule 37, DESC).
 - The basis cannot yet be found from data: learned/gradient selectors fail (rule 23, NULL).
+
+Questions from Rhea's own notes (added Dec 12; source in brackets; pointers are facts, the answers are Rhea's):
+- "How do values persist from embedding -> attention/MLP -> unembed?" [vault: Nanda notes, p. 4] -> the W_E edit alone ends the plateau.
+- "How is key frequency defined? What was retrofitted vs found?" [vault: Nanda notes, p. 7] -> K is defined twice: rule 22 (smallest K holding >= s* of W_E's non-constant Fourier power) vs the hindsight key part (Part 3); rule 32's K: CHECK before stating.
+- "Which neurons matter? Are they part of the circuit?" [Apple Notes, Nov; _questions.md] -> neuron-level rest share (neuron_q3.md); neurons3d widget.
 
 ## 5. A recipe without hindsight, and where it transfers
 - Composite moduli n = 111, 115 (rule 49, DESC): recipe sooner than random and restart in 12/12 cells.
@@ -70,6 +86,11 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
   corrected Dec 4 from "freezing W_E or W_U blocks the grok"). W_E lr x10 helps little (29A, weak).
 - Re-init everything but the edited W_E: 3/6, seed-dependent (rule 24, NULL).
 - After the edit: re-fit training set (~80-100 steps) then generalize (~100-400) (EXPL, posthoc_checks.md).
+
+Questions from Rhea's own notes (added Dec 12; source in brackets; pointers are facts, the answers are Rhea's):
+- "Is grokking bouncing out of a flat minimum into a steep pit? What does the landscape look like?" [vault: Nanda notes] -> path map (one run, post hoc); flatness explains the edit 0/6 (rule 42); note this runs opposite to SAM's flat-minima story [vault: SAM notes].
+- "Can a mode-connecting path grok?" [vault: Mode connectivity (Garipov) notes, p. 7] -> rule 51: curved paths between base end and edited end stay near zero training loss; straight lines cross barriers (rule 43, 15/18).
+- "What do the residuals represent in the loss landscape and in terms of the embeddings?" [Stream, Nov 29; unanswered] -> open.
 
 ## 6b. Exploratory box (optional, appendix)
 - J-lens lead (rule 48, EXPL): in 2-layer models the readable mid-layer span is not needed by normally trained models but
@@ -114,10 +135,20 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
   interference", "excess capacity".
 - Honors ML overlap: shared scaffold origin, separate code and runs (disclose).
 
+Questions from Rhea's own notes (added Dec 12; source in brackets; pointers are facts, the answers are Rhea's):
+- "Is grokking only for small datasets? Only with weight decay?" [vault: Power notes] -> tested: wd 0.3, 1, 3; recipe fails at 15-20% data (rule 38). Not tested: no weight decay, larger data.
+- "Is weight decay always optimally 0.3?" [Stream, Dec 3; unanswered] -> our runs do not measure an optimum.
+- Reproducibility: replays move T by 0-210 steps (pipeline.md Dec 12, Rhea's reading).
+
 ## 7b. Future work (questions, not claims)
 - Can structure in the embedding stand in for data? Rule 38: at 20% train data only the edited runs grokked within the
   budget (restart and random did not); at 15% nothing did. Rule 38 FAILED its pass mark, so phrase as a question.
 - A basis-free selector (rule 23 failed); a non-modular task; an LLM that can do the task (rule 45 floor).
+
+Questions from Rhea's own notes (added Dec 12; source in brackets; pointers are facts, the answers are Rhea's):
+- Lazy -> rich [vault: "Networks that start lazier take longer to grok"]: Kumar, Bordelon, Gershman & Pehlevan, arXiv 2310.06110 (verified Dec 12; abstract: grokking as "transitioning from lazy training dynamics to a rich, feature learning regime"; determinants: rate of feature learning, set by output scale, and alignment of initial features with the target). Not tested here: NTK drift was dropped Nov 10; no output-scale or init-scale sweep. Indicators we have, not plotted as lazy/rich: W_E's centred variance in its final top-3 axes 0.043 at step 0, median 0.104, 0.421 at the end (pathviews.md, one run); erank W_L falls at the grok; rule 24: trained W_E + fresh rest groks 4-43x faster.
+- "Does activation smoothness change the edge of stability?" [_questions.md, Oct 9 idea 1] -> not done.
+- Lottery ticket vs LASER [vault: LASER notes; OH oct 8] -> no magnitude-pruning or sparse-mask comparison here.
 
 ## 7c. AI-use statement
 - Rhea: every experimental decision, rule, prediction and pass mark (pipeline.md: "Decisions by Rhea"); the prose.
@@ -130,6 +161,10 @@ EXPL = exploratory/post hoc; NULL = pre-registered and failed. Numbers as logged
   speedup there; wrong FREQUENCIES do here). Hampton et al. 2026 (Fourier init). Mehendale & Chopra 2026 (rank from init).
   Liu et al. 2022. Nguyen 2026 (discrete log). Millière & Buckner (forthcoming): interventions validate mechanistic
   claims (verified Nov 30). Others in lit_novelty_nov27.md: UNVERIFIED.
+
+Questions from Rhea's own notes (added Dec 12; source in brackets; pointers are facts, the answers are Rhea's):
+- Millière & Buckner, "Interventionist Methods for Interpreting Deep Neural Networks", forthcoming in Piccinini (ed.), Neurocognitive Foundations of Mind, OUP (PhilArchive MILIMF-2; re-read Dec 12). Affiliations in the PDF: Macquarie University and University of Houston (Rhea's Nov 28 Stream note says Oxford: check). Argument: probing alone cannot show causal use; "we need to intervene directly on the network to reveal its causal structure." Do not write that they say interventions are needed for every mechanistic claim. Our interventions: rank cuts, W_E edit, hold/zero, trained-model ablations, each with controls; correlational: open search, progress measures, path views. [Stream, Nov 28]
+- Minegishi, Iwasawa & Matsuo, arXiv 2310.19470 (re-read Dec 12): grokked tickets "significantly reduces delayed generalization"; "not due solely to reduced weight norms" but "to the discovery of good subnetworks". Compare with our norm controls: shrink never faster (0/6), Fourier edit beats full-rank shrink to the same norm (6/6, rule 30), random subspace matches the rank cut (rule 18). Closest prior work for cut-then-train (checkin_outline.md row 5).
 
 ## 9. Claims check (Dec 4): every "why" or summary phrase above, traced
 Status: SOURCED = the words are in the cited file; INTERPRETATION = a reading of the data written by Claude, not a
