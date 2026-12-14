@@ -113,7 +113,7 @@ def plot_run(name, m, M, figd):
     for ax, key, title in [(axes[0], "w_l", "W_L = W_U W_out (centered)"), (axes[1], "w_out", "W_out")]:
         S = m[f"s/{key}"]
         S = np.log10(S / S[:, :1])
-        pc = ax.pcolormesh(st, np.arange(1, S.shape[1] + 1), S.T, shading="nearest", cmap="viridis", vmin=-3, vmax=0)
+        pc = ax.pcolormesh(st, np.arange(1, S.shape[1] + 1), S.T, shading="nearest", cmap=__import__("palette").SEQ.reversed(), vmin=-3, vmax=0)
         ax.set_xscale("log")
         ax.set_ylabel("singular value index i")
         ax.set_xlabel("training step (log scale)")
@@ -121,9 +121,9 @@ def plot_run(name, m, M, figd):
         ax.set_title(f"{title}: singular values relative to the largest, log10(s_i / s_1), vs training step", fontsize=9)
         fig.colorbar(pc, ax=ax, fraction=0.04)
     ax = axes[2]
-    ax.plot(st, m["erank/w_l"], c="#1baf7a", lw=2, label="effective rank of W_L")
-    ax.plot(st, m["erank/w_out"], c="#2a78d6", lw=2, label="effective rank of W_out")
-    for key, c in [("w_l", "#1baf7a"), ("w_out", "#2a78d6")]:
+    ax.plot(st, m["erank/w_l"], c="#4caf3f", lw=2, label="effective rank of W_L")
+    ax.plot(st, m["erank/w_out"], c="#3498db", lw=2, label="effective rank of W_out")
+    for key, c in [("w_l", "#4caf3f"), ("w_out", "#3498db")]:
         if np.isfinite(m[f"onset/{key}"]):
             ax.axvline(m[f"onset/{key}"], c=c, ls=":", lw=1.5)
     ax.axvline(m["t_gen"], c="k", ls="--", lw=1, label="the grok (test accuracy 0.95)")
@@ -133,8 +133,8 @@ def plot_run(name, m, M, figd):
     ax.set_title("effective rank vs training step", fontsize=9)
     ax.grid(alpha=0.3)
     ax2 = ax.twinx()
-    ax2.plot(np.maximum(M["step"], 1), M["test_acc"], c="#52514e", lw=1, alpha=0.6)
-    ax2.set_ylabel("test accuracy (grey)")
+    ax2.plot(np.maximum(M["step"], 1), M["test_acc"], c="#39ff14", lw=1.5, alpha=0.8)
+    ax2.set_ylabel("test accuracy (neon green)")
     ax2.set_ylim(0, 1.02)
     ax.legend(fontsize=7, loc="lower left")
     header(fig, f"Singular-value spectra of W_L and W_out, and their effective rank, vs training step: run {name}",
@@ -143,7 +143,7 @@ def plot_run(name, m, M, figd):
     plt.close(fig)
     # v6: rank over time for every matrix (relative to its own plateau value)
     fig, ax = plt.subplots(figsize=(7, 3.8))
-    cm = plt.get_cmap("tab10")
+    cm = __import__("palette").CAT
     for i, k in enumerate(ALLMATS):
         ax.plot(
             m["step"] / m["t_gen"], m[f"erank/{k}"] / m[f"erank0/{k}"], c=cm(i), lw=2.4 if k == "w_l" else 1.4, label=k
@@ -166,7 +166,7 @@ def plot_all(res, figd):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    col = {"0.3": "#eda100", "1": "#1baf7a", "3": "#e87ba4"}
+    col = {"0.3": "#45b7d1", "1": "#9b59b6", "3": "#ff6b6b"}
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharex=True)
     for name, m in res.items():
         wd = re.findall(r"_wd([\d.]+)_", name)

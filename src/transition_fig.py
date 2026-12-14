@@ -30,12 +30,12 @@ NAMES = {
     "circ": "circuit share of W_L norm",
     "erank": "effective rank of W_L",
 }
-CC = {"acc": "black", "rest": "tab:orange", "ov": "tab:green", "circ": "tab:blue", "erank": "tab:purple"}
+CC = {"acc": "#39ff14", "rest": "#9b59b6", "ov": "#45b7d1", "circ": "#f39c12", "erank": "#4caf3f"}
 SET = {
-    "wd0.3": ("tab:orange", "p=113, wd 0.3"),
-    "wd1": ("tab:green", "p=113, wd 1"),
-    "wd3": ("tab:pink", "p=113, wd 3"),
-    "p97": ("tab:blue", "p=97, wd 1"),
+    "wd0.3": ("#45b7d1", "p=113, wd 0.3"),
+    "wd1": ("#9b59b6", "p=113, wd 1"),
+    "wd3": ("#ff6b6b", "p=113, wd 3"),
+    "p97": ("#f39c12", "p=97, wd 1"),
 }
 T = {k: [] for k in NAMES}
 tags = []

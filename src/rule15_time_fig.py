@@ -32,13 +32,13 @@ for d in sorted(glob.glob("runs/zp113_f03_*")) + sorted(glob.glob("runs/zp97_f03
 U, C = np.array(U), np.array(C)
 G = U - C
 fig, (a, b) = plt.subplots(1, 2, figsize=(12.5, 4.4))
-for A, col, lab in ((U, "black", "uncut model"), (C, "tab:red", "after the rank-2K cut")):
+for A, col, lab in ((U, "#333333", "uncut model"), (C, "#4caf3f", "after the rank-2K cut")):
     for row in A:
         a.plot(GRID, row, color=col, lw=0.5, alpha=0.3)
     a.fill_between(GRID, np.nanpercentile(A, 25, 0), np.nanpercentile(A, 75, 0), color=col, alpha=0.18, lw=0)
     a.plot(GRID, np.nanmedian(A, 0), color=col, lw=2.3, label=lab)
 a.axhspan(
-    min(R), max(R), color="tab:blue", alpha=0.15, lw=0, label=f"end of training, all runs ({min(R):.2f}-{max(R):.2f})"
+    min(R), max(R), color="#bbbbbb", alpha=0.35, lw=0, label=f"end of training, all runs ({min(R):.2f}-{max(R):.2f})"
 )
 for ax in (a, b):
     ax.axvline(1.0, color="gray", ls="--", lw=1)
@@ -54,14 +54,14 @@ a.set_ylim(0, 1)
 a.legend(frameon=False, fontsize=8.5, loc="lower left")
 a.set_title("rest share vs training time: uncut model and after the rank-2K cut", fontsize=10)
 for row in G:
-    b.plot(GRID, row, color="tab:purple", lw=0.5, alpha=0.35)
-b.fill_between(GRID, np.nanpercentile(G, 25, 0), np.nanpercentile(G, 75, 0), color="tab:purple", alpha=0.2, lw=0)
-b.plot(GRID, np.nanmedian(G, 0), color="tab:purple", lw=2.3)
+    b.plot(GRID, row, color="#9b59b6", lw=0.5, alpha=0.35)
+b.fill_between(GRID, np.nanpercentile(G, 25, 0), np.nanpercentile(G, 75, 0), color="#9b59b6", alpha=0.2, lw=0)
+b.plot(GRID, np.nanmedian(G, 0), color="#9b59b6", lw=2.3)
 b.axhline(0, color="gray", lw=1)
 b.set_ylabel("rest share, uncut minus cut (above 0 = the cut lowers it)")
 b.set_title("drop in rest share from the cut vs training time", fontsize=10)
 header(fig, "Rest share (non-circuit share of the MLP output signal) vs training time, uncut and after the rank-2K cut, 12 base runs",
-       "Thin lines: one per run; thick: median; band: middle half of runs; blue band: end-of-training values. Dotted = 0.8 of the grok, where "
+       "Thin lines: one per run; thick: median; band: middle half of runs; grey band: end-of-training values. Dotted = 0.8 of the grok, where "
        "the pre-registered test (rule 15) is read; dashed = the grok.")
 fig.savefig("figures/rule15_over_time.png", dpi=200)
 i = lambda v: int(np.argmin(abs(GRID - v)))

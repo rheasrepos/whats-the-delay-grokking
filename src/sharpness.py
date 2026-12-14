@@ -302,7 +302,7 @@ if not A.smoke:
     from figstyle import header
 
     fig, axs = plt.subplots(1, 3, figsize=(16, 4.4))
-    col = {"we_four": "C3", "we_four_rand0": "C1", "restart": "C0"}
+    col = {"we_four": "#ff8c42", "we_four_rand0": "#3498db", "restart": "#333333"}
     nice = {"we_four": "W_E Fourier projection", "we_four_rand0": "random token projection (same size, norm)", "restart": "no edit (restart)"}
     for k, T in traces.items():
         if len(k) == 2 and T:

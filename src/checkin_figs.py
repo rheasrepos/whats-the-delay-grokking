@@ -34,9 +34,9 @@ for d in sorted(glob.glob("runs/zp113_f03_*")) + sorted(glob.glob("runs/zp97_f03
     )
 fig, ax = plt.subplots(figsize=(9, 4.2))
 x = np.arange(len(rows))
-ax.scatter(x, [r[1] for r in rows], c="black", s=45, label="uncut, at 0.8 t_gen", zorder=3)
-ax.scatter(x, [r[2] for r in rows], c="tab:red", s=45, marker="s", label="after the rank-2K cut", zorder=3)
-ax.scatter(x, [r[3] for r in rows], c="tab:blue", s=45, marker="^", label="end of training (reference)", zorder=3)
+ax.scatter(x, [r[1] for r in rows], c="#333333", s=45, label="uncut, at 0.8 t_gen", zorder=3)
+ax.scatter(x, [r[2] for r in rows], c="#4caf3f", s=45, marker="s", label="after the rank-2K cut", zorder=3)
+ax.scatter(x, [r[3] for r in rows], c="#333333", s=45, marker="^", label="end of training (reference)", zorder=3)
 for j, r in enumerate(rows):
     ax.plot([j, j], [r[3], r[1]], c="lightgray", lw=1, zorder=1)
     h = (r[1] + r[3]) / 2
@@ -77,8 +77,8 @@ for j, (f, c) in enumerate(order):
     v = np.array([r[c] - r["restart"] for (b, ff), r in sorted(cells.items()) if ff == f and c in r and "restart" in r])
     wd3 = np.array(["wd3" in b for (b, ff), r in sorted(cells.items()) if ff == f and c in r and "restart" in r])
     jit = np.linspace(-0.18, 0.18, len(v))
-    ax.scatter(j + jit[~wd3], v[~wd3], c="tab:blue", s=40, label="weight decay 1" if j == 0 else None, zorder=3)
-    ax.scatter(j + jit[wd3], v[wd3], c="tab:orange", s=40, marker="s", label="weight decay 3" if j == 0 else None, zorder=3)
+    ax.scatter(j + jit[~wd3], v[~wd3], c="#9b59b6", s=40, label="weight decay 1" if j == 0 else None, zorder=3)
+    ax.scatter(j + jit[wd3], v[wd3], c="#ff6b6b", s=40, marker="s", label="weight decay 3" if j == 0 else None, zorder=3)
     ax.plot([j - 0.3, j + 0.3], [np.nanmedian(v)] * 2, c="black", lw=1.5)
     ax.text(j, ax.get_ylim()[1], "", ha="center")
     ax.annotate(f"{int((v < 0).sum())}/{len(v)}", (j, 420), ha="center", fontsize=9)

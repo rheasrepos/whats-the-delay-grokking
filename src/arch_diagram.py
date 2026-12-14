@@ -1,6 +1,6 @@
 """Schematic of the transformer in src/model.py, with the matrices each slide changes or measures highlighted.
 Presentation only (Dec 13): no data, no results. Matrices are drawn as grids with their shapes (rows x columns of the
-nn.Linear / nn.Embedding weight), colored with the per-matrix palette of src/summary_figs.py (CUT_COLORS).
+nn.Linear / nn.Embedding weight), colored with the raddotcom matrix colors of src/palette.py.
 Flow follows model.py: embed (W_E) + pos -> attention (nn.MultiheadAttention, 4 heads of 32 dims: W_Q, W_K, W_V packed
 in in_proj; W_O = out_proj) -> residual add -> mlp_in (W_in) -> ReLU (512 neurons) -> mlp_out (W_out) -> residual add
 -> unembed (W_U) at the '=' position. W_L = W_U W_out. Insets sketch the operation (rank-k cut, Fourier edit, hold/zero).
@@ -15,9 +15,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, Circle
 
-# per-matrix colors: src/summary_figs.py CUT_COLORS; attention and W_O are not plotted there, so grey
-MC = {"W_E": "#e87ba4", "W_in": "#eda100", "W_out": "#2a78d6", "W_U": "#eb6834", "W_L": "#1baf7a",
-      "W_QKV": "#8c8c8c", "W_O": "#8c8c8c", "neurons": "#8c8c8c"}
+from palette import MAT  # Dec 13: raddotcom matrix colors (src/palette.py)
+MC = {"W_E": MAT["w_e"], "W_in": MAT["w_in"], "W_out": MAT["w_out"], "W_U": MAT["w_u"], "W_L": MAT["w_l"],
+      "W_QKV": MAT["attn"], "W_O": MAT["attn"], "neurons": MAT["neurons"]}
 STREAM, GREY = "#4d4d4d", "#bdbdbd"
 OUT = os.path.join(os.path.dirname(__file__), "..", "presentation_figures", "keys")
 NAMES = ["W_E", "W_QKV", "W_O", "W_in", "neurons", "W_out", "W_U"]
@@ -55,7 +55,7 @@ def matrix(ax, x, y, w, h, color, focus, measured=False, nr=6, nc=6, label=None,
     ax.add_patch(Rectangle((x, y), w, h, fc="none", ec=color if focus else GREY, lw=1.6 if focus else 0.7, zorder=4))
     if label:
         ax.text(x + w / 2, y + h + 0.06, label, ha="center", va="bottom", fontsize=7.5,
-                color="black" if focus else "0.35", fontweight="bold" if focus else "normal")
+                color="black" if focus else "0.35", fontweight="normal")
     if dims:
         ax.text(x + w / 2, y - 0.06, dims, ha="center", va="top", fontsize=5.5, color="0.45")
     if tag:
@@ -182,7 +182,7 @@ def draw(name, title, changed, measured, wl, inset):
     arrow(ax, (6.95, 2.95), (6.6, 2.95))
     matrix(ax, 6.95, 2.15, 0.16, 1.6, MC["neurons"], foc("neurons"), "neurons" in measured, nr=10, nc=1)
     ax.text(7.03, 2.08, "ReLU\n512\nneurons", ha="center", va="top", fontsize=6,
-            fontweight="bold" if foc("neurons") else "normal")
+            fontweight="normal")
     arrow(ax, (7.35, 2.95), (7.15, 2.95))
     matrix(ax, 7.35, 2.7, 1.6, 0.5, MC["W_out"], foc("W_out"), "W_out" in measured, nr=3, nc=10, label="W_out",
            dims="128 x 512", tag="CUT" if "W_out" in changed else None)
@@ -201,7 +201,7 @@ def draw(name, title, changed, measured, wl, inset):
                                 connectionstyle="arc3,rad=-0.35"))
     ax.text(10.95, 2.7, "W_L = W_U W_out\n(113 x 512)" + ("\nCUT" if wl == "changed" else "\nmeasured" if on else ""),
             ha="left", va="center", fontsize=6.5, color=MC["W_L"] if on else "0.45",
-            fontweight="bold" if on else "normal")
+            fontweight="normal")
     ax.text(-0.15, 5.25, title, ha="left", va="top", fontsize=8.5)
     if changed or measured or wl:
         ax.text(-0.15, (-2.3 if tall else -0.4), "bright = used by this slide; hatched = measured; CUT / EDIT = changed;"

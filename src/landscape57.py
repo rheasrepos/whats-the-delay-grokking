@@ -122,7 +122,7 @@ def part_A():
     import matplotlib.pyplot as plt
     fig, axs = plt.subplots(1, 3, figsize=(15, 4.2))
     for (b, f, c), rec in plots.items():
-        col = "C3" if c == "we_four" else "C0"
+        col = "#ff8c42" if c == "we_four" else "#333333"
         for nm, ls in (("straight", ":"), ("curve", "-")):
             R = rec[nm]
             axs[0].plot(R[:, 0], R[:, 1], ls, color=col, lw=0.8, alpha=0.6)
@@ -133,7 +133,7 @@ def part_A():
     axs[2].set(ylabel="neuron-level key count K (definition B)", title="Circuit size K vs position on the path")
     for a in axs:
         a.set_xlabel("position on the path (0 = base run's end, 1 = continuation's end)")
-    axs[2].legend(handles=[Line2D([], [], ls=ls, color=c, lw=0.8) for c in ("C3", "C0") for ls in ("-", ":")],
+    axs[2].legend(handles=[Line2D([], [], ls=ls, color=c, lw=0.8) for c in ("#ff8c42", "#333333") for ls in ("-", ":")],
                   labels=["W_E Fourier edit continuation, fitted curve", "W_E Fourier edit continuation, straight line",
                           "no edit (restart), fitted curve", "no edit (restart), straight line"], fontsize=7, frameon=False)  # proxies, not drawn
     header(fig, "Training loss, Fourier concentration of W_E and circuit size K vs position on the path between a base run's end and a continuation's end",
@@ -252,7 +252,7 @@ def part_D(b="zp113_f03_tf_s3", f=0.5, n=41):
     import matplotlib.pyplot as plt
     fig, axs = plt.subplots(1, 2, figsize=(13, 5.2))
     for ax, G, lab in ((axs[0], np.log10(Lg), "log10 training loss"), (axs[1], Eg, "clean test error (share of clean pairs wrong)")):
-        im = ax.contourf(A, Bg, G, levels=30, cmap="viridis")
+        im = ax.contourf(A, Bg, G, levels=30, cmap=__import__("palette").SEQ.reversed())
         fig.colorbar(im, ax=ax, label=lab)
         T = np.array(traj)
         ax.plot(T[:, 1], T[:, 2], ".-", color="orange", lw=1.2, ms=3, label="base run, from the edit step on (time runs from (0, 0))")

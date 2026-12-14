@@ -201,8 +201,8 @@ for (b, f, c), (Ls, Lc) in curves.items():
     if c != "we_four":
         continue
     lowv = [r for r in rec if (r["b"], r["f"], r["c"]) == (b, f, c)][0]["ov"] <= 2 / 3
-    axs[0 if lowv else 1].plot(Ls[:, 0], Ls[:, 1], color="0.6", lw=1)
-    axs[0 if lowv else 1].plot(Lc[:, 0], Lc[:, 1], color="C3", lw=1.2)
+    axs[0 if lowv else 1].plot(Ls[:, 0], Ls[:, 1], color="#bbbbbb", lw=1)
+    axs[0 if lowv else 1].plot(Lc[:, 0], Lc[:, 1], color="#ff8c42", lw=1.2)
 for a, ttl in zip(axs, ("edited lines, low key overlap", "edited lines, high key overlap")):
     a.set(
         xlabel="position along the path (0 = base run's end, 1 = edited continuation's end)",
@@ -210,7 +210,9 @@ for a, ttl in zip(axs, ("edited lines, low key overlap", "edited lines, high key
         yscale="symlog",
         title="training loss vs position: " + ttl,
     )
-    a.legend(handles=[Line2D([], [], color="0.6", lw=1), Line2D([], [], color="C3", lw=1.2)],
+    a.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}" if abs(v) >= 1 or v == 0 else f"{v:.2f}"))  # Dec 14 cosmetic: no 6.10419e-1 style end labels
+    a.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+    a.legend(handles=[Line2D([], [], color="#bbbbbb", lw=1), Line2D([], [], color="#ff8c42", lw=1.2)],
              labels=["straight line", "fitted quadratic Bezier curve"], fontsize=8, frameon=False)  # legend proxies, not drawn
 header(fig, "Training loss along the straight line and along a fitted low-loss curve between a base run's end and its edited continuation's end",
        "One pair of paths per edited line (fresh seeds, three starts). Left: ends share <= 2/3 of their key frequencies; right: more. Descriptive (rule 51).")

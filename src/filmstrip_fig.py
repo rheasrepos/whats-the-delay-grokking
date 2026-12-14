@@ -14,6 +14,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import palette as PALM  # Dec 13 raddotcom colors
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from model import make_model_from_config
@@ -45,13 +46,13 @@ tokens = np.arange(p)
 phase_color = (K0 * tokens) % p
 
 FRAMES = [
-    ("1. Memorization\n(step 500)", os.path.join(BASE, "ckpt_500.pt"), "#4a5568"),
-    ("2. Mid-Plateau\n(step 9,034 | 0.5 t_gen)", os.path.join(BASE, "ckpt_9034.pt"), "#4a5568"),
-    ("3a. Blind SVD Cut\n(W_E, +0 steps)", os.path.join(CT_SVD, "ckpt_9034.pt"), "#c53030"),
-    ("3b. W_E Fourier Cut\n(+0 steps)", os.path.join(CT_FOUR, "ckpt_9034.pt"), "#2b6cb0"),
-    ("3c. W_E Fourier Cut\n(+300 steps)", os.path.join(CT_FOUR, "ckpt_9334.pt"), "#2f855a"),
-    ("4. Natural Grok\n(step 17,897 | t_gen)", os.path.join(BASE, "ckpt_17897.pt"), "#4a5568"),
-    ("5. Post-Grok Ref\n(step 39,203)", os.path.join(BASE, "ckpt_39203.pt"), "#2d3748"),
+    ("1. Memorization\n(step 500)", os.path.join(BASE, "ckpt_500.pt"), "#666666"),
+    ("2. Mid-Plateau\n(step 9,034 | 0.5 t_gen)", os.path.join(BASE, "ckpt_9034.pt"), "#666666"),
+    ("3a. Blind SVD Cut\n(W_E, +0 steps)", os.path.join(CT_SVD, "ckpt_9034.pt"), "#3498db"),
+    ("3b. W_E Fourier Cut\n(+0 steps)", os.path.join(CT_FOUR, "ckpt_9034.pt"), "#ff8c42"),
+    ("3c. W_E Fourier Cut\n(+300 steps)", os.path.join(CT_FOUR, "ckpt_9334.pt"), "#f39c12"),
+    ("4. Natural Grok\n(step 17,897 | t_gen)", os.path.join(BASE, "ckpt_17897.pt"), "#666666"),
+    ("5. Post-Grok Ref\n(step 39,203)", os.path.join(BASE, "ckpt_39203.pt"), "#333333"),
 ]
 
 
@@ -171,7 +172,7 @@ col_titles = [
     f"$W_U$ (Unembedding)\nFixed $k={K0}$ plane (113 answers)",
 ]
 
-attn_colors = {"Q": "#2b6cb0", "K": "#319795", "V": "#d69e2e", "O": "#805ad5"}
+attn_colors = {"Q": "#45b7d1", "K": "#4ecdc4", "V": "#feca57", "O": "#9b59b6"}
 order_k0 = np.argsort(phase_color)
 
 for r_idx, (label, path, accent) in enumerate(FRAMES):
@@ -181,7 +182,7 @@ for r_idx, (label, path, accent) in enumerate(FRAMES):
     # Col 0: W_E fixed k=5 plane
     ax = axes[r_idx, 0]
     xy = d["WE_proj"]
-    ax.plot(xy[order_k0, 0], xy[order_k0, 1], color="#cbd5e0", lw=0.6, zorder=1)
+    ax.plot(xy[order_k0, 0], xy[order_k0, 1], color="#bbbbbb", lw=0.6, zorder=1)
     ax.scatter(xy[:, 0], xy[:, 1], c=phase_color, cmap="hsv", s=18, edgecolors="none", zorder=2)
     ax.set_aspect("equal", adjustable="datalim")
     ax.set_xticks([])
@@ -232,7 +233,7 @@ for r_idx, (label, path, accent) in enumerate(FRAMES):
     # Col 2: Tracked MLP neuron-pair loop (a=0, b=0..p-1)
     ax = axes[r_idx, 2]
     lxy = d["loop_xy"]
-    ax.plot(lxy[order_k0, 0], lxy[order_k0, 1], color="#cbd5e0", lw=0.7, zorder=1)
+    ax.plot(lxy[order_k0, 0], lxy[order_k0, 1], color="#bbbbbb", lw=0.7, zorder=1)
     ax.scatter(lxy[:, 0], lxy[:, 1], c=phase_color, cmap="hsv", s=16, edgecolors="none", zorder=2)
     ax.set_xticks([])
     ax.set_yticks([])
@@ -240,7 +241,7 @@ for r_idx, (label, path, accent) in enumerate(FRAMES):
     # Col 3: Logit(c=0) surface over (a, b)
     ax = axes[r_idx, 3]
     vmax = max(np.percentile(np.abs(d["surf_c0"]), 99), 1e-3)
-    ax.imshow(d["surf_c0"], cmap="RdBu_r", vmin=-vmax, vmax=vmax, origin="lower", aspect="equal")
+    ax.imshow(d["surf_c0"], cmap=PALM.DIV, vmin=-vmax, vmax=vmax, origin="lower", aspect="equal")
     ax.set_xticks([])
     ax.set_yticks([])
     ax.text(
@@ -256,7 +257,7 @@ for r_idx, (label, path, accent) in enumerate(FRAMES):
     # Col 4: W_U fixed k=5 plane
     ax = axes[r_idx, 4]
     uxy = d["WU_proj"]
-    ax.plot(uxy[order_k0, 0], uxy[order_k0, 1], color="#cbd5e0", lw=0.6, zorder=1)
+    ax.plot(uxy[order_k0, 0], uxy[order_k0, 1], color="#bbbbbb", lw=0.6, zorder=1)
     ax.scatter(uxy[:, 0], uxy[:, 1], c=phase_color, cmap="hsv", s=18, edgecolors="none", zorder=2)
     ax.set_aspect("equal", adjustable="datalim")
     ax.set_xticks([])

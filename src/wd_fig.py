@@ -24,7 +24,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figstyle import header
 
-WD_COL = {"0.3": "#eda100", "1": "#1baf7a", "3": "#e87ba4"}
+WD_COL = {"0.3": "#45b7d1", "1": "#9b59b6", "3": "#ff6b6b"}
 rows = []
 for d in sorted(glob.glob("runs/zp113_f03_*")):
     if not all(os.path.exists(f"{d}/{f}") for f in ["laser.npz", "spectra.npz", "metrics.npz"]):
@@ -65,7 +65,7 @@ for ax, key in zip(axes, titles):
             ax.scatter(r["tg"], r[key], s=55, color=c if r["done"] else "none", edgecolors=c, linewidths=1.8)
     x = np.array([3e3, 1e5])
     for f, ls in [(0.1, "--"), (0.3, ":")]:
-        ax.plot(x, f * x, c="#52514e", lw=1, ls=ls, label=f"lead = {f:g} × t_gen")
+        ax.plot(x, f * x, c="#333333", lw=1, ls=ls, label=f"lead = {f:g} × t_gen")
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_title(titles[key], fontsize=9.5)
@@ -74,7 +74,7 @@ for ax, key in zip(axes, titles):
 axes[0].set_ylabel("lead: training steps before the grok (log scale)")
 for wd, c in WD_COL.items():
     axes[2].scatter([], [], color=c, s=55, label=f"weight decay {wd}")
-axes[2].scatter([], [], color="none", edgecolors="#52514e", s=55, label="did not finish grokking")
+axes[2].scatter([], [], color="none", edgecolors="#333333", s=55, label="did not finish grokking")
 axes[2].legend(fontsize=8, loc="lower right")
 header(fig, "Lead of three early signals (training steps before the grok) vs the run's grok step, by weight decay",
        "One dot per base run (12 runs: p = 113 at weight decay 0.3, 1, 3 and p = 97). Dashed lines: lead = 0.1 and 0.3 of the grok step. "

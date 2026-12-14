@@ -1,5 +1,5 @@
 import torch, numpy as np, sys, matplotlib
-matplotlib.use('Agg'); import matplotlib.pyplot as plt
+matplotlib.use('Agg'); import matplotlib.pyplot as plt; import palette as PALM
 c=torch.load(sys.argv[1],map_location='cpu',weights_only=False)
 p=113; k=29; WE=c['embed.weight'][:p].double().numpy(); WE=WE-WE.mean(0)
 t=np.arange(p); C=np.cos(2*np.pi*k*t/p); S=np.sin(2*np.pi*k*t/p)
@@ -10,9 +10,9 @@ frac=((x*r)**2+(y*r)**2).sum()/(WE**2).sum()
 fig=plt.figure(figsize=(16,9),dpi=120); fig.patch.set_facecolor('white')
 ax=fig.add_axes([0.02,0.1,0.5,0.8]); ax.set_aspect('equal')
 th=np.linspace(0,2*np.pi,400); ax.plot(np.cos(th),np.sin(th),color='#ddd',lw=1,zorder=0)
-sc=ax.scatter(x,y,c='#9aa5b1',s=38,zorder=2,edgecolor='k',linewidth=.3)
+sc=ax.scatter(x,y,c='#bbbbbb',s=38,zorder=2,edgecolor='k',linewidth=.3)
 a,b=10,30; s=(a+b)%p
-for n,col,lab in [(a,'#e4572e','a = 10'),(b,'#1f77b4','b = 30'),(s,'#2a9d8f','a + b = 40')]:
+for n,col,lab in [(a,'#ff8c42','a = 10'),(b,'#3498db','b = 30'),(s,'#4caf3f','a + b = 40')]:
     ax.annotate('',xy=(x[n],y[n]),xytext=(0,0),arrowprops=dict(arrowstyle='-|>',color=col,lw=2.5),zorder=3)
     ax.text(1.18*x[n],1.18*y[n],lab,color=col,fontsize=15,ha='center',va='center',fontweight='bold')
 
@@ -33,10 +33,10 @@ def arc(t_len,r,col):
     ax.plot(X[:-6],Y[:-6],color=col,lw=3.2,zorder=4)
     ax.annotate('',xy=(X[-1],Y[-1]),xytext=(X[-7],Y[-7]),arrowprops=dict(arrowstyle='-|>',color=col,lw=3),zorder=5)
     m=t_len/2; return r*np.cos(th0+m), r*np.sin(th0+m)
-ma=arc(A,0.28,'#e4572e'); mb=arc(B,0.44,'#1f77b4'); ms=arc(Sx,0.60,'#2a9d8f')
-ax.text(ma[0]-0.14,ma[1]+0.05,r'$\theta_a$',fontsize=17,color='#e4572e',fontweight='bold',ha='center')
-ax.text(mb[0]*1.18,mb[1]*1.18,r'$\theta_b$',fontsize=17,color='#1f77b4',fontweight='bold',ha='center')
-ax.text(ms[0]*1.15+0.05,ms[1]*1.15,r'$\theta_{a+b}$',fontsize=17,color='#2a9d8f',fontweight='bold',ha='center')
+ma=arc(A,0.28,'#ff8c42'); mb=arc(B,0.44,'#3498db'); ms=arc(Sx,0.60,'#4caf3f')
+ax.text(ma[0]-0.14,ma[1]+0.05,r'$\theta_a$',fontsize=17,color='#ff8c42',fontweight='bold',ha='center')
+ax.text(mb[0]*1.18,mb[1]*1.18,r'$\theta_b$',fontsize=17,color='#3498db',fontweight='bold',ha='center')
+ax.text(ms[0]*1.15+0.05,ms[1]*1.15,r'$\theta_{a+b}$',fontsize=17,color='#4caf3f',fontweight='bold',ha='center')
 ax.text(-1.42,-1.38,(r'$\theta_a = %d/113$ turn,  $\theta_b = %d/113$ turn' '\n' r'$\theta_a+\theta_b = %d/113 = $ 1 full turn $+\ %d/113 = \theta_{a+b}$')%(ta,tb,ta+tb,ts),fontsize=13)
 
 for n in [0,1,2,3,4]:

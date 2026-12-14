@@ -14,6 +14,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import palette as PALM  # Dec 13 raddotcom colors
 
 INF = float("inf")
 OLD = [f"zp113_f03_tf_s{s}" for s in (0, 1, 2)] + [f"zp113_f03_wd3_s{s}" for s in (0, 1, 2)]
@@ -57,7 +58,7 @@ for ax, (lab, bases, new) in zip(
 ):
     for b in bases:
         g = tgen(b)
-        for c, col in (("we_four", "C3"), ("we_four_rand0", "C1"), ("restart", "C0")):
+        for c, col in (("we_four", "#ff8c42"), ("we_four_rand0", "#3498db"), ("restart", "#333333")):
             xs, ys = [], []
             for f in STARTS:
                 t, t0 = get(b, f, c, new)

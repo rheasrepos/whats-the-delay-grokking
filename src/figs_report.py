@@ -14,12 +14,13 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import palette as PALM  # Dec 13 raddotcom colors
 
-BLUE, ORANGE, AQUA, GRAY, INK, INK2 = "#257de0", "#f47230", "#00b894", "#8a8a8a", "#1f1f1f", "#6b6b6b"
+BLUE, ORANGE, AQUA, GRAY, INK, INK2 = "#3498db", "#ff8c42", "#4ecdc4", "#999999", "#333333", "#666666"
 plt.rcParams.update(
     {
         "font.size": 10,
-        "axes.edgecolor": "#c8c8c8",
+        "axes.edgecolor": "#bbbbbb",
         "axes.labelcolor": INK,
         "xtick.color": INK2,
         "ytick.color": INK2,
@@ -28,7 +29,7 @@ plt.rcParams.update(
         "figure.facecolor": "white",
         "axes.facecolor": "white",
         "axes.grid": True,
-        "grid.color": "#ececec",
+        "grid.color": "#e6e6e6",
         "grid.linewidth": 0.8,
     }
 )
@@ -57,9 +58,9 @@ def mean3(names):
 # ---- Figure 1
 BASES = [f"zp113_f03_tf_s{s}" for s in (3, 4, 5)] + [f"zp113_f03_wd3_s{s}" for s in (3, 4, 5)]
 CONDS = [
-    ("own\nFourier", BLUE, "o"),
-    ("wrong\nFourier", ORANGE, "s"),
-    ("random\nsubspace", AQUA, "^"),
+    ("own\nFourier", ORANGE, "o"),  # Dec 14: palette roles (edit orange, wrong teal, random blue)
+    ("wrong\nFourier", AQUA, "s"),
+    ("random\nsubspace", BLUE, "^"),
     ("no\nedit", GRAY, "D"),
 ]
 fig, axs = plt.subplots(1, 3, figsize=(11, 3.9), sharey=True)
@@ -73,7 +74,7 @@ for ax, f in zip(axs, (0.25, 0.5, 0.8)):
         ]
         if None in v:
             continue
-        ax.plot(range(4), v, color="#d6d6d6", lw=1, zorder=1)
+        ax.plot(range(4), v, color="#bbbbbb", lw=1, zorder=1)
         for i, (lab, c, m) in enumerate(CONDS):
             ax.scatter(i, v[i], s=46, color=c, marker=m, edgecolor="white", linewidth=1.5, zorder=3)
     ax.set_xticks(range(4))
@@ -108,7 +109,7 @@ SETS = [
     ("n = 111", "ct49_zp111_f03_*"),
     ("n = 115", "ct49_zp115_f03_*"),
 ]
-C2 = [("recipe", BLUE, "o", -0.22), ("random subspace", AQUA, "^", 0.0), ("no edit", GRAY, "D", 0.22)]
+C2 = [("recipe", ORANGE, "o", -0.22), ("random subspace", BLUE, "^", 0.0), ("no edit", GRAY, "D", 0.22)]  # Dec 14: palette roles
 fig, ax = plt.subplots(figsize=(10, 4))
 top = 0
 rng = np.random.default_rng(0)

@@ -173,9 +173,10 @@ def main():
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import palette as PALM  # Dec 13 raddotcom colors
 
     fig, axs = plt.subplots(1, 2, figsize=(11, 4))
-    for e, c in (("none", "k"), ("fourier", "C3"), ("rand", "C1"), ("svd", "C0")):
+    for e, c in (("none", "#333333"), ("fourier", "#ff8c42"), ("rand", "#3498db"), ("svd", "#45b7d1")):
         axs[0].plot(STEPS, [np.mean([r["acc_num"] for r in agg[(s, e)]]) for s in STEPS], "o-", color=c, label=e)
     axs[0].set(
         xscale="log",
@@ -185,7 +186,7 @@ def main():
     )
     axs[0].legend(fontsize=8)
     axs[1].plot(
-        STEPS, [agg[(s, "none")][0]["periodic_share"] for s in STEPS], "o-", color="C3", label="periods 2, 5, 10"
+        STEPS, [agg[(s, "none")][0]["periodic_share"] for s in STEPS], "o-", color="#ff8c42", label="periods 2, 5, 10"
     )
     axs[1].axhline(agg[(STEPS[0], "none")][0]["chance_share"], color="gray", ls=":", label="random subspace")
     axs[1].set(

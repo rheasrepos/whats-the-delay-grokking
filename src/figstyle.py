@@ -6,6 +6,8 @@ says what the figure shows and how to read it. Text only; never touches the plot
 """
 import textwrap
 
+import palette  # noqa: F401  Dec 13: raddotcom colors for every figure (style only)
+
 
 def header(fig, title, subtitle, width=None, top=None):
     """Title (wrapped at ~11 chars per inch) + grey subtitle (~17 chars per inch) above the axes; then tight_layout."""

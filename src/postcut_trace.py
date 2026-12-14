@@ -158,7 +158,7 @@ for ax, k in zip(axs.ravel()[:5], ("acc/clean", "four/w_u", "erank/w_l", "attn_a
         ax.plot(
             T["step"],
             T[k],
-            color={"we_four": "C3", "we_four_rand0": "C1", "restart": "C0"}[c],
+            color={"we_four": "#ff8c42", "we_four_rand0": "#3498db", "restart": "#333333"}[c],
             alpha=0.7,
             lw=1,
             label=c if b == BASES[0] else None,

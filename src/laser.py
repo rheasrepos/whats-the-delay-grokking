@@ -463,6 +463,7 @@ def plot(run_dir, m, kstar):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import palette as PALM  # Dec 13 raddotcom colors
 
     name = os.path.basename(run_dir)
     figd = os.path.join(os.path.dirname(__file__), "..", "figures")
@@ -471,10 +472,10 @@ def plot(run_dir, m, kstar):
     ks = m["ks"]
     fig, axes = plt.subplots(1, len(CUTS), figsize=(4.5 * len(CUTS), 3.8), sharey=True)
     for ax, cut in zip(axes, CUTS):
-        im = ax.pcolormesh(steps, ks, m[f"acc/{cut}/te"].T, vmin=0, vmax=1, cmap="viridis", shading="nearest")
+        im = ax.pcolormesh(steps, ks, m[f"acc/{cut}/te"].T, vmin=0, vmax=1, cmap=PALM.SEQ, shading="nearest")
         ax.set_xscale("log")
         ax.set_yscale("log")
-        ax.axhline(kstar, c="r", ls="--", lw=1)
+        ax.axhline(kstar, c="#e74c3c", ls="--", lw=1)
         ax.set_title(f"test acc after {cut} cut")
         ax.set_xlabel("checkpoint step")
     axes[0].set_ylabel("kept rank k")
@@ -499,14 +500,14 @@ def plot(run_dir, m, kstar):
     ax.set_title("Q2: best rank per checkpoint")
     ax.legend(fontsize=8)
     ax = axes[2]
-    ax.plot(steps, m["overlap"], c="C3")
+    ax.plot(steps, m["overlap"], c="#45b7d1")
     ax.set_ylim(0, 1)
     ax.set_title(f"Q2: overlap(top-{kstar} SVD, Fourier F_K)")
     ax = axes[3]
-    ax.plot(steps, m["q3/cut_circuit_kept"], c="C0", label="cut: circuit kept")
-    ax.plot(steps, m["q3/cut_remainder_removed"], c="C0", ls="--", label="cut: remainder removed")
-    ax.plot(steps, m["q3/train_circuit_kept"], c="C1", label="training→end: circuit kept")
-    ax.plot(steps, m["q3/train_remainder_removed"], c="C1", ls="--", label="training→end: remainder removed")
+    ax.plot(steps, m["q3/cut_circuit_kept"], c="#4caf3f", label="cut: circuit kept")
+    ax.plot(steps, m["q3/cut_remainder_removed"], c="#4caf3f", ls="--", label="cut: remainder removed")
+    ax.plot(steps, m["q3/train_circuit_kept"], c="#333333", label="training→end: circuit kept")
+    ax.plot(steps, m["q3/train_remainder_removed"], c="#333333", ls="--", label="training→end: remainder removed")
     ax.set_yscale("symlog", linthresh=1)
     ax.set_title("Q3: what the cut vs training removes")
     ax.legend(fontsize=7)
@@ -517,11 +518,11 @@ def plot(run_dir, m, kstar):
     ax.set_title("timing: circuit vs remainder")
     ax.legend()
     ax = axes[5]
-    ax.plot(steps, m["loss/w_l/te"][:, ik], c="C2", label=f"test loss after rank-{kstar} W_L cut")
-    ax.plot(steps, m["nanda/restricted_test"], c="C4", label="restricted loss (hindsight)")
-    ax.plot(steps, m["nanda/excluded_train"], c="C5", label="excluded loss")
-    ax.plot(steps, m["base_loss/te"], c="C1", label="test loss")
-    ax.plot(steps, m["base_loss/tr"], c="C0", label="train loss")
+    ax.plot(steps, m["loss/w_l/te"][:, ik], c="#4caf3f", label=f"test loss after rank-{kstar} W_L cut")
+    ax.plot(steps, m["nanda/restricted_test"], c="#9b59b6", label="restricted loss (hindsight)")
+    ax.plot(steps, m["nanda/excluded_train"], c="#45b7d1", label="excluded loss")
+    ax.plot(steps, m["base_loss/te"], c="#e74c3c", label="test loss")
+    ax.plot(steps, m["base_loss/tr"], c="#999999", label="train loss")
     ax.set_yscale("log")
     ax.set_title("progress measure")
     ax.legend(fontsize=7)

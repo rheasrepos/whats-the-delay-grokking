@@ -157,7 +157,8 @@ print("\n".join(out))
 
 order = [k for _, k, *_ in rows]
 fig, ax = plt.subplots(figsize=(9, 0.22 * len(order) + 1.5))
-cols = plt.cm.tab10(np.arange(len(names)))
+import palette as PALM  # Dec 14: raddotcom palette (was tab10)
+cols = [PALM.CYCLE[j % len(PALM.CYCLE)] for j in range(len(names))]
 for i, k in enumerate(order):
     for j, r in enumerate(names):
         if r not in S[k]:

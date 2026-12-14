@@ -68,11 +68,13 @@ open("notes/grad57.md", "w").write("\n".join(out) + "\n")
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+# Dec 14 cosmetic: six distinct palette colors (tf_s3 and wd3_s3 were two similar blues)
+RUN_COLORS = {"tf_s3": "#4ecdc4", "tf_s4": "#ff8c42", "tf_s5": "#4caf3f", "wd3_s3": "#3498db", "wd3_s4": "#9b59b6", "wd3_s5": "#e74c3c"}
 fig, axs = plt.subplots(1, 3, figsize=(15, 4.2), sharey=True)
 for b, (xs, g, u, w, base) in curves.items():
     lab = b.replace("zp113_f03_", "")
     for ax, v in zip(axs, (g, u, w)):
-        ax.plot(xs, v, lw=1, label=lab)
+        ax.plot(xs, v, lw=1, label=lab, color=RUN_COLORS.get(lab))
 for ax, ttl in zip(axs, ("gradient of the training loss on W_E", "actual change of W_E between checkpoints", "W_E itself")):
     ax.axvline(1, color="gray", ls=":", lw=1)
     ax.axhline(np.mean([c[4] for c in curves.values()]), color="gray", lw=0.8, ls="--")

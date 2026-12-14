@@ -183,6 +183,7 @@ def plot(run_dir, m):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import palette as PALM  # Dec 13 raddotcom colors
 
     s = m["step"]
     s = np.where(s == 0, 1, s)
@@ -194,27 +195,27 @@ def plot(run_dir, m):
     ax.legend()
     ax.set_title("behaviour")
     ax = axes[0, 1]
-    ax.plot(s, m["defect"], c="C3", label="defect")
-    ax.plot(s, m["fit_residual"], c="C8", label="fit residual")
+    ax.plot(s, m["defect"], c="#3498db", label="defect")
+    ax.plot(s, m["fit_residual"], c="#f39c12", label="fit residual")
     ax.set_yscale("log")
     ax.set_ylabel("defect")
     ax2 = ax.twinx()
-    ax2.plot(s, m["fourier_key_frac"], c="C2", ls="--", label="embed key-freq frac")
+    ax2.plot(s, m["fourier_key_frac"], c="#ff8c42", ls="--", label="embed key-freq frac")
     ax2.set_ylim(0, 1)
     ax.legend(loc="upper left")
     ax2.legend(loc="lower left")
     ax.set_title("rule defect / Fourier concentration")
     ax = axes[1, 0]
-    for k, c in [("train_loss", "C0"), ("test_loss", "C1"), ("restricted_test", "C4"), ("excluded_train", "C5")]:
+    for k, c in [("train_loss", "#999999"), ("test_loss", "#e74c3c"), ("restricted_test", "#9b59b6"), ("excluded_train", "#45b7d1")]:
         ax.plot(s, m[k], c=c, label=k)
     ax.set_yscale("log")
     ax.set_ylabel("loss")
     ax.legend()
     ax.set_title("restricted / excluded loss (Nanda)")
     ax = axes[1, 1]
-    ax.plot(s, m["spec_mean_eff_rank"], c="C6", label="mean effective rank")
+    ax.plot(s, m["spec_mean_eff_rank"], c="#4caf3f", label="mean effective rank")
     ax2 = ax.twinx()
-    ax2.plot(s, m["spec_mean_overlap"], c="C7", ls="--", label="top-k subspace overlap w/ prev ckpt")
+    ax2.plot(s, m["spec_mean_overlap"], c="#666666", ls="--", label="top-k subspace overlap w/ prev ckpt")
     ax.legend(loc="upper left")
     ax2.legend(loc="lower left")
     ax.set_title("spectral dynamics (Yunis)")

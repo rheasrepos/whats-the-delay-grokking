@@ -121,8 +121,9 @@ def plot(run_dir, m, fracs):
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import palette as PALM  # Dec 13 raddotcom colors
 
-    colors = {"none": "#52514e", "w_out": "#2a78d6", "w_u": "#eb6834"}
+    colors = {"none": "#333333", "w_out": "#3498db", "w_u": "#4ecdc4"}
     labels = {
         "none": "uncut checkpoint",
         "w_out": f"W_out cut to rank {m['kstar']}",

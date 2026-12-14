@@ -23,12 +23,12 @@ dirs = sorted(glob.glob("runs/zp113_f03_*")) + sorted(glob.glob("runs/zp97_f03_*
 require_one_laser_version(dirs)
 GRID = np.linspace(0.02, 1.5, 371)
 PAN = [
-    ("clean test accuracy", "black", "fraction of clean pairs correct"),
-    ("accuracy added by the W_U cut", "tab:red", "points of accuracy (cut minus uncut)"),
-    ("rest share", "tab:orange", "non-circuit share of MLP output signal"),
-    ("overlap of top-2K directions with circuit", "tab:green", "fraction of top-2K subspace"),
-    ("circuit share of W_L norm", "tab:blue", "||C|| / (||C|| + ||M||)"),
-    ("effective rank of W_L", "tab:purple", "relative to its value at t_mem"),
+    ("clean test accuracy", "#39ff14", "fraction of clean pairs correct"),
+    ("accuracy added by the W_U cut", "#4ecdc4", "points of accuracy (cut minus uncut)"),
+    ("rest share", "#9b59b6", "non-circuit share of MLP output signal"),
+    ("overlap of top-2K directions with circuit", "#45b7d1", "fraction of top-2K subspace"),
+    ("circuit share of W_L norm", "#f39c12", "||C|| / (||C|| + ||M||)"),
+    ("effective rank of W_L", "#4caf3f", "relative to its value at t_mem"),
 ]
 data = {p[0]: [] for p in PAN}
 TG = {}
@@ -91,10 +91,10 @@ for d in sorted(glob.glob("runs/ct_zp*")):
     t = (float(M["step"][np.argmax(ok)]) - s0) / (tg - s0) if ok.any() else np.inf
     cells.setdefault((m.group(2), m.group(3)), []).append(t)
 ST = {
-    "restart": ("black", "restart, no cut (control)", "-"),
-    "wu_val": ("tab:red", "W_U cut, validation rank", "-"),
-    "wout_val": ("tab:blue", "W_out cut, validation rank", "-"),
-    "wu_2K": ("tab:red", "W_U cut, rank 2K", "--"),
+    "restart": ("#333333", "restart, no cut (control)", "-"),
+    "wu_val": ("#4ecdc4", "W_U cut, validation rank", "-"),
+    "wout_val": ("#3498db", "W_out cut, validation rank", "-"),
+    "wu_2K": ("#4ecdc4", "W_U cut, rank 2K", "--"),
 }
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
 for ax, f in zip(axes, ("0.5", "0.8")):

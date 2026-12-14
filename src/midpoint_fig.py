@@ -24,7 +24,7 @@ for line in open("notes/progress_alignment.md"):
         rows.append((c[0], [float(v) for v in c[1:6]]))
 V = np.array([r[1] for r in rows])
 wd = ["wd0.3" if "wd0.3" in r[0] else "wd3" if "wd3" in r[0] else "p97" if "zp97" in r[0] else "wd1" for r in rows]
-COL = {"wd0.3": "tab:orange", "wd1": "tab:green", "wd3": "tab:pink", "p97": "tab:blue"}
+COL = {"wd0.3": "#45b7d1", "wd1": "#9b59b6", "wd3": "#ff6b6b", "p97": "#f39c12"}
 LAB = {"wd0.3": "p=113, wd 0.3", "wd1": "p=113, wd 1", "wd3": "p=113, wd 3", "p97": "p=97, wd 1"}
 order = np.argsort(np.median(V, 0))
 nice = {

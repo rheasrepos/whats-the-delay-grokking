@@ -183,6 +183,7 @@ def summarize():
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import palette as PALM  # Dec 13 raddotcom colors
 
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
     ub = [float([r for r in rows if int(r["step"]) == s and r["layer"] == "none"][0]["acc_rep"]) for s in xs]
@@ -191,7 +192,7 @@ def summarize():
     ax[0].axhline(0.5, color="gray", ls=":", lw=1)
     ax[0].set(xscale="log", xlabel="Pythia training step", ylabel="report-split accuracy", title="Bios Gender, Pythia-160m")
     ax[0].legend(fontsize=8)
-    ax[1].bar(range(len(xs)), gains, color="#257de0")
+    ax[1].bar(range(len(xs)), gains, color="#3498db")
     ax[1].set_xticks(range(len(xs)))
     ax[1].set_xticklabels([f"{s // 1000}k" for s in xs])
     ax[1].axhline(0, color="gray", lw=0.8)

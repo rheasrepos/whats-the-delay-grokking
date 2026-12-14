@@ -140,7 +140,7 @@ open(f"notes/open_search_rsa_{tag}.md", "w").write("\n".join(out) + "\n")
 print("\n".join(out))
 fig, axs = plt.subplots(1, 2, figsize=(12, 5.4))
 for ax, M, lab in zip(axs, (A, B), (la, lb)):
-    im = ax.imshow(M, vmin=-1, vmax=1, cmap="RdBu_r")
+    im = ax.imshow(M, vmin=-1, vmax=1, cmap=__import__("palette").DIV)
     ax.set_title(lab, fontsize=10)
     ax.set_xticks(range(len(names)))
     ax.set_xticklabels(names, rotation=70, fontsize=7)

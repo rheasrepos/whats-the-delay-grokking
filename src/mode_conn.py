@@ -190,24 +190,24 @@ open("notes/mode_conn.md", "w").write("\n".join(out) + "\n")
 print("\n".join(out[:6] + out[-6:]))
 fig, axs = plt.subplots(1, 2, figsize=(12, 4.4))
 for r in E:
-    axs[0].scatter(r["ov"], r["bar"], color="C3" if r["follows"] else "k", s=22)
+    axs[0].scatter(r["ov"], r["bar"], color="#ff8c42" if r["follows"] else "#333333", s=22)
 axs[0].axhline(0.5, color="gray", ls=":")
 axs[0].axvline(2 / 3, color="gray", ls=":")
 axs[0].set_yscale("symlog", linthresh=0.01)
 axs[0].set(
     xlabel="key-frequency overlap of the two ends (share of the base's keys kept; dotted = 2/3)",
     ylabel="loss barrier on the straight line (symlog scale; dotted = 0.5)",
-    title="straight-line loss barrier vs key overlap, edited lines (red = follows the prediction)",
+    title="straight-line loss barrier vs key overlap, edited lines (orange = follows the prediction)",
 )
 for (b, f, c), L in lines_.items():
-    axs[1].plot(L[:, 0], L[:, 1], color="C3" if c == "we_four" else "C0", alpha=0.5, lw=1)
+    axs[1].plot(L[:, 0], L[:, 1], color="#ff8c42" if c == "we_four" else "#333333", alpha=0.5, lw=1)
 axs[1].set(
     xlabel="position on the straight line (0 = base run's end, 1 = continuation's end)",
     ylabel="training loss (symlog scale)",
     yscale="symlog",
     title="training loss vs position on the line, all lines",
 )
-axs[1].legend(handles=[Line2D([], [], color="C3", lw=1), Line2D([], [], color="C0", lw=1)],
+axs[1].legend(handles=[Line2D([], [], color="#ff8c42", lw=1), Line2D([], [], color="#333333", lw=1)],
               labels=["W_E Fourier edit continuation", "no edit (restart) continuation"], fontsize=8, frameon=False)  # legend proxies, not drawn
 header(fig, "Straight-line mode connectivity: loss barrier vs key-frequency overlap, and loss along each line (fresh seeds, three starts)",
        "Pre-registered (rule 43): a high barrier was predicted when the two ends share few key frequencies.")

@@ -38,12 +38,12 @@ if require_one_laser_version:
     require_one_laser_version(dirs)
 
 COL = {
-    "clean acc": "black",
-    "W_U cut gain": "tab:red",
-    "rest share": "tab:orange",
-    "overlap(2K)": "tab:green",
-    "circuit fraction": "tab:blue",
-    "erank(W_L) / erank at t_mem": "tab:purple",
+    "clean acc": "#39ff14",
+    "W_U cut gain": "#4ecdc4",
+    "rest share": "#9b59b6",
+    "overlap(2K)": "#45b7d1",
+    "circuit fraction": "#f39c12",
+    "erank(W_L) / erank at t_mem": "#4caf3f",
 }
 NICE = {"clean acc": "clean test accuracy", "W_U cut gain": "accuracy added by the best W_U cut (points / 100)", "rest share": "rest share (non-circuit signal)",
         "overlap(2K)": "overlap of top-2K directions with circuit", "circuit fraction": "circuit share of W_L norm",

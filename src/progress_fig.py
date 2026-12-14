@@ -23,10 +23,10 @@ dirs = sorted(glob.glob("runs/zp113_f03_*")) + sorted(glob.glob("runs/zp97_f03_*
 require_one_laser_version(dirs)
 COL = {
     "clean acc": "black",
-    "rest share": "tab:orange",
-    "overlap(2K)": "tab:green",
-    "circuit fraction": "tab:blue",
-    "erank(W_L)": "tab:purple",
+    "rest share": "#9b59b6",
+    "overlap(2K)": "#45b7d1",
+    "circuit fraction": "#f39c12",
+    "erank(W_L)": "#4caf3f",
 }
 NICE = {"clean acc": "clean test accuracy", "rest share": "rest share (non-circuit signal)", "overlap(2K)": "overlap of top-2K directions with circuit",
         "circuit fraction": "circuit share of W_L norm", "erank(W_L)": "effective rank of W_L"}
