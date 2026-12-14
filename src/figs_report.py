@@ -11,6 +11,7 @@ triggers, in every setting the recipe was transferred to unchanged.
 import glob, json, os
 import numpy as np
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -80,8 +81,11 @@ for ax, f in zip(axs, (0.25, 0.5, 0.8)):
     ax.set_xticks(range(4))
     ax.set_xticklabels([c[0] for c in CONDS])
     ax.set_yscale("log")
+    ax.yaxis.set_major_locator(matplotlib.ticker.FixedLocator([30, 100, 200, 300, 500, 1000, 3000, 10000, 30000]))  # Dec 14 audit: readable ticks
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+    ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     ax.set_title(f"edit at {f:g} of the grok", color=INK, fontsize=10)
-axs[0].set_ylabel("steps from the edit to clean acc. >= 0.95")
+axs[0].set_ylabel("steps from the edit to\nclean acc. >= 0.95 (log scale)")
 fig.suptitle(
     "Steps from the W_E edit to clean accuracy >= 0.95, by edit and edit time (fresh seeds 3-5)",
     fontsize=10.5,
@@ -137,7 +141,10 @@ for xi, (lab, pat) in enumerate(SETS):
 ax.set_xticks(range(len(SETS)))
 ax.set_xticklabels([s[0] for s in SETS])
 ax.set_yscale("log")
-ax.set_ylabel("steps from the edit to clean acc. >= 0.95")
+ax.yaxis.set_major_locator(matplotlib.ticker.FixedLocator([30, 100, 200, 300, 500, 1000, 3000, 10000, 30000]))  # Dec 14 audit: readable ticks
+ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
+ax.set_ylabel("steps from the edit to\nclean acc. >= 0.95 (log scale)")
 ax.legend(frameon=False, loc="upper left", ncol=3, fontsize=9, markerscale=1.6)
 ax.set_title(
     "Steps from the edit to clean accuracy >= 0.95: rule-22 recipe (calibrated on seeds 0-2), random control, no edit",

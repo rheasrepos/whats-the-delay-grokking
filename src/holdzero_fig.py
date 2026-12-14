@@ -67,7 +67,8 @@ for ax, (f, conds) in zip(axs[0], panels):
             if np.isinf(y):
                 ax.scatter([j], [top], marker="x", color="#e74c3c", s=50, zorder=4)
             else:
-                ax.scatter([j], [y], color="#ff8c42", s=28, zorder=4)
+                cc = "#333333" if "restart" in conds[j][0] else ("#3498db" if "random" in conds[j][0] else "#ff8c42")  # Dec 14 audit: role colors (restart grey, key orange, random blue)
+                ax.scatter([j], [y], color=cc, s=28, zorder=4)
     ax.axhline(top, color="#e74c3c", lw=0.6, ls=":")
     ax.text(len(conds) - 0.5, top, "did not reach 0.95", color="#e74c3c", fontsize=7.5, ha="right", va="bottom")
     ax.set_xticks(range(len(conds)))

@@ -86,7 +86,7 @@ ax.axhline(0, c="gray", ls="--", lw=1)
 ax.set_ylim(-2000, 600)
 ax.set_xticks(range(len(order)))
 ax.set_xticklabels([f"start {f} t_gen\n{names[c]}" for f, c in order], fontsize=8)
-ax.set_ylabel("clean grok step, cut minus restart (training steps)")
+ax.set_ylabel("clean grok step, cut minus restart\n(training steps)")
 ax.set_xlabel("start of continued training and what was cut")
 ax.legend(frameon=False, fontsize=8, loc="lower left")
 header(fig, "Steps saved by a rank cut before continued training vs start point and what was cut",
