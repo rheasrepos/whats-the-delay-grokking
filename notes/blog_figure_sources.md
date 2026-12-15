@@ -33,3 +33,7 @@ Scripts write to figures/ or presentation_figures/; the copy into blog/assets/ i
 | answertable, embedcloud, neurons3d, rankcut, wefourier .html | scripts/blog_widgets.py | | no | Dec 15 hand edits (caption cleanup; embedcloud suggested views, ring/order chart and color toggle): pre-edit copies in notes/archive/widgets_before_dec15_clean/, embedcloud_before_views.html, embedcloud_before_ring.html; edit code in scripts/old/blog_bigedit_dec15.py and notes/pipeline.md |
 
 Figure titles in the post: src/blog_figure_titles.json. Standalone HTML preview: built outside the repo (pandoc), not needed for the PR.
+| tbl_removal, tbl_lasting, tbl_signtests, tbl_transition | src/blog_table_figs.py (reads notes/ablate57*.md, robust55.md, signtests.md, transition_windows.md) | figures/tbl_*.png | no | copy |
+| pythia_edit | src/pythia_edit.py | figures/pythia_edit.png | yes | copy |
+| composite.html | src/build_composite_widget.py (reads notes/keys55.md) | blog html | no | none |
+| grok_circle | src/slide_circle.py | presentation_figures/s02_grokking_slide_circle_UNCHECKED.png | yes | PIL crop (0, 0, 1015, 1000) |

@@ -72,13 +72,13 @@ fig, ax = plt.subplots(figsize=(10, 3.8))
 t = np.linspace(0, 1, 600)
 train = 1 / (1 + np.exp(-(t - 0.04) * 150)); test = 0.02 + 0.97 / (1 + np.exp(-(t - 0.5) * 120))
 ax.plot(t, train, color=GREY, lw=2, label='training accuracy')
-ax.plot(t, test, color=ORANGE, lw=2, label='clean test accuracy')
-for x, lab, col in [(0.04, '$t_{mem}$\ntrain acc $\\geq$ 0.99', DARK), (0.33, 'trigger\n$m \\cdot t_{mem}$ or\nFourier share $\\geq \\tau$', TEAL),
-                    (0.5, 'grok\nclean acc $\\geq$ 0.95', ORANGE)]:
-    ax.axvline(x, color=col, ls='--', lw=1.3); ax.text(x - 0.008 if col == TEAL else x + 0.008, 0.52, lab, color=col, fontsize=9.5, va='center', ha='right' if col == TEAL else 'left')
+ax.plot(t, test, color=DARK, lw=2, label='clean test accuracy, no edit')
+for x, lab, col in [(0.04, '$t_{mem}$\ntrain acc $\\geq$ 0.99', DARK), (0.33, 'trigger\n$m \\cdot t_{mem}$ or\nFourier share $\\geq \\tau$', ORANGE),
+                    (0.5, 'grok without the edit\nclean acc $\\geq$ 0.95', DARK)]:
+    ax.axvline(x, color=col, ls='--', lw=1.3); ax.text(x - 0.008 if col == ORANGE else x + 0.008, 0.52, lab, color=col, fontsize=9.5, va='center', ha='right' if col == ORANGE else 'left')
 ax.annotate('edit $W_E$: keep the smallest $K$ frequencies\nholding $\\geq$ 15.2% of its non-constant Fourier power',
-            xy=(0.33, 0.06), xytext=(0.62, 0.22), fontsize=9.5, color=TEAL, arrowprops=dict(arrowstyle='->', color=TEAL))
-ax.plot(t[t > 0.33], 0.02 + 0.97 / (1 + np.exp(-(t[t > 0.33] - 0.355) * 300)), color=TEAL, lw=2, ls=':', label='clean test accuracy after the edit')
+            xy=(0.33, 0.06), xytext=(0.62, 0.22), fontsize=9.5, color=ORANGE, arrowprops=dict(arrowstyle='->', color=ORANGE))
+ax.plot(t[t > 0.33], 0.02 + 0.97 / (1 + np.exp(-(t[t > 0.33] - 0.355) * 300)), color=ORANGE, lw=2, ls=':', label='clean test accuracy after the edit')
 ax.set_xticks([]); ax.set_xlabel('training steps (schematic)'); ax.set_ylabel('accuracy'); ax.set_ylim(-0.03, 1.05)
 for s in ['top', 'right']: ax.spines[s].set_visible(False)
 ax.legend(loc='upper right', fontsize=9, framealpha=.95)

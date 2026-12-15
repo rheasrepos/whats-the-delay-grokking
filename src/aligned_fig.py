@@ -58,6 +58,7 @@ for d in dirs:
         data[nm].append(np.interp(GRID, x / tg, y, left=np.nan, right=np.nan))
 fig, axes = plt.subplots(2, 3, figsize=(13.5, 6.6), sharex=True)
 for ax, (nm, c, unit) in zip(axes.ravel(), PAN):
+    c = "#333333"  # Dec 15: one neutral color; the panel colors carried no meaning and clashed with the post's color key
     A = np.array(data[nm])
     ok = np.isfinite(A).sum(0) >= 0.75 * len(A)
     for row in A:
@@ -75,7 +76,7 @@ for ax, (nm, c, unit) in zip(axes.ravel(), PAN):
 for ax in axes[-1]:
     ax.set_xlabel("training time as a fraction of the grok step (1.0 = the grok)", fontsize=9)
 header(fig, f"Six measures vs training time as a fraction of the grok step, all {len(TG)} base runs aligned at the grok",
-       "Thin lines = runs, thick line = median, band = middle half of runs; dashed = the grok. Descriptive (Part 1 read-out).")
+       "Thin lines = runs, thick line = median, band = middle half of runs; dashed = the grok. Descriptive.")
 fig.savefig("figures/aligned_average.png", dpi=200)
 plt.close(fig)
 

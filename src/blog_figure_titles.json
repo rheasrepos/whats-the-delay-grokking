@@ -35,5 +35,12 @@
  "holdzero_schematic": "Holding vs zeroing the key part of W_E (schematic)",
  "method_timeline": "The method on a training run: accuracy vs steps (schematic)",
  "open_search_gels_main_scaled": "Spike times of the main measures vs position in the m-g plateau, six runs lined up at the grok",
- "open_search_gels_rest_scaled": "Spike times of the other 31 measures vs position in the m-g plateau"
+ "open_search_gels_rest_scaled": "Spike times of the other 31 measures vs position in the m-g plateau",
+ "tbl_removal": "Clean accuracy vs change to W_E in the trained model",
+ "tbl_lasting": "Share of runs where the method groks sooner vs setting and comparison",
+ "pythia_edit": "Accuracy and periodic structure vs Pythia-160m training step, with and without the edit",
+ "tbl_signtests": "Sign-test p-value vs claim, before and after Holm correction",
+ "tbl_transition": "When each measure moves vs training step / grok step",
+ "grok_circle": "Numbers as angles: the trained embedding on its frequency-29 plane",
+ "composite": "Key frequencies vs frequency at composite moduli (explore)"
 }
