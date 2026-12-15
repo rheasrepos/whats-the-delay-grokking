@@ -1,4 +1,7 @@
-# Does a rank cut do grokking's cleanup?
+# What's the delay? Editing the embedding to end the grokking plateau
+
+Final blog post (Dec 15, 2026): `blog/_posts/2026-12-15-rm7722-whats-the-delay.md` (course PR: Ced3-han/SDL26Fall-FinalProject #23).
+The project started as "Does a rank cut do grokking's cleanup?"; those LASER results are now in the post's appendix, and the sections below keep that earlier framing.
 
 Science of Deep Learning (Prof. Pratyusha Sharma) course project, Fall 2026. Rhea Madhogarhia.
 Updated Dec 9 (factual update by Claude from `notes/pipeline.md`: the Dec 4-9 block below and the reproducibility lines; the
@@ -90,7 +93,7 @@ after results were seen. `notes/review_nov27.md` and the Nov 27 entry hold an in
 ## Layout
     src/train.py              training; --init_from / --cut (all edits: SVD, Fourier, random, wrong-frequency, rescaled ...)
     src/laser.py, key_check.py, neuron_q3.py, recompute_k.py     Part 1 analyses
-    src/cut_train_plan.py, recipe_plan.py, const_plan.py, wrongfreq_plan.py, rand47_plan.py   build the continuation runs
+    src/cut_train_plan.py, method_plan.py, const_plan.py, wrongfreq_plan.py, rand47_plan.py   build the continuation runs
     src/v*_summary.py         one summary per rule -> notes/v*_rule*.md
     src/sharpness.py, mode_conn.py, bezier51.py, jlens48.py, svdirs54.py, agree52.py, freq47.py   analyses on checkpoints
     src/robust55.py, keys55.py, posthoc_checks.py    post hoc checks;  src/figs_report.py  report figures
@@ -99,6 +102,17 @@ after results were seen. `notes/review_nov27.md` and the Nov 27 entry hold an in
     src/pathviews.py, pathviews_figs.py, scripts/blog_widgets.py   circuit-free views and the blog widgets (Dec 8)
     notes/                    results and the record;  figures/  figures;  blog/  final report (ICLR Blog Track format)
     runs/, logs/              checkpoints, metrics and logs (not in git);  scripts/old/  superseded code versions
+
+## Blog post: files and how each figure is rebuilt
+    blog/_posts/2026-12-15-rm7722-whats-the-delay.md     the post;  blog/assets/bibliography/<slug>.bib  references
+    blog/assets/img/<slug>/, blog/assets/html/<slug>/    46 figures and 9 interactive widgets
+    notes/blog_figure_sources.md     every figure and widget -> the script that makes it (and whether it needs torch)
+    src/method_plan.py               the no-hindsight method (time and Fourier triggers, K); the edit itself is apply_cuts in src/train.py
+    scripts/run_torch_figs.sh [names]   regenerates the torch figures (laser_timing, svdirs54, sharpness, bezier51, grad57, weight_movement)
+    tools/figclean/                  run any figure script with PYTHONPATH=tools/figclean to clean labels and flag overlaps/clipping
+    src/blog_strip_fig.py, blog_extra_figs.py (args: notes figures), blog_table_figs.py, pythia_replot.py, build_composite_widget.py
+    src/restart_vs_natural.py, total_time_saved.py    numbers quoted in the post (notes/restart_vs_natural.md, notes/total_time_saved.md)
+    notes/pipeline.md                the dated record of every change to the post and figures (Dec 15 entries at the end)
 
 ## Reproduce
     python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements-lock.txt

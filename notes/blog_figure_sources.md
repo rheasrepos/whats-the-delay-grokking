@@ -37,3 +37,5 @@ Figure titles in the post: src/blog_figure_titles.json. Standalone HTML preview:
 | pythia_edit | src/pythia_edit.py | figures/pythia_edit.png | yes | copy |
 | composite.html | src/build_composite_widget.py (reads notes/keys55.md) | blog html | no | none |
 | grok_circle | src/slide_circle.py | presentation_figures/s02_grokking_slide_circle_UNCHECKED.png | yes | PIL crop (0, 0, 1015, 1000) |
+| strip_edit | src/blog_strip_fig.py | figures/strip_edit.png | no | copy |
+| weight_movement | src/weight_movement.py (via scripts/run_torch_figs.sh) | figures/weight_movement.png | yes | copied by the script |
