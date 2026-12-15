@@ -2196,3 +2196,8 @@ Decisions by Rhea (Q&A with Claude), wording by Claude.
 - Dec 15 (Rhea): all hidden DRAFT/SOURCE CHECK/FUTURE WORK comments removed from the post (copy kept in notes/archive/blog_post_before_dec15_stripcomments.md).
 - Dec 15 (Rhea): intro 'search or gradual alignment toward Fourier structure'.
 - Dec 15 (Rhea asked): _to_delete/ permanently deleted (old stage zips, source-raw zip, stray temp files, figreview folders).
+- Dec 15 (Rhea): AI-use statement notes Claude helped organize submission files.
+- Dec 15 (Rhea): 'You might notice'; 'random subspace doing poorly'; Discussion timing bullet simplified.
+- Dec 15 (Rhea): low-rank background moved from Background to Appendix > LASER rank cuts.
+- Dec 15 (Rhea): collapsed pop-ups thinner (details/summary CSS).
+- Dec 15 (Rhea): 'To test this, I intervene on W_E directly in the next section.'
