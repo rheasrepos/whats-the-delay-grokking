@@ -9,7 +9,7 @@ import glob, json, math, os, re, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from recipe_plan import spectrum, share_curve, load_calib
+from method_plan import spectrum, share_curve, load_calib
 
 INF = float("inf")
 _, _, s_star = load_calib()

@@ -13,7 +13,7 @@ import glob, json, re, sys, os
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from recipe_plan import share_curve, w_e, load_calib
+from method_plan import share_curve, w_e, load_calib
 
 _, _, s_star = load_calib()
 P = 113

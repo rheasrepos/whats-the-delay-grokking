@@ -6,7 +6,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 R = list(csv.DictReader(open("runs_pythia/pythia_edit.csv")))
 agg = collections.defaultdict(list)
-for r in R: agg[(int(r["step"]), r["edit"])].append(r)
+for r in R: agg[(int(r["step"]), "rand" if r["edit"].startswith("rand") else r["edit"])].append(r)
 S = sorted({k[0] for k in agg})
 fig, axs = plt.subplots(1, 2, figsize=(11, 4.2))
 for e, c, ls, lab in (("none", "#333333", "-", "no edit"), ("fourier", "#e8711c", "-", "Fourier edit"), ("rand", "#1f6fb2", "-", "random subspace"), ("svd", "#8a8a8a", "--", "SVD cut")):

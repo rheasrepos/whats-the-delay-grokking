@@ -44,7 +44,7 @@ if [ "$MODE" = "copy" ]; then
 - When: copied and checksum-verified on $(date +%F). List: $LIST. SHA-256 per file: $SUMS.
 - Still on the Mac: metrics.npz, config.json, split.npz and all derived .npz for every run; logs; notes; figures.
   Every reported number regenerates from these. Scripts that read checkpoints (sharpness.py, mode_conn.py,
-  laser_timing.py, export_layers.py, postcut_trace.py, key_check.py, recipe_plan.py, cut_train_plan.py, new continuations)
+  laser_timing.py, export_layers.py, postcut_trace.py, key_check.py, method_plan.py, cut_train_plan.py, new continuations)
   need them restored first: scripts/archive_ckpts.sh /Volumes/<DRIVE> --restore
 - Each affected run folder has CHECKPOINTS_ON_EXTERNAL_DRIVE.txt saying the same.
 - Local copies deleted: not yet (run with --delete after checking this file).

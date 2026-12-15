@@ -1,8 +1,8 @@
 """Rule 22 (v18): the no-hindsight recipe. Calibrates on the 6 EXISTING base runs, then plans continuations for the 6
 NEW base runs (seeds 3-5) using only information available at or before the cut step.
 
-    python src/recipe_plan.py calib     # existing runs -> notes/recipe_calib.md (m per wd, tau, s*)
-    python src/recipe_plan.py plan      # new runs -> prints "name | command" lines (run_v18.sh executes them)
+    python src/method_plan.py calib     # existing runs -> notes/recipe_calib.md (m per wd, tau, s*)
+    python src/method_plan.py plan      # new runs -> prints "name | command" lines (run_v18.sh executes them)
 
 Calibration (existing runs zp113_f03_{tf,wd3}_s0-2 only; fixed by rule 22 before any new run exists):
   m[wd]  median over that wd's 3 runs of (0.5 x t_gen) / t_mem      t_mem = first step with train acc >= 0.99
@@ -76,7 +76,7 @@ def calib():
     tau = float(np.median(taus))
     s = float(np.median(shares))
     out = [
-        "# Rule 22 calibration (existing runs only; src/recipe_plan.py calib)",
+        "# Rule 22 calibration (existing runs only; src/method_plan.py calib)",
         "",
         "| run | wd | t_mem | t_gen | 0.5 t_gen / t_mem | four/w_e at 0.5 | K_key | top-K_key share |",
         "|---|---|---|---|---|---|---|---|",

@@ -19,7 +19,7 @@ import torch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from model import make_model_from_config
-from recipe_plan import share_curve, load_calib
+from method_plan import share_curve, load_calib
 
 torch.set_default_dtype(torch.float64)
 BASES = [f"zp113_f03_L2_{w}_s{s}" for w in ("tf", "wd3") for s in (0, 1, 2)]

@@ -12,7 +12,7 @@ import glob, json, os, re, sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from recipe_plan import share_curve, w_e, load_calib
+from method_plan import share_curve, w_e, load_calib
 
 BASES = [(f"zp113_f03_tf_s{s}", 1.0, s) for s in (3, 4, 5)] + [(f"zp113_f03_wd3_s{s}", 3.0, s) for s in (3, 4, 5)]
 _, _, s_star = load_calib()
