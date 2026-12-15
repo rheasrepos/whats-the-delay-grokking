@@ -1301,7 +1301,7 @@ specific to this figure, not the color key.</i></p>
 <details>
 <summary>
 <b>Show the continuous curves for every run</b> (the same data as
-<a href="#fig-40">Figure 41</a> in the appendix)
+<a href="#fig-41">Figure 41</a> in the appendix)
 </summary>
 <p style="margin-bottom:4px">
 <b>Six measures vs training step, aligned to the grok (same as Figure
@@ -1817,6 +1817,9 @@ style="border-left:3px solid #e8711c;padding:2px 10px;margin:6px 0 14px">
 and the basis does most of the work. Which frequencies matters much
 less.
 </div>
+<p>After the spike results, my question was whether these changes are
+tied to the grok or just correlate with it. The edit is how I tested
+that.</p>
 <p>If the <span style="color:#d6336c">plateau</span> is the time
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>E</mi></msub><annotation encoding="application/x-tex">W_E</annotation></semantics></math>
 takes to acquire Fourier structure, then handing it that structure
@@ -3424,7 +3427,7 @@ not the circuit</span></td>
 <tr class="odd">
 <td>Neuron redundancy falls at the grok</td>
 <td><span style="color:#c0392b">✗ <strong>It rises, in 12 of 12
-runs</strong> (Figure <a href="#fig-33">34</a> below)</span></td>
+runs</strong> (Figure <a href="#fig-34">34</a> below)</span></td>
 </tr>
 <tr class="even">
 <td>The Fourier basis can be found from training data</td>
@@ -3470,7 +3473,7 @@ only the method grokked (3 of 3); nothing grokked at 15%</span></td>
 Red ✗: the prediction failed; yellow ~: mixed or unresolved.
 </div>
 <p><strong>Figures for the failed predictions</strong> (Figures
-<a href="#fig-31">31</a>-<a href="#fig-32">33</a>; click to open):</p>
+<a href="#fig-31">31</a>-<a href="#fig-33">33</a>; click to open):</p>
 <details>
 <summary>
 <b>Best rank vs
@@ -3502,7 +3505,7 @@ hold little key-frequency energy.</p>
 <b>A rank cut vs cleanup</b>
 </summary>
 <p>
-This is the same figure as <a href="#fig-37">Figure 38</a> in the
+This is the same figure as <a href="#fig-38">Figure 38</a> in the
 appendix.
 </p>
 </details>
@@ -3540,7 +3543,7 @@ style="color:#e8711c">edit</span> and along training. It tracks the loss
 level, not the speedup.</p>
 </div>
 </details>
-<p>Neuron redundancy is in <a href="#fig-33">Figure 34</a> below. It is
+<p>Neuron redundancy is in <a href="#fig-34">Figure 34</a> below. It is
 one of the 3 counts that survive the Holm correction. The other failed
 predictions (attention cuts, finding the basis from data, a circuit
 waiting downstream, freezing, repeated <span
@@ -3700,7 +3703,7 @@ style="border-left:4px solid #9e9e9e;padding-left:14px;margin-left:-17px">
 weight decay 1 and 3 for the <span style="color:#e8711c">edits</span>. A
 test on Pythia-160m hit a floor and says nothing yet about language
 models (Table <a href="#tab-16">16</a>, Figure
-<a href="#fig-34">35</a>).</p>
+<a href="#fig-35">35</a>).</p>
 <details>
 <summary>
 <p><b>Table 16.<span id="tab-16"></span> The <span
@@ -3849,7 +3852,7 @@ tested.</p></li>
 passes 34% of the time by chance under a coin-flip null, so general
 claims rest on the fresh-seed tests. 3 of 41 cited counts survive a
 Holm-corrected sign test.<sup id="fnref6"><a href="#fn6">6</a></sup>
-(Table <a href="#tab-17">17</a>, Figure <a href="#fig-35">36</a>)</p>
+(Table <a href="#tab-17">17</a>, Figure <a href="#fig-36">36</a>)</p>
 <details>
 <summary>
 <p><b>Table 17.<span id="tab-17"></span> Sign tests for every count
@@ -4172,11 +4175,12 @@ style="color:#6b6b6b">restart</span></strong></td>
 by 0, 50, 20 and 210 steps, and from-scratch grok steps move by up to
 about 27% between batches, so every comparison is within a
 batch.<sup id="fnref7"><a href="#fn7">7</a></sup></p></li>
-<li><p>The random control in the transfer settings is one shared draw.
-The path views are one run and post hoc. “Key frequencies” use hindsight
-wherever they appear (<a
-href="#early-signals-that-need-no-hindsight">Appendix: Early signals
-that need no hindsight</a>).</p></li>
+<li><p>The random control in the transfer settings is one shared draw. I
+flagged single random draws as a limit early in the project, since one
+draw may not be enough, but per-run draws were not run here. The path
+views are one run and post hoc. “Key frequencies” use hindsight wherever
+they appear (<a href="#early-signals-that-need-no-hindsight">Appendix:
+Early signals that need no hindsight</a>).</p></li>
 </ul>
 </section>
 <section id="future-work-and-open-questions" class="secbar"
@@ -4417,7 +4421,7 @@ and is above it in 12 of 12 runs. Directions beyond
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>K</mi></mrow><annotation encoding="application/x-tex">2K</annotation></semantics></math>
 carry almost no key-frequency energy and are mostly diffuse.</p>
 <p><em>To try cuts yourself:</em> move the two sliders in the widget
-below (Figure <a href="#fig-36">37</a>) to pick a checkpoint and a rank
+below (Figure <a href="#fig-37">37</a>) to pick a checkpoint and a rank
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>,
 and see the accuracy when one matrix is cut to rank
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
@@ -4576,7 +4580,7 @@ cut also drops <em>training</em> accuracy from 1.000 to a median 0.12
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mtext mathvariant="normal">out</mtext></msub><annotation encoding="application/x-tex">W_{\text{out}}</annotation></semantics></math>)
 and 0.30
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>L</mi></msub><annotation encoding="application/x-tex">W_L</annotation></semantics></math>)
-(Figure <a href="#fig-37">38</a>).</p>
+(Figure <a href="#fig-38">38</a>).</p>
 <p style="margin-bottom:4px">
 <b>Figure 38.<span id="fig-38"></span> Non-circuit share: before a
 rank-2K cut, right after it, and at the end of training</b>
@@ -4614,7 +4618,7 @@ style="color:#6b6b6b">restart’s</span> time rescaled vs 0.42-0.92
 unrescaled at 0.5 of the grok, and 0.27-0.60 vs 0.23-0.58 at 0.8; seeds
 0-2, weight decay 1 and 3), so the speedup does not come from the
 smaller norm [<a href="#ref-liu2023omnigrok">27</a>] (Figures
-<a href="#fig-38">39</a> and <a href="#fig-39">40</a>, Table
+<a href="#fig-39">39</a> and <a href="#fig-40">40</a>, Table
 <a href="#tab-18">18</a>).</p>
 <p style="margin-bottom:4px">
 <b>Figure 39.<span id="fig-39"></span> Share of runs not yet grokked vs
@@ -4740,7 +4744,7 @@ The effective rank of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>L</mi></msub><annotation encoding="application/x-tex">W_L</annotation></semantics></math>
 [<a href="#ref-roy2007effective">13</a>] falls through the <span
 style="color:#d6336c">plateau</span> and drops at the grok (Figure
-<a href="#fig-40">41</a> below). The circuit part of
+<a href="#fig-41">41</a> below). The circuit part of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>L</mi></msub><annotation encoding="application/x-tex">W_L</annotation></semantics></math>
 overtaking the rest
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">∥</mo><mi>C</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub><mo>&gt;</mo><mo stretchy="false" form="prefix">∥</mo><mi>M</mi><msub><mo stretchy="false" form="postfix">∥</mo><mi>F</mi></msub></mrow><annotation encoding="application/x-tex">\lVert C \rVert_F &gt; \lVert M \rVert_F</annotation></semantics></math>)
@@ -4922,7 +4926,7 @@ has shrunk to a median 0.18 of its initial norm, and its distance from
 initialization (0.87 of the initial norm) is mostly that shrinkage.
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>U</mi></msub><annotation encoding="application/x-tex">W_U</annotation></semantics></math>
 grows to a median 3.3 times its initial norm by then and is back to 1.0
-by the end (Figure <a href="#fig-45">46</a>).</p>
+by the end (Figure <a href="#fig-46">46</a>).</p>
 <p style="margin-bottom:4px">
 <b>Figure 46.<span id="fig-46"></span> Distance of each weight matrix
 from its initialization vs training step / grok step</b>

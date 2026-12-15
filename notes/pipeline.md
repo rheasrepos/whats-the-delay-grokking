@@ -2192,3 +2192,7 @@ Decisions by Rhea (Q&A with Claude), wording by Claude.
 - Dec 15 (Rhea): description keeps both metrics (90-97% of remaining time; ~70% fewer total steps at 0.25).
 - Dec 15 (Rhea, Claude review 2): 53 measures; intro Nanda attribution; vacation cite Quanta only; 'it' sentence; voice -> I (generic 'we' kept); conclusion trimmed + 'not a rank cut' wording; GitHub link; Pythia caption fixed and random line restored (pythia_replot.py averaged rand0-2); heading 'Why might low rank matter for grokking?'; dev-interp Discussion bullet (hoogland2024stagewise); unlearning clause (hu2025unlearning); duplicate Figure 32 replaced by pointer to the appendix copy, figures renumbered to 46.
 - Dec 15 (Rhea): her questions added as text (edit-section opener; Limitations note on the shared random draw).
+- Dec 15: fixed figure links double-decremented by the renumbering (Gemini review caught it); all link texts now match their targets.
+- Dec 15 (Rhea): all hidden DRAFT/SOURCE CHECK/FUTURE WORK comments removed from the post (copy kept in notes/archive/blog_post_before_dec15_stripcomments.md).
+- Dec 15 (Rhea): intro 'search or gradual alignment toward Fourier structure'.
+- Dec 15 (Rhea asked): _to_delete/ permanently deleted (old stage zips, source-raw zip, stray temp files, figreview folders).
