@@ -4,9 +4,6 @@ Final blog post (Dec 15, 2026): `blog/_posts/2026-12-15-rm7722-whats-the-delay.m
 The project started as "Does a rank cut do grokking's cleanup?"; those LASER results are now in the post's appendix, and the sections below keep that earlier framing.
 
 Science of Deep Learning (Prof. Pratyusha Sharma) course project, Fall 2026. Rhea Madhogarhia.
-Updated Dec 9 (factual update by Claude from `notes/pipeline.md`: the Dec 4-9 block below and the reproducibility lines; the
-Dec 2 version is `notes/archive/README_dec2.md`, the Nov 17 version is `notes/archive/README_nov17.md`,
-the original proposal README is `notes/archive/README_proposal_oct21.md`).
 
 ## Question
 Grokking on modular addition ends with a cleanup phase in which weight decay removes memorization (Nanda et al. 2023).
@@ -101,7 +98,7 @@ after results were seen. `notes/review_nov27.md` and the Nov 27 entry hold an in
     tools/runviz/, runviz.json, runviz.html          the run visualizer (self-contained page)
     src/pathviews.py, pathviews_figs.py, scripts/blog_widgets.py   circuit-free views and the blog widgets (Dec 8)
     notes/                    results and the record;  figures/  figures;  blog/  final report (ICLR Blog Track format)
-    runs/, logs/              checkpoints, metrics and logs (not in git);  scripts/old/  superseded code versions
+    runs/, logs/              checkpoints and logs (not in git); runs/ keeps the small metrics files
 
 ## Blog post: files and how each figure is rebuilt
     blog/_posts/2026-12-15-rm7722-whats-the-delay.md     the post;  blog/assets/bibliography/<slug>.bib  references
