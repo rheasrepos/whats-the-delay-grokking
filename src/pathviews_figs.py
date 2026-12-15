@@ -101,7 +101,7 @@ def main():
     header(fig, "Training loss and clean test accuracy vs position on the training path's plane",
            f"{BASE}. Teal = good in both panels (low training loss, high clean accuracy). Line and dots: the weights over training (dots equally spaced in time, so bunched dots = slow movement; star = end). "
            f"Plane holds {float(D['var_share']):.0%} of the path's variance; checkpoints sit a median {np.median(off[:-1]):.2f} of their distance off it, "
-           "so the color under a dot is not exactly its own value. One slice, not the whole landscape. POST HOC, descriptive.")
+           "so the color under a dot is not exactly its own value. POST HOC, descriptive.")
     fig.savefig("figures/pathplane_contour.png", dpi=150)
     plt.close(fig)
 
