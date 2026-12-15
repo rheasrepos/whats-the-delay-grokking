@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--bg:#fbfaf8;--panel:#fff;--ink:#1d1d1f;--muted:#6b6b70;--line:#e4e2dd;--accent:#3a5bd9;--grid:#eeece8;--warn:#8a5a00;--warnbg:#fff6e0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141416;--panel:#1c1c1f;--ink:#ececee;--muted:#9a9aa2;--line:#2e2e33;--accent:#8aa2ff;--grid:#26262a;--warn:#f0c46a;--warnbg:#2a2410}}
+:root[data-theme="dark"]{--bg:#141416;--panel:#1c1c1f;--ink:#ececee;--muted:#9a9aa2;--line:#2e2e33;--accent:#8aa2ff;--grid:#26262a;--warn:#f0c46a;--warnbg:#2a2410}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:14px 20px 8px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:baseline}
+header h1{font-size:17px;margin:0;font-weight:600}
+header .meta{color:var(--muted);font-size:12.5px}
+.note{margin:10px 20px 0;padding:8px 12px;border-radius:8px;background:var(--warnbg);color:var(--warn);font-size:12.5px}
+nav{display:flex;gap:4px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{display:grid;grid-template-columns:280px 1fr;gap:16px;padding:14px 20px 40px}
+@media (max-width:820px){main{grid-template-columns:1fr;padding:12px 16px 40px}}
+aside,.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+aside{align-self:start;max-height:calc(100vh - 140px);overflow:auto}
+@media (max-width:820px){aside{max-height:none}}
+label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
+select,input[type=text]{width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px}
+details{border-top:1px solid var(--line);padding:6px 0}
+details summary{cursor:pointer;font-size:13px}
+details .opts{max-height:180px;overflow:auto;padding:4px 0 2px 4px;font-size:12.5px}
+details .opts label{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.small{font-size:12px;color:var(--muted)}
+canvas{width:100%;display:block;border-radius:6px}
+.ctx{display:grid;grid-template-columns:1fr;gap:6px;margin:4px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.ctx .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.ctx .what{font-size:15px;font-weight:600}
+.ctx .formula{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 8px;white-space:pre-wrap}
+.strip{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px}
+.strip span.b{padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+.strip span.b.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.strip span.a{color:var(--muted)}
+optgroup{font-weight:600}
+.plotwrap{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 8px;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap;display:none;z-index:2}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin-top:8px}
+.legend span i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.grid .card h3{font-size:12.5px;margin:0 0 4px;font-weight:600;word-break:break-all}
+table{border-collapse:collapse;font-size:12px;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+.chip{display:inline-block;padding:2px 8px;margin:2px;border-radius:999px;border:1px solid var(--line);font-size:12px;cursor:pointer}
+.layers{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.hidden{display:none}
+button.tb{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 10px;border-radius:7px;cursor:pointer;font:inherit}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><span class="meta" id="meta">loading…</span>
+<span style="margin-left:auto" class="small"><button class="tb" id="theme">theme</button></span></header>
+<div class="note hidden" id="note"></div>
+<nav id="tabs"></nav>
+<main>
+<aside id="side"></aside>
+<section id="view"></section>
+</main>
+<script>
+const B64 = "__DATA__";
+const PAL = ["#3a5bd9","#d9483a","#2f9e6b","#c98a12","#8a4fd0","#1a9bb0","#d04f98","#6d7a1c","#7a5230","#4d6680","#e07b39","#5aa1e3"];
+const $ = (s, r=document) => r.querySelector(s), el = (t, a={}, ...k) => {const e=document.createElement(t); for (const [x,v] of Object.entries(a)) (x in e && x!=="style") ? e[x]=v : e.setAttribute(x,v); k.flat().forEach(c=>e.append(c)); return e;};
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const PC = {bg:"#ffffff", ink:"#2a2a2e", muted:"#5f5f66", grid:"#e8e8ea", none:"#f0f0f2"};   // plot colors: always a white background
+let D, RUNS, FIELDS = [], ST = {tab:"curves", metric:null, color:null, xmode:"step", xevent:null, logx:false, logy:false, filt:{}, search:"",
+  ox:null, oy:null, ocolor:null, ologx:false, ology:false, picked:[], layer:0, frame:0};
+try { const s = JSON.parse(localStorage.getItem("runviz:" + document.title) || "{}"); Object.assign(ST, s, {picked: s.picked || []}); } catch(e) {}
+const save = () => { try { localStorage.setItem("runviz:" + document.title, JSON.stringify({...ST, frame:0})); } catch(e) {} };
+
+$("#theme").onclick = () => { const r=document.documentElement; r.dataset.theme = (r.dataset.theme==="dark"||(!r.dataset.theme&&matchMedia("(prefers-color-scheme:dark)").matches)) ? "light" : "dark"; render(); };
+
+async function boot() {
+  const bin = Uint8Array.from(atob(B64), c => c.charCodeAt(0));
+  const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  D = JSON.parse(txt); RUNS = D.runs;
+  $("#title").textContent = D.title; document.title = D.title;
+  $("#meta").textContent = `${RUNS.length} runs · built ${D.built} · ${D.skipped} folders skipped`;
+  if (D.note) { $("#note").textContent = D.note; $("#note").classList.remove("hidden"); }
+  // fields with more than one value
+  const vals = {};
+  for (const r of RUNS) for (const [k,v] of Object.entries(r.config)) (vals[k] ??= new Set()).add(v === null ? "null" : v);
+  FIELDS = Object.keys(vals).filter(k => vals[k].size > 1).sort();
+  D.allFields = Object.keys(vals).sort();
+  D.fieldVals = Object.fromEntries(FIELDS.map(k => [k, [...vals[k]].sort((a,b)=> (typeof a==="number"&&typeof b==="number") ? a-b : String(a).localeCompare(String(b)))]));
+  D.metrics = [...new Set(RUNS.flatMap(r => [...Object.keys(r.main.series), ...Object.entries(r.extra).flatMap(([f,e]) => Object.keys(e.series).map(k => f+"/"+k)),
+    ...Object.entries(r.profiles||{}).flatMap(([p,e]) => Object.keys(e.series).map(k => p+"::"+k))]))].sort((a,b) => (a.includes("::")-b.includes("::")) || a.localeCompare(b));
+  D.sweeps = [...new Set(RUNS.flatMap(r => Object.entries(r.sweeps||{}).flatMap(([w,e]) => Object.keys(e.series).map(k => w+"::"+k))))].sort();
+  D.outcomeNames = [...new Set(RUNS.flatMap(r => Object.keys(r.outcomes)))].sort();
+  D.events = D.outcomeNames.filter(k => D.eventNames.includes(k));
+  G = Object.assign({exact:{}, terms:{}, values:{}}, D.glossary || {});
+  ST.metric ??= D.metrics.includes(D.defaults.metric) ? D.defaults.metric : D.metrics[0];
+  ST.color ??= FIELDS.includes(D.defaults.color) ? D.defaults.color : FIELDS[0];
+  ST.ox ??= FIELDS.includes(D.defaults.color) ? D.defaults.color : FIELDS[0];
+  ST.oy ??= D.outcomeNames.includes(D.defaults.outcome) ? D.defaults.outcome : D.outcomeNames[0];
+  ST.ocolor ??= ST.color;
+  if (!D.metrics.includes(ST.metric)) ST.metric = D.metrics[0];
+  const tabs = [["curves","Curves"],["outcome","Hyperparameter → outcome"],["detail","Run detail"]].concat(D.sweeps.length ? [["sweeps","Sweeps (step × k)"]] : [], D.layers.length ? [["layers","Layer explorer"]] : []);
+  D.tabKeys = tabs.map(t => t[0]);
+  $("#tabs").replaceChildren(...tabs.map(([k,t]) => el("button", {className: ST.tab===k?"on":"", onclick: () => {ST.tab=k; save(); render();}}, t)));
+  if (!tabs.find(t=>t[0]===ST.tab)) ST.tab = "curves";
+  render(); addEventListener("resize", () => render());
+}
+
+// ---------- run data helpers ----------
+function seriesOf(r, m) {
+  if (m.includes("::")) { const [pk, k] = m.split("::"); const P = (r.profiles||{})[pk]; return P && P.series[k] ? {x:P.x, y:P.series[k], prof:pk.split(":")[1]} : null; }
+  if (m.includes("/")) { const i=m.indexOf("/"), f=m.slice(0,i), k=m.slice(i+1); const e=r.extra[f]; return e && e.series[k] ? {x:e.step, y:e.series[k]} : null; }
+  return r.main.series[m] ? {x:r.main.step, y:r.main.series[m]} : null;
+}
+function filtered() {
+  let rx = null; try { rx = ST.search ? new RegExp(ST.search, "i") : null; } catch(e) {}
+  return RUNS.filter(r => (!rx || rx.test(r.name)) && Object.entries(ST.filt).every(([k,set]) => !set.length || set.includes(String(r.config[k] ?? "null"))));
+}
+function colorer(field, runs) {
+  const vs = [...new Set(runs.map(r => r.config[field]))].filter(v => v !== undefined);
+  const num = vs.length > 12 && vs.every(v => typeof v === "number");
+  if (!num) { const order = (D.fieldVals[field] || vs).filter(v => vs.includes(v === "null" ? null : v) || vs.includes(v));
+    const map = new Map(order.map((v,i) => [String(v), PAL[i % PAL.length]]));
+    return {f: r => map.get(String(r.config[field] ?? "null")) || "#999", legend: [...map].map(([v,c]) => [valText(field, v),c])}; }
+  const lo = Math.min(...vs), hi = Math.max(...vs), lg = lo > 0 && hi / lo > 20;
+  const t = v => lg ? (Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo)) : (v-lo)/((hi-lo)||1);
+  const ramp = x => { const a=[[59,82,139],[33,145,140],[94,201,98],[253,231,37]], s=Math.min(2.999,Math.max(0,x)*3), i=Math.floor(s), u=s-i; return `rgb(${a[i].map((c,j)=>Math.round(c+(a[i+1][j]-c)*u)).join(",")})`; };
+  return {f: r => typeof r.config[field] === "number" ? ramp(t(r.config[field])) : "#999", legend: [[`${field}: ${lo}`, ramp(0)], [`${hi}${lg?" (log)":""}`, ramp(1)]]};
+}
+
+// ---------- canvas plot ----------
+function niceTicks(lo, hi, n=5) { const span=hi-lo||1, s=Math.pow(10, Math.floor(Math.log10(span/n))), m=[1,2,5,10].find(m=>span/(s*m)<=n)*s; const t=[]; for (let v=Math.ceil(lo/m)*m; v<=hi+1e-12; v+=m) t.push(+v.toPrecision(12)); return t; }
+// ---------- plain-language labels (glossary from the project config) ----------
+let G = {exact:{}, terms:{}, values:{}};
+const toks = k => String(k).split(/::|[\/: ]+/).filter(Boolean);
+function exactHit(k) { if (G.exact[k]) return G.exact[k];
+  for (const [p, v] of Object.entries(G.exact)) if (p.includes("*") && new RegExp("^" + p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$").test(k)) return v; return null; }
+function nice(k) { const h = exactHit(k); if (h) return Array.isArray(h) ? h[0] : h;
+  const t = toks(k).map(x => { const v = G.terms[x] || G.exact[x]; return v ? (Array.isArray(v) ? v[0] : v) : x; }); return t.join(" "); }
+function about(k) { const h = exactHit(k); if (h && Array.isArray(h) && h[1]) return h[1];
+  const parts = toks(k).map(x => G.terms[x] || G.exact[x]).filter(v => Array.isArray(v) && v[1]).map(v => `${v[0]}: ${v[1]}.`); return parts.join(" "); }
+const optText = o => { const n = nice(o); return n === o ? o : `${n}  [${o}]`; };
+const valText = (field, v) => { const m = (G.values[field] || {})[String(v)]; return m ? `${v} = ${m}` : String(v); };
+
+
+// ---------- "what am I looking at": model part, stage of training, formula, data source ----------
+const PARTS = [["tokens","input a, b, ="],["embed","W_E embedding (+ position)"],["attn","attention"],["mlp","MLP: W_in → ReLU → W_out"],["unembed","W_U readout"],["output","logits → answer"]];
+const STAGES = [["init","initialisation"],["mem","memorise (t_mem)"],["plateau","plateau"],["edit","edit at the cut (start step)"],["rememo","re-memorise"],["grok","grok (t_gen)"],["after","after the grok"]];
+function lookup(table, k) { const T = G[table] || {}; if (T[k] !== undefined) return T[k]; for (const x of toks(k)) if (T[x] !== undefined) return T[x]; return undefined; }
+function partsOf(k) { const P = G.parts || {}, s = new Set(); if (P[k]) P[k].forEach(x => s.add(x)); else toks(k).forEach(x => (P[x] || []).forEach(y => s.add(y))); return s; }
+function sourceOf(k) { const F = G.files || {}; const stem = k.includes("::") ? k.split("::")[0].split(":")[0] : (k.includes("/") ? k.split("/")[0] : null);
+  if (stem && F[stem]) return `${stem}.npz, ${F[stem]}`; if (stem && !k.startsWith("final") && !k.startsWith("max") && !k.startsWith("min")) return `${stem}.npz`; return F._main || "metrics.npz (written during training by train.py)"; }
+function ctxPanel(k, {stages=null, runs=null, role="plotted"} = {}) {
+  if (!k) return el("span");
+  const parts = partsOf(k), st = new Set(stages || lookup("stages", k) || []), f = lookup("formula", k), n = runs ? runs.length : null;
+  const strip = (items, on, sep) => el("div",{className:"strip"}, ...items.flatMap(([id, txt], i) => [i ? el("span",{className:"a"}, sep) : "", el("span",{className:"b" + (on.has(id) ? " on" : "")}, txt)]).filter(Boolean));
+  return el("div",{className:"ctx"},
+    el("div",{}, el("div",{className:"lbl"}, `${role}`), el("div",{className:"what"}, nice(k)), el("div",{className:"small"}, about(k) || `raw name: ${k}`)),
+    f ? el("div",{}, el("div",{className:"lbl"}, "formula"), el("div",{className:"formula"}, f)) : el("span"),
+    el("div",{}, el("div",{className:"lbl"}, "where in the model"), strip(PARTS, parts, "→"), parts.size ? el("span") : el("div",{className:"small"}, "the whole model / training run (not one part)")),
+    el("div",{}, el("div",{className:"lbl"}, "where in training"), strip(STAGES, st.size ? st : new Set(STAGES.map(s => s[0])), "·"), el("div",{className:"small"}, st.size ? "the highlighted stage(s)" : "measured over the whole run (all stages highlighted)")),
+    el("div",{}, el("div",{className:"lbl"}, "data"), el("div",{className:"small"}, `${sourceOf(k)} · raw name: ${k}` + (n !== null ? ` · ${n} runs have it` : ""))));
+}
+function groupOf(k) { const p = partsOf(k); if (k.includes("::")) return "profiles (not over training steps)";
+  for (const [id, txt] of [["embed","embedding W_E"],["attn","attention"],["mlp","MLP"],["unembed","readout W_U"]]) if (p.has(id)) return txt;
+  if (p.has("output")) return "output: losses and accuracies"; return "other"; }
+function selG(label, opts, val, on) {   // like sel, but options grouped by model part
+  const order = ["output: losses and accuracies","embedding W_E","attention","MLP","readout W_U","other","profiles (not over training steps)"];
+  const by = {}; for (const o of opts) (by[groupOf(o)] ??= []).push(o);
+  const flat = order.flatMap(g => by[g] || []); const out = sel(label, flat, val, on);
+  const s = out[1].querySelector("select"); s.replaceChildren(...order.filter(g => by[g]).map(g => el("optgroup",{label:g}, ...by[g].map(o => el("option",{value:o, selected:o===val}, optText(o))))));
+  return out;
+}
+
+function fmt(v) { if (v === null || v === undefined) return "–"; const a=Math.abs(v); return (a!==0 && (a<1e-3||a>=1e5)) ? v.toExponential(2) : +v.toPrecision(4) + ""; }
+function plot(wrap, {series, logx=false, logy=false, xlabel="", ylabel="", kind="line", height=360, xcats=null, vline=null, xlim=null}) {
+  wrap.replaceChildren(); const cv = el("canvas"), tip = el("div", {className:"tip"}); wrap.append(cv, tip);
+  const W = wrap.clientWidth || 600, H = height, dpr = devicePixelRatio || 1; cv.width = W*dpr; cv.height = H*dpr; cv.style.height = H+"px";
+  const g = cv.getContext("2d"); g.scale(dpr, dpr); g.fillStyle = PC.bg; g.fillRect(0, 0, W, H);
+  const tx = v => logx ? (v > 0 ? Math.log10(v) : NaN) : v, ty = v => logy ? (v > 0 ? Math.log10(v) : NaN) : v;
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for (const s of series) for (let i=0;i<s.x.length;i++) { const a=tx(s.x[i]), b=ty(s.y[i]); if (s.y[i]===null||!isFinite(a)||!isFinite(b)) continue; x0=Math.min(x0,a);x1=Math.max(x1,a);y0=Math.min(y0,b);y1=Math.max(y1,b); }
+  if (!isFinite(x0)) { g.fillStyle=PC.muted; g.font="13px system-ui"; g.fillText("no data for this selection", 20, 30); return; }
+  if (xlim) { const a=tx(xlim[0]), b=tx(xlim[1]); if (isFinite(a) && isFinite(b) && b > a) { x0=a; x1=b; } }
+  if (x1===x0) {x0-=1;x1+=1;} if (y1===y0) {y0-=Math.abs(y0)*0.1||1; y1+=Math.abs(y1)*0.1||1;}
+  const py=(y1-y0)*0.04; y0-=py; y1+=py; if (xcats) { x0=-0.6; x1=xcats.length-0.4; } else if (kind==="scatter") { const px=(x1-x0)*0.05; x0-=px; x1+=px; }
+  const L=58,R=12,T=10,Bm=38, X=v=>L+(v-x0)/(x1-x0)*(W-L-R), Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-Bm);
+  g.font="11px system-ui"; g.strokeStyle=PC.grid; g.fillStyle=PC.muted; g.lineWidth=1;
+  const ticks = (lo,hi,lg) => lg ? (()=>{const t=[]; for(let e=Math.ceil(lo);e<=Math.floor(hi);e++) t.push(e); return t.length>=2?t:niceTicks(lo,hi);})() : niceTicks(lo,hi);
+  const lab = (v,lg) => lg ? fmt(Math.pow(10,v)) : fmt(v);
+  for (const v of ticks(y0,y1,logy)) { const yy=Y(v); g.beginPath(); g.moveTo(L,yy); g.lineTo(W-R,yy); g.stroke(); g.textAlign="right"; g.fillText(lab(v,logy), L-6, yy+4); }
+  if (xcats) xcats.forEach((c,i)=>{ g.textAlign="center"; g.fillText(String(c).slice(0,14), X(i), H-Bm+15); });
+  else for (const v of ticks(x0,x1,logx)) { const xx=X(v); g.beginPath(); g.moveTo(xx,T); g.lineTo(xx,H-Bm); g.stroke(); g.textAlign="center"; g.fillText(lab(v,logx), xx, H-Bm+15); }
+  g.textAlign="center"; g.fillText(xlabel, (L+W-R)/2, H-6); g.save(); g.translate(13,(T+H-Bm)/2); g.rotate(-Math.PI/2); g.fillText(ylabel,0,0); g.restore();
+  if (vline !== null && isFinite(tx(vline))) { g.strokeStyle=PC.muted; g.setLineDash([4,4]); g.beginPath(); g.moveTo(X(tx(vline)),T); g.lineTo(X(tx(vline)),H-Bm); g.stroke(); g.setLineDash([]); }
+  const pts = [];
+  for (const s of series) {
+    g.strokeStyle = s.color; g.fillStyle = s.color; g.globalAlpha = s.alpha ?? (series.length > 40 ? 0.45 : 0.85); g.lineWidth = s.width || 1.3;
+    if (kind === "line") { g.beginPath(); let pen=false;
+      for (let i=0;i<s.x.length;i++){ const a=tx(s.x[i]), b=ty(s.y[i]); if (s.y[i]===null||!isFinite(a)||!isFinite(b)) {pen=false; continue;} const px=X(a), qy=Y(b); pen ? g.lineTo(px,qy) : g.moveTo(px,qy); pen=true; if (i%2===0||s.x.length<200) pts.push([px,qy,s,i]); }
+      g.stroke(); }
+    else for (let i=0;i<s.x.length;i++){ const a=tx(s.x[i]), b=ty(s.y[i]); if (!isFinite(a)||!isFinite(b)) continue; const px=X(a), qy=Y(b); g.beginPath(); g.arc(px,qy,s.r||3.5,0,7); g.fill(); pts.push([px,qy,s,i]); }
+  }
+  g.globalAlpha = 1;
+  cv.onmousemove = e => { const b=cv.getBoundingClientRect(), mx=e.clientX-b.left, my=e.clientY-b.top; let best=null, bd=144;
+    for (const p of pts) { const d=(p[0]-mx)**2+(p[1]-my)**2; if (d<bd) {bd=d; best=p;} }
+    if (!best) { tip.style.display="none"; return; } const [px,qy,s,i]=best;
+    tip.innerHTML = `<b>${s.label}</b><br>${xlabel}: ${xcats ? xcats[Math.round(s.x[i])] : fmt(s.x[i])}<br>${ylabel}: ${fmt(s.y[i])}` + (s.extra ? "<br>"+s.extra : "");
+    tip.style.display="block"; tip.style.left=Math.min(px+12, W-tip.offsetWidth-4)+"px"; tip.style.top=Math.max(qy-10,0)+"px"; };
+  cv.onmouseleave = () => tip.style.display="none";
+  cv.onclick = e => { const b=cv.getBoundingClientRect(), mx=e.clientX-b.left, my=e.clientY-b.top; let best=null, bd=144;
+    for (const p of pts) { const d=(p[0]-mx)**2+(p[1]-my)**2; if (d<bd) {bd=d; best=p;} } if (best && best[2].run) pick(best[2].run); };
+}
+function pick(name) { if (!ST.picked.includes(name)) ST.picked = [...ST.picked, name].slice(-8); save(); if (ST.tab==="detail") render(); else flash(`added ${name} to Run detail`); }
+function flash(t) { const n=el("div",{className:"note"},t); $("#view").prepend(n); setTimeout(()=>n.remove(), 1800); }
+
+// ---------- sidebar ----------
+function sel(label, opts, val, on, plain=false) {
+  // dropdown plus previous/next buttons; with the dropdown focused, left/right arrow keys also step through the options
+  const go = v => { on(v); save(); render(); };
+  const s = el("select",{onchange:e=>go(e.target.value), title:"left/right arrow keys step through the options"}, ...opts.map(o => el("option",{value:o, selected:o===val}, plain ? o : optText(o))));
+  const step = d => { if (!opts.length) return; const i = Math.max(0, opts.indexOf(val)); go(opts[(i + d + opts.length) % opts.length]); };
+  s.onkeydown = e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); STEPFOCUS = label; step(e.key === "ArrowRight" ? 1 : -1); } };
+  if (STEPFOCUS === label) setTimeout(() => { s.focus(); STEPFOCUS = null; }, 0);
+  const b = (txt, d, t) => el("button",{className:"tb", title:t, onclick:()=>step(d), style:"padding:4px 9px"}, txt);
+  const d = plain ? "" : about(val);
+  return [el("label",{className:"f"}, `${label} (${opts.length})`), el("div",{style:"display:flex;gap:6px"}, b("◀",-1,"previous"), s, b("▶",1,"next")), d ? el("div",{className:"small", style:"margin-top:4px"}, d) : el("span")];
+}
+let STEPFOCUS = null;
+// which config fields vary within a set of runs; the rest are listed once under the plot
+function split(runs) {
+  const vary = [], same = [];
+  for (const k of D.allFields) { const v = new Set(runs.map(r => r.config[k] === undefined ? "∅" : String(r.config[k]))); (v.size > 1 ? vary : same).push(k); }
+  return [vary, same.filter(k => runs.length && runs[0].config[k] !== undefined).map(k => [k, runs[0].config[k]])];
+}
+function sameNote(runs, same) {
+  if (!runs.length || !same.length) return el("span");
+  const txt = same.map(([k,v]) => `${nice(k)} = ${valText(k, v)}`).join(" · ");
+  return el("details",{style:"margin-top:8px"}, el("summary",{className:"small"}, `${same.length} settings are the same for all ${runs.length} runs shown (not offered as options)`), el("div",{className:"small", style:"padding-top:4px"}, txt));
+}
+function keep(cur, opts) { return opts.includes(cur) ? cur : (opts[0] ?? "(none)"); }
+function check(label, val, on) { return el("label",{}, el("input",{type:"checkbox", checked:val, onchange:e=>{on(e.target.checked); save(); render();}}), " "+label); }
+function filters() {
+  const box = el("div", {}, el("label",{className:"f"},"filter runs (name regex)"), el("input",{type:"text", value:ST.search, placeholder:"e.g. ^ct15b_.*we_four", onchange:e=>{ST.search=e.target.value; save(); render();}}));
+  let rx = null; try { rx = ST.search ? new RegExp(ST.search, "i") : null; } catch(e) {}
+  const pass = (r, skip) => (!rx || rx.test(r.name)) && Object.entries(ST.filt).every(([k,set]) => k === skip || !set.length || set.includes(String(r.config[k] ?? "null")));
+  for (const k of FIELDS) { const cur = ST.filt[k] || [];
+    const base = RUNS.filter(r => pass(r, k)), vs = D.fieldVals[k].filter(v => base.some(r => String(r.config[k] ?? "null") === String(v)));
+    if (vs.length > 80 || (vs.length < 2 && !cur.length)) continue;
+    box.append(el("details", {open: cur.length>0}, el("summary",{title:about(k) || k}, `${nice(k)}${cur.length?` (${cur.length})`:""}`),
+      el("div",{className:"opts"}, ...vs.map(v => el("label",{}, el("input",{type:"checkbox", checked:cur.includes(String(v)), onchange:e=>{ const s=new Set(ST.filt[k]||[]); e.target.checked?s.add(String(v)):s.delete(String(v)); ST.filt[k]=[...s]; save(); render(); }}), " "+valText(k, v))))));
+  }
+  box.append(el("div",{className:"row"}, el("button",{className:"tb", onclick:()=>{ST.filt={}; ST.search=""; save(); render();}}, "clear filters")));
+  return box;
+}
+
+// ---------- views ----------
+function render() { if (!D) return; $("#tabs").querySelectorAll("button").forEach((b,i)=>b.className=(D.tabKeys[i]===ST.tab)?"on":"");
+  ({curves, outcome, detail, sweeps, layers})[ST.tab](); }
+
+function curves() {
+  const runs = filtered(), mets = D.metrics.filter(m => runs.some(r => seriesOf(r, m)));
+  ST.metric = keep(ST.metric, mets);
+  const shown = runs.filter(r => seriesOf(r, ST.metric)).slice(0, 300), [vary, same] = split(shown);
+  ST.color = keep(ST.color, vary); const C = colorer(ST.color, shown);
+  $("#side").replaceChildren(...selG("metric", mets, ST.metric, v=>ST.metric=v), ...sel("color by", vary, ST.color, v=>ST.color=v),
+    ...sel("x axis", ["step","steps since start"].concat(D.events.map(e=>"step / "+e)), ST.xmode, v=>ST.xmode=v),
+    el("div",{className:"row"}, check("log x", ST.logx, v=>ST.logx=v), check("log y", ST.logy, v=>ST.logy=v)), filters());
+  const series = [];
+  const isProf = ST.metric.includes("::");
+  for (const r of shown) { const s = seriesOf(r, ST.metric); let x = s.x;
+    if (isProf) {}
+    else if (ST.xmode === "steps since start") x = x.map(v => v - r.offset);
+    else if (ST.xmode.startsWith("step / ")) { const e = r.outcomes[ST.xmode.slice(7)]; if (!e) continue; x = x.map(v => v / e); }
+    series.push({x, y:s.y, color:C.f(r), label:r.name, run:r.name, extra:`${nice(ST.color)}: ${valText(ST.color, r.config[ST.color])}`}); }
+  let xlim = null;
+  if (!isProf) { let a = Infinity, b = -Infinity;
+    for (const r of shown) { let x = r.main.step; if (ST.xmode === "steps since start") x = x.map(v => v - r.offset);
+      else if (ST.xmode.startsWith("step / ")) { const e = r.outcomes[ST.xmode.slice(7)]; if (!e) continue; x = x.map(v => v / e); }
+      for (const v of x) if (v !== null && (!ST.logx || v > 0)) { a = Math.min(a, v); b = Math.max(b, v); } }
+    if (isFinite(a)) xlim = [a, b]; }
+  const w = el("div",{className:"plotwrap"}), card = el("div",{className:"card"},
+    el("div",{className:"small"}, `${series.length} of ${runs.length} matching runs plotted${runs.length>300?" (first 300)":""} · hover for run, click to add it to Run detail`), w,
+    el("div",{className:"legend"}, ...C.legend.map(([v,c]) => el("span",{}, el("i",{style:`background:${c}`}), v))), sameNote(shown, same));
+  $("#view").replaceChildren(ctxPanel(ST.metric, {runs: shown, role: "y axis (one line per run)"}), card);
+  if (isProf) card.prepend(el("div",{className:"small"}, `profile: x = ${ST.metric.split("::")[0].split(":")[1]} (not training steps; the x-axis setting is ignored)`));
+  plot(w, {series, logx:ST.logx, logy:ST.logy, xlabel: isProf ? nice(ST.metric.split("::")[0].split(":")[1]) : nice(ST.xmode), ylabel:nice(ST.metric), vline: (!isProf && ST.xmode.startsWith("step / ")) ? 1 : null, xlim, height: Math.max(320, Math.min(560, innerHeight-260))});
+}
+
+function outcome() {
+  const F0 = filtered(), outs = D.outcomeNames.filter(k => F0.some(r => r.outcomes[k] !== undefined && r.outcomes[k] !== null));
+  ST.oy = keep(ST.oy, outs);
+  const withY = F0.filter(r => r.outcomes[ST.oy] !== undefined && r.outcomes[ST.oy] !== null), [vary, same] = split(withY);
+  ST.ox = keep(ST.ox, vary); ST.ocolor = keep(ST.ocolor, vary);
+  const runs = withY.filter(r => r.config[ST.ox] !== undefined);
+  $("#side").replaceChildren(...sel("x: config field", vary, ST.ox, v=>ST.ox=v), ...sel("y: outcome", outs, ST.oy, v=>ST.oy=v),
+    ...sel("color by", vary, ST.ocolor, v=>ST.ocolor=v), el("div",{className:"row"}, check("log x", ST.ologx, v=>ST.ologx=v), check("log y", ST.ology, v=>ST.ology=v)),
+    el("p",{className:"small"}, "Runs where the outcome never happened (e.g. never grokked) are left out; their count is shown above the plot."), filters());
+  const C = colorer(ST.ocolor, runs), numx = runs.every(r => typeof r.config[ST.ox] === "number");
+  const cats = numx ? null : [...new Set(runs.map(r => String(r.config[ST.ox])))].sort();
+  const series = runs.map(r => ({x:[numx ? r.config[ST.ox] : cats.indexOf(String(r.config[ST.ox])) + (Math.random()-0.5)*0.3], y:[r.outcomes[ST.oy]], color:C.f(r), label:r.name, run:r.name, extra:`${nice(ST.ocolor)}: ${valText(ST.ocolor, r.config[ST.ocolor])}`}));
+  const never = filtered().filter(r => r.outcomes[ST.oy] === null).length;
+  const w = el("div",{className:"plotwrap"});
+  $("#view").replaceChildren(ctxPanel(ST.oy, {runs, role: "y axis: one number per run"}), el("div",{className:"card"}, el("div",{className:"small"}, `${runs.length} runs · ${never} where "${ST.oy}" never happened · click a point to add the run to Run detail`), w,
+    el("div",{className:"legend"}, ...C.legend.map(([v,c]) => el("span",{}, el("i",{style:`background:${c}`}), v))), sameNote(withY, same)));
+  plot(w, {series, kind:"scatter", logx:ST.ologx && numx, logy:ST.ology, xlabel:nice(ST.ox), ylabel:nice(ST.oy), xcats:cats, height: Math.max(320, Math.min(560, innerHeight-260))});
+}
+
+function detail() {
+  const runs = filtered();
+  const list = el("div",{className:"opts", style:"max-height:340px;overflow:auto"}, ...runs.slice(0, 500).map(r => el("label",{style:"display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis", title:r.name},
+    el("input",{type:"checkbox", checked:ST.picked.includes(r.name), onchange:e=>{ ST.picked = e.target.checked ? [...ST.picked, r.name].slice(-8) : ST.picked.filter(x=>x!==r.name); save(); render(); }}), " "+r.name)));
+  $("#side").replaceChildren(el("label",{className:"f"},`pick up to 8 runs (${runs.length} match the filters)`), list,
+    el("div",{className:"row"}, check("log y", ST.logy, v=>ST.logy=v), el("button",{className:"tb", onclick:()=>{ST.picked=[]; save(); render();}}, "clear")), filters());
+  const P = ST.picked.map(n => RUNS.find(r => r.name===n)).filter(Boolean);
+  if (!P.length) { $("#view").replaceChildren(el("div",{className:"card"}, "Pick runs on the left, or click a line or point in the other tabs.")); return; }
+  const names = [...new Set(P.flatMap(r => [...Object.keys(r.main.series), ...Object.entries(r.extra).flatMap(([f,e]) => Object.keys(e.series).map(k=>f+"/"+k)),
+    ...Object.entries(r.profiles||{}).flatMap(([p,e]) => Object.keys(e.series).map(k=>p+"::"+k))]))];
+  const keys = [...new Set(P.flatMap(r => Object.keys(r.config)))].filter(k => new Set(P.map(r => String(r.config[k]))).size > 1).sort();
+  const tbl = el("table",{}, el("tr",{}, el("th",{},"field"), ...P.map((r,i) => el("th",{style:`color:${PAL[i]}`}, r.name))),
+    ...keys.map(k => el("tr",{}, el("td",{title:k},nice(k)), ...P.map(r => el("td",{}, String(r.config[k] ?? "–"))))),
+    ...D.outcomeNames.filter(k => !k.startsWith("min ") && !k.startsWith("max ") && P.some(r => r.outcomes[k] !== undefined)).map(k => el("tr",{}, el("td",{title:k},el("i",{},nice(k))), ...P.map(r => el("td",{}, fmt(r.outcomes[k]))))));
+  const grid = el("div",{className:"grid"});
+  $("#view").replaceChildren(el("div",{className:"card", style:"overflow:auto;margin-bottom:12px"}, el("div",{className:"small"},"config fields that differ, then outcomes"), tbl, sameNote(P, split(P)[1])), grid);
+  let xa = Infinity, xb = -Infinity;
+  for (const r of P) for (const st of [r.main.step, ...Object.values(r.extra).map(e => e.step)]) for (const v of st) if (v !== null) { xa = Math.min(xa, v); xb = Math.max(xb, v); }
+  const xlim = isFinite(xa) ? [xa, xb] : null;
+  grid.before(el("div",{className:"small", style:"margin:0 0 8px"}, `All step panels share one x range (${fmt(xa)} to ${fmt(xb)}), so the same step is at the same place in every panel.`));
+  for (const m of names) { const w = el("div",{className:"plotwrap"}); grid.append(el("div",{className:"card"}, el("h3",{title:about(m)}, nice(m)), el("div",{className:"small"}, m), w));
+    plot(w, {series: P.map((r,i) => { const s = seriesOf(r, m); return s ? {x:s.x, y:s.y, color:PAL[i], label:r.name, width:1.6, alpha:0.9} : null; }).filter(Boolean), logy:ST.logy, xlabel: m.includes("::") ? nice(m.split("::")[0].split(":")[1]) : "step", ylabel:"", height:200, xlim: m.includes("::") ? null : xlim}); }
+}
+
+// ---------- sweeps: 2-D (checkpoint x k) arrays ----------
+function ramp(x) { const a=[[59,82,139],[33,145,140],[94,201,98],[253,231,37]], s=Math.min(2.999,Math.max(0,x)*3), i=Math.floor(s), u=s-i; return `rgb(${a[i].map((c,j)=>Math.round(c+(a[i+1][j]-c)*u)).join(",")})`; }
+function sweeps() {
+  ST.sweep = D.sweeps.includes(ST.sweep) ? ST.sweep : D.sweeps[0];
+  const [wk, key] = ST.sweep.split("::"), have = filtered().filter(r => r.sweeps && r.sweeps[wk] && r.sweeps[wk].series[key]);
+  if (!have.find(r => r.name === ST.srun)) ST.srun = have.length ? have[0].name : null;
+  $("#side").replaceChildren(...sel("sweep (file:axis :: array)", D.sweeps, ST.sweep, v=>ST.sweep=v), ...sel("run", have.map(r=>r.name), ST.srun, v=>ST.srun=v, true),
+    el("div",{className:"row"}, check("log color", !!ST.slog, v=>ST.slog=v)),
+    el("p",{className:"small"}, "Heatmap: one column per saved checkpoint (equal width, labelled by step), one row per k. Below: the value against k at the checkpoint under the slider."), filters());
+  const r = have.find(r => r.name === ST.srun);
+  if (!r) { $("#view").replaceChildren(el("div",{className:"card"}, "No run with this sweep matches the filters.")); return; }
+  const W_ = r.sweeps[wk], M = W_.series[key], st = W_.step, ks = W_.k, nT = st.length, nK = ks.length;
+  ST.scol = Math.min(ST.scol ?? nT-1, nT-1);
+  const tv = v => (ST.slog ? (v > 0 ? Math.log10(v) : NaN) : v);
+  let lo = Infinity, hi = -Infinity; for (const row of M) for (const v of row) { const t = tv(v); if (v !== null && isFinite(t)) { lo = Math.min(lo,t); hi = Math.max(hi,t); } }
+  const cv = el("canvas"), tip = el("div",{className:"tip"}), wrap = el("div",{className:"plotwrap"}, cv, tip);
+  const slider = el("input",{type:"range", min:0, max:nT-1, value:ST.scol, style:"width:100%", oninput:e=>{ST.scol=+e.target.value; drawSlice(); drawHeat();}});
+  const sw = el("div",{className:"plotwrap"});
+  $("#view").replaceChildren(ctxPanel(key, {role: `heatmap color (${nice(wk.split(":")[1])} on the vertical axis)`}), el("div",{className:"card"}, el("h3",{}, `${r.name} · ${ST.sweep}`), wrap,
+    el("div",{className:"legend"}, el("span",{}, el("i",{style:`background:${ramp(0)}`}), fmt(ST.slog?10**lo:lo)), el("span",{}, el("i",{style:`background:${ramp(1)}`}), fmt(ST.slog?10**hi:hi)+(ST.slog?" (log color)":"")))),
+    el("div",{style:"height:12px"}), el("div",{className:"card"}, el("div",{className:"small",id:"slab"}), slider, sw));
+  function drawHeat() {
+    const Wd = wrap.clientWidth || 600, H = 320, dpr = devicePixelRatio||1, L=58, R=10, T=8, Bm=34; cv.width=Wd*dpr; cv.height=H*dpr; cv.style.height=H+"px";
+    const g = cv.getContext("2d"); g.scale(dpr,dpr); g.fillStyle = PC.bg; g.fillRect(0,0,Wd,H); const cw=(Wd-L-R)/nT, ch=(H-T-Bm)/nK;
+    for (let i=0;i<nT;i++) for (let j=0;j<nK;j++) { const v=M[i][j], t=tv(v); g.fillStyle = (v===null||!isFinite(t)) ? PC.none : ramp((t-lo)/((hi-lo)||1)); g.fillRect(L+i*cw, T+(nK-1-j)*ch, Math.ceil(cw), Math.ceil(ch)); }
+    g.strokeStyle=PC.ink; g.lineWidth=1.5; g.strokeRect(L+ST.scol*cw, T, Math.max(cw,1.5), H-T-Bm);
+    g.fillStyle=PC.muted; g.font="11px system-ui"; g.textAlign="right";
+    for (let j=0;j<nK;j+=Math.max(1,Math.ceil(nK/8))) g.fillText(fmt(ks[j]), L-6, T+(nK-1-j+0.5)*ch+4);
+    g.textAlign="center"; for (let i=0;i<nT;i+=Math.max(1,Math.ceil(nT/7))) g.fillText(fmt(st[i]), L+(i+0.5)*cw, H-Bm+15);
+    g.fillText("step (one column per checkpoint)", (L+Wd-R)/2, H-4); g.save(); g.translate(12,(T+H-Bm)/2); g.rotate(-Math.PI/2); g.fillText(wk.split(":")[1], 0, 0); g.restore();
+    cv.onmousemove = e => { const b=cv.getBoundingClientRect(), i=Math.floor((e.clientX-b.left-L)/cw), j=nK-1-Math.floor((e.clientY-b.top-T)/ch);
+      if (i<0||i>=nT||j<0||j>=nK) { tip.style.display="none"; return; }
+      tip.innerHTML=`step ${fmt(st[i])} · ${wk.split(":")[1]} ${fmt(ks[j])}<br>${key}: ${fmt(M[i][j])}`; tip.style.display="block"; tip.style.left=Math.min(e.clientX-b.left+12, Wd-150)+"px"; tip.style.top=(e.clientY-b.top-10)+"px"; };
+    cv.onmouseleave = () => tip.style.display="none";
+    cv.onclick = e => { const b=cv.getBoundingClientRect(), i=Math.floor((e.clientX-b.left-L)/cw); if (i>=0&&i<nT) { ST.scol=i; slider.value=i; drawSlice(); drawHeat(); } };
+  }
+  function drawSlice() { $("#slab").textContent = `value against ${wk.split(":")[1]} at step ${fmt(st[ST.scol])} (click the heatmap or drag the slider)`;
+    plot(sw, {series:[{x:ks, y:M[ST.scol], color:PAL[0], label:`step ${st[ST.scol]}`, width:1.8}], kind:"line", logy:ST.slog, xlabel:wk.split(":")[1], ylabel:key, height:220}); }
+  drawHeat(); drawSlice();
+}
+
+// ---------- layer explorer ----------
+let ROT = {yaw:0.6, pitch:0.35}, PLAY = null;
+function layers() {
+  const Ls = D.layers, Lr = Ls[Math.min(ST.layer, Ls.length-1)], n = Lr.frames.length; ST.frame = Math.min(ST.frame, n-1);
+  const fr = Lr.frames[ST.frame];
+  const slider = el("input",{type:"range", min:0, max:n-1, value:ST.frame, style:"width:100%", oninput:e=>{ST.frame=+e.target.value; draw();}});
+  $("#side").replaceChildren(...sel("run", Ls.map(l=>l.run), Lr.run, v=>{ST.layer=Ls.findIndex(l=>l.run===v); ST.frame=0;}, true),
+    el("label",{className:"f"},"checkpoint"), slider, el("div",{className:"row"},
+      el("button",{className:"tb", onclick:()=>{ if (PLAY) {clearInterval(PLAY); PLAY=null;} else PLAY=setInterval(()=>{ST.frame=(ST.frame+1)%n; slider.value=ST.frame; draw();}, 120); }}, "play / pause"),
+      el("span",{className:"small", id:"stepl"}, "")),
+    el("p",{className:"small"}, "Drag any panel to rotate all four. Color = token value (W_E, W_U) or a+b mod p (MLP, logits), going once around the hue circle."),
+    el("p",{className:"small"}, D.layersCaption || ""));
+  const panes = ["w_e","mlp","w_l","w_u"].map(k => { const c = el("canvas",{height:260}); return [k, c]; });
+  const sideG = el("div",{className:"grid"});
+  $("#view").replaceChildren(el("div",{className:"layers"}, ...panes.map(([k,c]) => el("div",{className:"card"}, el("h3",{id:"h_"+k}, k), c))), el("div",{style:"height:12px"}), sideG);
+  const sideKeys = Object.keys(fr.side).filter(k => Lr.frames.some(f => f.side[k] !== null));
+  const sideW = sideKeys.map(k => { const w = el("div",{className:"plotwrap"}); sideG.append(el("div",{className:"card"}, el("h3",{},k), w)); return [k,w]; });
+  let drag = null;
+  for (const [,c] of panes) { c.onmousedown = e => drag = [e.clientX, e.clientY]; c.ontouchstart = e => drag = [e.touches[0].clientX, e.touches[0].clientY]; }
+  onmousemove = e => { if (!drag) return; ROT.yaw += (e.clientX-drag[0])*0.01; ROT.pitch = Math.max(-1.5, Math.min(1.5, ROT.pitch + (e.clientY-drag[1])*0.01)); drag=[e.clientX,e.clientY]; draw(); };
+  ontouchmove = e => { if (!drag) return; const t=e.touches[0]; ROT.yaw += (t.clientX-drag[0])*0.01; ROT.pitch = Math.max(-1.5, Math.min(1.5, ROT.pitch + (t.clientY-drag[1])*0.01)); drag=[t.clientX,t.clientY]; draw(); };
+  onmouseup = ontouchend = () => drag = null;
+  // fixed scale per layer over all frames
+  const scale = {}; for (const [k] of panes) { let m = 1e-9; for (const f of Lr.frames) for (const p of f.layers[k]) m = Math.max(m, Math.hypot(...p)); scale[k] = m; }
+  function draw() {
+    const f = Lr.frames[ST.frame]; $("#stepl").textContent = `step ${f.step}` + (Lr.t_gen ? ` · ${(f.step/Lr.t_gen).toFixed(2)} × grok step` : "");
+    for (const [k,c] of panes) {
+      const W = c.parentElement.clientWidth - 24, H = 260, dpr = devicePixelRatio||1; c.width=W*dpr; c.height=H*dpr; c.style.height=H+"px";
+      const g = c.getContext("2d"); g.scale(dpr,dpr); g.fillStyle = PC.bg; g.fillRect(0,0,W,H);
+      const cy=Math.cos(ROT.yaw), sy=Math.sin(ROT.yaw), cp=Math.cos(ROT.pitch), sp=Math.sin(ROT.pitch), s=Math.min(W,H)*0.42/scale[k];
+      const P = f.layers[k], lab = (k==="w_e"||k==="w_u") ? P.map((_,i)=>i) : Lr.pairs.s, pr = [];
+      P.forEach((p,i) => { const x=p[0]*cy - p[1]*sy, y0=p[0]*sy + p[1]*cy, y=y0*cp - p[2]*sp, z=y0*sp + p[2]*cp; pr.push([W/2 + x*s, H/2 - y*s, z, i]); });
+      pr.sort((a,b)=>a[2]-b[2]);
+      for (const [x,y,,i] of pr) { g.fillStyle = `hsl(${360*lab[i]/Lr.p},70%,52%)`; g.beginPath(); g.arc(x,y,(k==="w_e"||k==="w_u")?3:2.2,0,7); g.fill(); }
+      $("#h_"+k).textContent = `${k} · axes hold ${(100*f.share[k]).toFixed(0)}% of variance`;
+    }
+    for (const [k,w] of sideW) plot(w, {series:[{x:Lr.frames.map(f=>f.step), y:Lr.frames.map(f=>f.side[k]), color:PAL[0], label:k}], xlabel:"step", ylabel:"", height:150, vline:f.step, logx:true});
+  }
+  draw();
+}
+boot().catch(e => { $("#meta").textContent = "could not load data: " + e; });
+</script>
+</body>
+</html>
