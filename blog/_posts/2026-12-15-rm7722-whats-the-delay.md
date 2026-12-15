@@ -305,7 +305,7 @@ My reading at the time was that this was descriptive and did not give me a mecha
 {% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/open_search_gels_main_scaled.png" class="img-fluid" %}
 <div class="caption">
   The same spikes with every run's <span style="color:#d6336c">m-g plateau</span> stretched to the same length: 0 = memorization (dotted), 1 = the grok (dashed), so the six runs' groks line up. One color per run. <i>These colors mark runs (<span style="color:#1f6fb2">blues</span> = weight decay 0.3, <span style="color:#d9822b">warm colors</span> = weight decay 3) and are specific to this figure, not the color key.</i> Weight decay 0.3 <span style="color:#d6336c">plateaus</span> are about 10 times longer in steps (grok at 62,455-71,192 vs 3,805-9,596), so the same distance on this axis is many more steps for them. Most spikes fall just after memorization or at the grok. The middle of the <span style="color:#d6336c">plateau</span> is quiet for most measures. Bold rows were named before the hold-out run. The rest are exploratory.
-  Shown: the 12 measures named before the hold-out run, plus exploratory measures whose largest spike is at the grok in at least 3 of 6 runs (22 of 53). The other 31 are in the appendix ([Early signals](#early-signals-that-need-no-hindsight)).
+  Shown: the 12 measures named before the hold-out run, plus exploratory measures whose largest spike is at the grok in at least 3 of 6 runs (22 of 53). The other 31 are in the appendix (Figure <a href="#fig-42">42</a>, [Early signals](#early-signals-that-need-no-hindsight)).
 </div>
 
 <details>
@@ -349,7 +349,7 @@ Two patterns are visible here (descriptive, post hoc, 3 runs per weight decay). 
 <p style="margin-bottom:4px"><b>Figure 13.<span id="fig-13"></span> Key measures vs training step, with every plateau stretched to the same length</b></p>
 {% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/plateau_story_scaled.png" class="img-fluid" %}
 <div class="caption">
-  Continuous curves for the six held-out runs, each stretched so memorization is at 0 and the grok at 1. Each run's x-axis is rescaled so that its memorization step is 0 and its grok is 1, so $x = 0.5$ means halfway through that run's own <span style="color:#d6336c">plateau</span>. The <span style="color:#d6336c">plateaus</span> differ a lot in length (3,455-9,296 steps at weight decay 3, 61,805-70,692 at 0.3), so the same $x$ is not the same number of steps across runs. Circuit and rest share use the key frequencies from the end of training (so this analysis needs hindsight). The same curves on one axis of training steps are in the appendix ([Early signals that need no hindsight](#early-signals-that-need-no-hindsight)).
+  Continuous curves for the six held-out runs, each stretched so memorization is at 0 and the grok at 1. Each run's x-axis is rescaled so that its memorization step is 0 and its grok is 1, so $x = 0.5$ means halfway through that run's own <span style="color:#d6336c">plateau</span>. The <span style="color:#d6336c">plateaus</span> differ a lot in length (3,455-9,296 steps at weight decay 3, 61,805-70,692 at 0.3), so the same $x$ is not the same number of steps across runs. Circuit and rest share use the key frequencies from the end of training (so this analysis needs hindsight). The same curves on one axis of training steps are in the appendix (Figure <a href="#fig-43">43</a>; with each grok lined up instead of stretched, Figure <a href="#fig-44">44</a>; [Early signals that need no hindsight](#early-signals-that-need-no-hindsight)).
  <i>These colors mark runs (<span style="color:#1f6fb2">blues</span> = weight decay 0.3, <span style="color:#d9822b">warm colors</span> = weight decay 3) and are specific to this figure, not the color key.</i>
 </div>
 
@@ -362,7 +362,7 @@ Two patterns are visible here (descriptive, post hoc, 3 runs per weight decay). 
 </div>
 </details>
 
-Descriptive and post hoc. While clean accuracy stays near 0, the Fourier concentration of $W_E$ and $W_U$ and the circuit's share of $W_L$ rise slowly through the whole <span style="color:#d6336c">plateau</span>, along nearly the same path in all six runs once each <span style="color:#d6336c">plateau</span> is scaled to the same width. $W_E$'s Fourier concentration crosses the method's threshold (0.192) between 0.26 and 0.52 of the way through the <span style="color:#d6336c">plateau</span> and is 0.61-0.72 at the grok in every run.
+Descriptive and post hoc (Figure <a href="#fig-13">13</a>). While clean accuracy stays near 0, the Fourier concentration of $W_E$ and $W_U$ and the circuit's share of $W_L$ rise slowly through the whole <span style="color:#d6336c">plateau</span>, along nearly the same path in all six runs once each <span style="color:#d6336c">plateau</span> is scaled to the same width. $W_E$'s Fourier concentration crosses the method's threshold (0.192) between 0.26 and 0.52 of the way through the <span style="color:#d6336c">plateau</span> and is 0.61-0.72 at the grok in every run.
 
 *To see what forms in the embedding:* open the widget below (Figure <a href="#fig-14">14</a>) and click the suggested views. In the top view the numbers close into a circle just before the grok. Switch the color to position on the circle to see that they sit in order of $29a \bmod 113$, like hours on a clock.
 
@@ -451,7 +451,7 @@ If the <span style="color:#d6336c">plateau</span> is the time $W_E$ takes to acq
   Illustration on a toy 113 × 16 matrix, not run data. Top: a LASER cut keeps the top-$k$ singular directions, learned from the matrix itself. Bottom: the Fourier <span style="color:#e8711c">edit</span> keeps fixed cos/sin waves at the top-$K$ frequencies plus the constant. Both keep a small subspace.
 </div>
 
-**The <span style="color:#e8711c">edit</span>.** Each column of $W_E$ is a curve over the number line $a = 0, \dots, p-1$, and any such curve is a sum of waves: a constant plus $\cos(2\pi k a/p)$ and $\sin(2\pi k a/p)$ for $k = 1, \dots, (p-1)/2$. In a grokked model these curves are made almost entirely of the few key frequencies. During the <span style="color:#d6336c">plateau</span> they are not. The <span style="color:#e8711c">edit</span> keeps the constant and the cos/sin waves of $W_E$'s own $K$ strongest frequencies *at that checkpoint* ($K = 2$-$6$) and deletes everything else:
+**The <span style="color:#e8711c">edit</span>.** Each column of $W_E$ is a curve over the number line $a = 0, \dots, p-1$, and any such curve is a sum of waves: a constant plus $\cos(2\pi k a/p)$ and $\sin(2\pi k a/p)$ for $k = 1, \dots, (p-1)/2$. In a grokked model these curves are made almost entirely of the few key frequencies. During the <span style="color:#d6336c">plateau</span> they are not. The <span style="color:#e8711c">edit</span> keeps the constant and the cos/sin waves of $W_E$'s own $K$ strongest frequencies *at that checkpoint* ($K = 2$-$6$) and deletes everything else (Figure <a href="#fig-16">16</a>):
 
 $$
 W_E \;\to\; B B^\top W_E, \qquad B = \big[\, \mathbf{1},\ \cos(2\pi k a/p),\ \sin(2\pi k a/p) \text{ for the top } K \text{ frequencies} \,\big] \text{ (orthonormalized)}.
@@ -619,7 +619,7 @@ Fresh seeds 3-5, weight decay 1 and 3 (6 base runs); negative = sooner than the 
 
 ### Removing it from the trained model
 
-Without any training, removing the key part from a grokked model destroys it, but so does removing random directions of the same norm. Keeping the direction and only shrinking the norm mostly does not.  In the trained model the key part holds 62-76% of $W_E$'s squared norm, so removing that much norm in any direction breaks it, while shrinking $W_E$ without changing its direction mostly does not. What the trained model needs is $W_E$'s direction (its Fourier shape), not its size. This fits the Fourier-structure reading, but this ablation alone cannot tell the key frequencies apart from other large directions.
+Without any training, removing the key part from a grokked model destroys it, but so does removing random directions of the same norm (Figure <a href="#fig-24">24</a>, Table <a href="#tab-11">11</a>). Keeping the direction and only shrinking the norm mostly does not.  In the trained model the key part holds 62-76% of $W_E$'s squared norm, so removing that much norm in any direction breaks it, while shrinking $W_E$ without changing its direction mostly does not. What the trained model needs is $W_E$'s direction (its Fourier shape), not its size. This fits the Fourier-structure reading, but this ablation alone cannot tell the key frequencies apart from other large directions.
 
 <p style="margin-bottom:4px"><b>Figure 24.<span id="fig-24"></span> Clean accuracy vs change to W_E in the trained model</b></p>
 {% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/tbl_removal.png" class="img-fluid" %}
@@ -671,7 +671,7 @@ All four values (17.9, 10.3, 0.192, 15.2%) were fixed once on seeds 0-2 and neve
   Schematic, not run data: where the method acts on a training run. It waits for memorization ($t_{mem}$), edits $W_E$ at the trigger, and the edited run (<span style="color:#e8711c">orange</span> dotted) groks long before the unedited one (<b style="color:#6b6b6b">grey</b>).
 </div>
 
-Fixed on seeds 0-2 and applied unchanged, it passed on fresh seeds 3-5 (all four pre-registered comparisons), at $p = 97$ (3 of 3; 370-480 steps vs 10,510-15,170 with <span style="color:#6b6b6b">no edit</span>), with 2 layers (6 of 6), at widths 256 and 512 (8 of 8 cells), and for composite moduli $n = 111$ and $115$ (12 of 12 cells). The random control in these settings is one shared draw. Per-run draws were not run.
+Fixed on seeds 0-2 and applied unchanged, it passed on fresh seeds 3-5 (all four pre-registered comparisons), at $p = 97$ (3 of 3; 370-480 steps vs 10,510-15,170 with <span style="color:#6b6b6b">no edit</span>), with 2 layers (6 of 6), at widths 256 and 512 (8 of 8 cells), and for composite moduli $n = 111$ and $115$ (12 of 12 cells; Figure <a href="#fig-27">27</a>). The random control in these settings is one shared draw. Per-run draws were not run.
 
 <details markdown="1">
 <summary><b>Table 12.<span id="tab-12"></span> Key frequencies at composite moduli</b> (click to open)</summary>
@@ -1149,7 +1149,7 @@ Two more findings that do not fit the cleanup-as-pruning picture. Neuron activat
 
 *Related in the main text: [Where is the delay?](#where-is-the-delay), [A method without hindsight, and where it transfers](#a-method-without-hindsight-and-where-it-transfers).*
 
-Two signals that need no labels or hindsight move before the grok. The effective rank of $W_L$ <d-cite key="roy2007effective"></d-cite> falls through the <span style="color:#d6336c">plateau</span> and drops at the grok (Figure <a href="#fig-41">41</a> below). The circuit part of $W_L$ overtaking the rest ($\lVert C \rVert_F > \lVert M \rVert_F$) leads the grok by 141-1,645 steps in 9 of 10 runs, but never in one weight-decay-3 run. This is weaker than an earlier version of this analysis reported. A simple no-hindsight onset rule (a 10% change from the memorization value) fired at 0.02-0.15 of the grok for almost every measure, too early to be useful.
+Two signals that need no labels or hindsight move before the grok. The effective rank of $W_L$ <d-cite key="roy2007effective"></d-cite> falls through the <span style="color:#d6336c">plateau</span> and drops at the grok (Figure <a href="#fig-41">41</a> below; when it starts moving: Table <a href="#tab-19">19</a>, Figure <a href="#fig-45">45</a>). The circuit part of $W_L$ overtaking the rest ($\lVert C \rVert_F > \lVert M \rVert_F$) leads the grok by 141-1,645 steps in 9 of 10 runs, but never in one weight-decay-3 run. This is weaker than an earlier version of this analysis reported. A simple no-hindsight onset rule (a 10% change from the memorization value) fired at 0.02-0.15 of the grok for almost every measure, too early to be useful.
 
 $$
 \operatorname{erank}(W) = \exp\Big(-\sum_i p_i \log p_i\Big), \qquad p_i = \frac{s_i}{\sum_j s_j}
