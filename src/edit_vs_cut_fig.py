@@ -40,7 +40,7 @@ vm = np.abs(W).max()
 fig = plt.figure(figsize=(13, 7.2), dpi=200)
 gs = fig.add_gridspec(2, 4, width_ratios=[1, 1.25, 1.25, 1], hspace=0.55, wspace=0.35, left=0.05, right=0.98, top=0.86,
                       bottom=0.1)
-CUTC, EDITC = PALM.MAT["w_u"], PALM.MAT["w_e"]
+CUTC, EDITC = "#1fa89f", "#e8711c"  # Dec 15: cut uncolored (grey), edit orange, per the post's color key
 
 
 def heat(ax, M, title):

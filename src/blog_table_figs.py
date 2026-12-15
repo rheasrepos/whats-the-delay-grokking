@@ -40,6 +40,7 @@ fig.tight_layout(rect=(0, 0, 1, 0.9)); fig.savefig("figures/tbl_removal.png", dp
 
 # 2. sign tests (notes/signtests.md)
 st = [r for r in rows("signtests", "| r") + rows("signtests", "| p97")]
+st = [[x.replace("wrong", "other").replace("Wrong", "Other") for x in r] for r in st]
 st = [r for r in st if re.match(r"(r\d|p97)", r[0])]
 st.sort(key=lambda r: float(r[4]))
 lab = [r[1].replace("recipe", "method").replace("tmem trigger", "time trigger").replace(", tmem", ", time trigger")

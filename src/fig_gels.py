@@ -108,8 +108,8 @@ if ALIGN:
     fig.subplots_adjust(top=1 - 1.45 / H, bottom=1.35 / H, left=0.12, right=0.98)
     fig.legend(loc="lower center", bbox_to_anchor=(0.55, 0.05 / H), **LEG)
 else:
-    fig.subplots_adjust(top=1 - 1.5 / H, bottom=0.6 / H, left=0.13, right=0.98)
-    fig.legend(loc="upper right", bbox_to_anchor=(0.98, 1 - 0.74 / H), **LEG)
+    fig.subplots_adjust(top=1 - 1.5 / H, bottom=1.25 / H, left=0.13, right=0.98)
+    fig.legend(loc="lower center", bbox_to_anchor=(0.55, 0.02 / H), **LEG)  # Dec 15: legend below, clear of the subtitle
 OUT = {"1": "figures/open_search_gels_main.png", "2": "figures/open_search_gels_rest.png", "": "figures/open_search_gels.png"}[SUBV]
 if ALIGN: OUT = OUT.replace(".png", "_scaled.png")
 fig.savefig(OUT, dpi=200)

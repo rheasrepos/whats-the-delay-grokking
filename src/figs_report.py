@@ -60,7 +60,7 @@ def mean3(names):
 BASES = [f"zp113_f03_tf_s{s}" for s in (3, 4, 5)] + [f"zp113_f03_wd3_s{s}" for s in (3, 4, 5)]
 CONDS = [
     ("own\nFourier", ORANGE, "o"),  # Dec 14: palette roles (edit orange, wrong teal, random blue)
-    ("wrong\nFourier", AQUA, "s"),
+    ("other\nFourier", AQUA, "s"),
     ("random\nsubspace", BLUE, "^"),
     ("no\nedit", GRAY, "D"),
 ]
@@ -96,7 +96,7 @@ fig.suptitle(
 fig.text(
     0.01,
     -0.03,
-    "Fresh seeds 3-5 (wd 1 and 3), one line per base run. Wrong-frequency and random: mean of 3 draws. Rules 32, 46, 47a.",
+    "Fresh seeds 3-5 (wd 1 and 3), one line per base run. Other-frequency and random: mean of 3 draws.",
     fontsize=8.5,
     color=INK2,
 )
@@ -156,7 +156,7 @@ fig.text(
     0.01,
     -0.08,
     "Both triggers per base run; black ticks = medians of runs that reached 0.95. Random control = one fixed draw (seed 0).\n"
-    "One random-control run never reached 0.95 (2 layers, wd 3 seed 1, four trigger) and is not drawn. Rules 22, p = 97, 27, 44, 49.",
+    "One random-control run never reached 0.95 (2 layers, wd 3 seed 1, Fourier trigger) and is not drawn.",
     fontsize=8.5,
     color=INK2,
 )

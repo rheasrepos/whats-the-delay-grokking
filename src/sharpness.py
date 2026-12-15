@@ -302,7 +302,7 @@ if not A.smoke:
     from figstyle import header
 
     fig, axs = plt.subplots(1, 3, figsize=(16, 4.4))
-    col = {"we_four": "#ff8c42", "we_four_rand0": "#3498db", "restart": "#333333"}
+    col = {"we_four": "#e8711c", "we_four_rand0": "#1f6fb2", "restart": "#6b6b6b"}
     nice = {"we_four": "W_E Fourier projection", "we_four_rand0": "random token projection (same size, norm)", "restart": "no edit (restart)"}
     for k, T in traces.items():
         if len(k) == 2 and T:
@@ -320,18 +320,18 @@ if not A.smoke:
     for b, T in base_tr.items():
         MB = np.load(f"runs/{b}/metrics.npz")
         g = ev(MB, "test_acc", 0.99, 0) or 1
-        axs[1].plot([s / g for s, _ in T], [r["lam_max"] for _, r in T], lw=1, alpha=0.7, label=b)
+        axs[1].plot([s / g for s, _ in T], [r["lam_max"] for _, r in T], lw=1, alpha=0.7, color="#1fa89f")
     axs[0].set(yscale="log", xlabel="training steps after the edit", ylabel="top Hessian eigenvalue of the training loss (log scale)",
-               title="sharpness vs steps after the edit (exploratory trace)")
+               title="sharpness vs steps after the edit")
     axs[1].set(yscale="log", xlabel="training step / all-pairs grok step (1 = the grok, dashed)", ylabel="top Hessian eigenvalue (log scale)",
-               title="sharpness vs training time along the base runs (exploratory)")
+               title="sharpness vs training time, base runs")
     axs[1].axvline(1, color="k", ls="--", lw=0.8)
     axs[2].set(
-        xlabel="position on the straight line (0 = base run's end, 1 = continuation's end)",
+        xlabel="position on the line (0 = base end, 1 = edited end)",
         ylabel="training loss",
-        title="training loss vs position on the straight line between the two ends",
+        title="training loss vs position on the line",
     )
-    for ax in axs:
+    for ax in (axs[0], axs[2]):
         ax.legend(fontsize=6)
     header(fig, "Sharpness (top Hessian eigenvalue of the training loss) after the W_E edit and along training, and the straight-line loss between ends",
            "Old seeds 0-2, start 0.5. The pre-registered sharpness test (rule 42) is read at matched events in notes/sharpness.md; these traces are exploratory.")

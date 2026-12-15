@@ -122,9 +122,9 @@ def main():
         axs[r, 1].sharey(axs[r, 0])
         for ax, x0 in ((axs[r, 0], st[0]), (axs[r, 1], ZOOM_FROM)):
             im = ax.pcolormesh(xe, edges, H.T, cmap=SHAREMAP, norm=PowerNorm(0.5, vmin=0, vmax=vmax), rasterized=True)
-            ax.plot(st, np.clip(q[1], lo, hi), color=TEAL, lw=2, label="median pair")
-            ax.plot(st, np.clip(q[0], lo, hi), color=TEAL, lw=0.9, ls="--", label="25th / 75th percentile")
-            ax.plot(st, np.clip(q[2], lo, hi), color=TEAL, lw=0.9, ls="--")
+            ax.plot(st, np.clip(q[1], lo, hi), color=INK, lw=2, label="median pair")
+            ax.plot(st, np.clip(q[0], lo, hi), color=INK, lw=0.9, ls="--", label="25th / 75th percentile")
+            ax.plot(st, np.clip(q[2], lo, hi), color=INK, lw=0.9, ls="--")
             for s_, lab in ((tm, "memorized"), (T, "grokked")):
                 if s_ >= x0:
                     ax.axvline(s_, color=INK, ls=":", lw=1)

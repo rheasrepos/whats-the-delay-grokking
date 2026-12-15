@@ -94,7 +94,7 @@ for d in sorted(glob.glob("runs/ct_zp*")):
 ST = {
     "restart": ("#333333", "restart, no cut (control)", "-"),
     "wu_val": ("#1fa89f", "W_U cut, validation rank", "-"),
-    "wout_val": ("#1f6fb2", "W_out cut, validation rank", "-"),
+    "wout_val": ("#137a73", "W_out cut, validation rank", "-."),
     "wu_2K": ("#1fa89f", "W_U cut, rank 2K", "--"),
 }
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)

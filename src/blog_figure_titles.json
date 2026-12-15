@@ -42,5 +42,8 @@
  "tbl_signtests": "Sign-test p-value vs claim, before and after Holm correction",
  "tbl_transition": "When each measure moves vs training step / grok step",
  "grok_circle": "Numbers as angles: the trained embedding on its frequency-29 plane",
- "composite": "Key frequencies vs frequency at composite moduli (explore)"
+ "composite": "Key frequencies vs frequency at composite moduli (explore)",
+ "weight_movement": "Distance of each weight matrix from its initialization vs training step / grok step",
+ "pathplane3d": "The training path of one run in 3-D (interactive)",
+ "strip_edit": "Steps to grok vs how much of the edit is applied (alpha) and how many frequencies are kept (K)"
 }

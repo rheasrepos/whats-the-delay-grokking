@@ -79,12 +79,12 @@ fig, axs = plt.subplots(1, 2, figsize=(11, 3.8), sharey=True)
 for ax, (mn, cs) in zip(axs, curves.items()):
     for K, a in cs:
         x = np.arange(1, 25) / (2 * K)
-        ax.plot(x, a[:, 0], color="#ff8c42", lw=0.9, alpha=0.6)
+        ax.plot(x, a[:, 0], color="#e8711c", lw=0.9, alpha=0.6)
         ax.plot(x, a[:, 1], color="#666666", lw=0.9, alpha=0.6)
     ax.axvline(1, color="#999999", ls=":")
     ax.set(xlabel="singular direction index / 2K (1 = the circuit's size, dotted)", title=f"{mn}: Fourier shares vs singular direction index")
-axs[0].set_ylabel("share of the direction's token-axis Fourier energy (0-1)")
-axs[0].plot([], [], color="#ff8c42", label="key frequencies")
+axs[0].set_ylabel("share of Fourier energy (0-1)")
+axs[0].plot([], [], color="#e8711c", label="key frequencies")
 axs[0].plot([], [], color="#666666", label="strongest non-key frequency")
 axs[0].legend(frameon=False, fontsize=8)
 header(fig, "Fourier content of each singular direction vs its index, W_U and W_L, 6 base runs",

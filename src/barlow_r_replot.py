@@ -14,12 +14,12 @@ fig, axs = plt.subplots(1, 2, figsize=(11, 4), sharey=True)
 for ax, (grp, names) in zip(axs, (("explore", EXPLORE), ("held-out", HOLD))):
     for b in names:
         r = np.load(f"runs/{b}/barlow_r.npz")
-        ax.plot(r["step"] / float(r["t_gen"]), r["R"], label=b)
+        ax.plot(r["step"] / float(r["t_gen"]), r["R"], color="#1fa89f", lw=1.2, alpha=0.8)
     ax.axvline(1, color="k", lw=0.8, ls="--")
     ax.set_xlim(0, 1.6)
     ax.set_xlabel("training step / clean grok step (1 = the grok, dashed)")
     ax.set_title(f"{grp} runs", fontsize=10)
-    ax.legend(fontsize=6)
+    pass  # Dec 15: one grey line per run, no legend
 axs[0].set_ylabel("neuron redundancy R\n(mean squared correlation)")
 header(fig, "Neuron redundancy R vs training time, explore and held-out base runs",
        "One line per run; R = mean squared correlation between MLP neuron activations over the input grid. Pre-registered (rule 26): R was predicted to fall at the grok.")

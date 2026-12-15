@@ -69,7 +69,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 # Dec 14 cosmetic: six distinct palette colors (tf_s3 and wd3_s3 were two similar blues)
-RUN_COLORS = {"tf_s3": "#4ecdc4", "tf_s4": "#ff8c42", "tf_s5": "#4caf3f", "wd3_s3": "#3498db", "wd3_s4": "#9b59b6", "wd3_s5": "#e74c3c"}
+RUN_COLORS = {"tf_s3": "#0b5a55", "tf_s4": "#137a73", "tf_s5": "#1fa89f", "wd3_s3": "#4cbfb7", "wd3_s4": "#7fd3cc", "wd3_s5": "#b0e6e1"}  # Dec 15: neutral greys (runs are not conditions)
 fig, axs = plt.subplots(1, 3, figsize=(15, 4.2), sharey=True)
 for b, (xs, g, u, w, base) in curves.items():
     lab = b.replace("zp113_f03_", "")

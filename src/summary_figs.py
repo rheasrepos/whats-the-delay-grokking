@@ -78,7 +78,7 @@ def fig1(runs, out):
     for ax, d in zip(axes, runs):
         s = np.maximum(d["ms"], 1)
         ax.plot(s, d["tr"], c="#999999", label="training accuracy")
-        ax.plot(s, d["te"], c="#d68910", label="test accuracy (all pairs)")
+        ax.plot(s, d["te"], c="#333333", ls="--", label="test accuracy (all pairs)")
         if d["split"] == "tc":
             ax.plot(
                 np.maximum(d["L"]["step"], 1),
@@ -97,7 +97,7 @@ def fig1(runs, out):
     axes[0].legend(loc="center left")
     header(fig, "Training, test and clean test accuracy vs training step, p = 113 with 30% of pairs in training",
            "One panel per seed; dashed = the grok (clean test accuracy reaches 0.95). The plateau in all-pairs test accuracy before the grok is "
-           "commutativity: pairs whose swap (b, a) was trained are right, pairs whose swap was not stay at chance.")
+           "commutativity: pairs whose swap (b, a) was trained are right, pairs whose swap was not trained stay at chance.")
     fig.savefig(out, dpi=200)
     plt.close(fig)
 

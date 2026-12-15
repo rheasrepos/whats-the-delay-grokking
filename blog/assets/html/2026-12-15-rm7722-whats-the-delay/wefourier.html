@@ -45,7 +45,7 @@ Toggle to see what the edit keeps.</p>
 <div class="controls"><div class="grp" id="ym"><span class="lab">show</span></div><div class="grp" id="xs"><span class="lab">x axis</span></div></div>
 <div class="legend" id="leg"></div><div id="curves"></div><div id="tab"></div>
 <p class="note">Spectrum: share of the token rows' squared norm at each frequency j (j and p&minus;j combined), at the edit's start checkpoint. Right: one coordinate of the token embedding (the W_E column with the largest norm after the edit) across all 113 tokens; gray before the edit, orange after.
-T: steps from the edit to the first evaluation with clean test accuracy &ge; 0.95. Wrong frequencies: K frequencies outside the top K,
+T: steps from the edit to the first evaluation with clean test accuracy &ge; 0.95. Other frequencies: K frequencies outside the top K,
 norm-matched. Random: a random subspace of the same size and norm. Three draws each.
 Loss views: each run's logged training loss and test loss (test loss covers all test pairs, including those whose swap is in training).
 Dashed gray line: the unedited checkpoint's own loss, i.e. the value just before any edit. Evaluated every 10 steps; on the log x axis the first point shown is step 10.</p></div>
@@ -92,7 +92,7 @@ sel.onchange=()=>{base=sel.value;draw()};
 buttons(document.getElementById('start'),[['0.25','0.25 of plateau'],['0.5','0.5'],['0.8','0.8']],start,v=>{start=v;draw()});
 buttons(document.getElementById('view'),[['full','full'],['edit','after the edit']],view,v=>{view=v;go()});
 buttons(document.getElementById('xs'),[[true,'log'],[false,'linear']],xlog,v=>{xlog=v;draw()});
-legend(document.getElementById('leg'),[{color:'#e8711c',label:'edit (own top-K)'},{color:'#1fa89f',label:'wrong frequencies',dash:1},{color:'#1f6fb2',label:'random subspace',dash:1},{color:'#333',label:'no edit (restart)'}]);
+legend(document.getElementById('leg'),[{color:'#e8711c',label:'edit (own top-K)'},{color:'#1fa89f',label:'other frequencies',dash:1},{color:'#1f6fb2',label:'random subspace',dash:1},{color:'#333',label:'no edit (restart)'}]);
 function go(){const t0=performance.now(),a0=anim,tgt=view=='edit'?0:1;cancelAnimationFrame(raf);
   const step=t=>{const u=Math.min(1,(t-t0)/600),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;anim=a0+(tgt-a0)*e;drawTop();if(u<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 function cell(){return DATA.cells[base+'|'+start]}
@@ -122,7 +122,7 @@ function draw(){const c=cell();if(!c){document.getElementById('curves').textCont
     xlog,xlim:xlog?[10,xmax]:[0,xmax],ylim:acc?[0,1]:null,ylog:!acc,series:S,
     hlines:acc?[{y:.95}]:(c.restart&&c.restart[ym][0]>0?[{y:c.restart[ym][0],color:'#999'}]:[]),height:260});
   const row=(l,a)=>`<tr><th style="text-align:left">${l}</th>${a.map(z=>`<td>${z.T==null?'none':z.T}</td>`).join('')}</tr>`;
-  document.getElementById('tab').innerHTML=`<table><tr><th style="text-align:left">T (steps)</th><th>1</th><th>2</th><th>3</th></tr>${row('edit',[c.edit])}${row('wrong freq.',c.wrong)}${row('random',c.rand)}${c.restart?row('no edit',[c.restart]):''}</table>`;
+  document.getElementById('tab').innerHTML=`<table><tr><th style="text-align:left">T (steps)</th><th>1</th><th>2</th><th>3</th></tr>${row('edit',[c.edit])}${row('other freq.',c.wrong)}${row('random',c.rand)}${c.restart?row('no edit',[c.restart]):''}</table>`;
 }
 draw();
 

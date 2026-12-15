@@ -33,14 +33,14 @@ th{background:var(--bg2);font-weight:600}
 .legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
 </style></head>
 <body><div class="wrap"><h3>Every answer the model gives vs training step</h3>
-<p class="sub">Each square is one problem a + b (mod 113): row a, column b. Teal = answered correctly, orange = wrong.
+<p class="sub">Each square is one problem a + b (mod 113): row a, column b. <span style="color:#2e8b2a">Green</span> = answered correctly, <span style="color:#c0392b">red</span> = wrong.
 Scrub or play through training and watch which problems it gets right, and when.</p>
 <div class="controls"><div class="grp"><button class="btn" id="play">play</button></div><div class="grp" id="show"><span class="lab">show</span></div></div>
 <input type="range" id="sc" min="0" max="1" value="0">
 <div class="cards"><div class="card"><div class="k">step</div><div class="v" id="c_s"></div></div>
 <div class="card"><div class="k">training pairs</div><div class="v" id="c_tr"></div></div>
 <div class="card"><div class="k">swapped pairs</div><div class="v" id="c_sw"></div></div>
-<div class="card"><div class="k">clean test pairs</div><div class="v" id="c_cl" style="color:#d9662a"></div></div></div>
+<div class="card"><div class="k">clean test pairs</div><div class="v" id="c_cl" style="color:#c0392b"></div></div></div>
 <canvas id="cv" style="border:2px solid #333;image-rendering:pixelated;max-width:100%"></canvas>
 <p class="note">Training pairs: the 30% the model is trained on. Swapped pairs: test problems whose mirror (b + a) is a training pair.
 Clean pairs: test problems whose mirror is also unseen. "Show" greys out the other kinds. Run zp113_f03_tf_s3, every saved checkpoint (100 steps apart). Post hoc, descriptive.</p></div>
@@ -85,7 +85,7 @@ let t=0,show='all',timer=null;
 buttons(document.getElementById('show'),[['all','all'],['0','training'],['1','swapped'],['2','clean']],show,v=>{show=v;draw()});
 const S=4;cv.width=p*S;cv.height=p*S;cv.style.width=Math.min(p*S,600)+'px';
 function draw(){sc.value=t;const b=bits(t),img=ctx.createImageData(p*S,p*S);
-  for(let i=0;i<p*p;i++){const a=Math.floor(i/p),c=i%p,dim=show!='all'&&kind[i]!=+show;let col=b[i]?[78,205,196]:[255,140,66];if(dim)col=[235,235,235];
+  for(let i=0;i<p*p;i++){const a=Math.floor(i/p),c=i%p,dim=show!='all'&&kind[i]!=+show;let col=b[i]?[46,139,42]:[192,57,43];if(dim)col=[235,235,235];
     for(let u=0;u<S;u++)for(let v=0;v<S;v++){const k=((a*S+u)*p*S+(c*S+v))*4;img.data[k]=col[0];img.data[k+1]=col[1];img.data[k+2]=col[2];img.data[k+3]=255}}
   ctx.putImageData(img,0,0);document.getElementById('c_s').textContent=DATA.steps[t].toLocaleString();
   document.getElementById('c_tr').textContent=DATA.acc.train[t].toFixed(3);document.getElementById('c_sw').textContent=DATA.acc.swap[t].toFixed(3);document.getElementById('c_cl').textContent=DATA.acc.clean[t].toFixed(3)}
