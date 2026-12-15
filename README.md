@@ -101,6 +101,7 @@ after results were seen. `notes/review_nov27.md` and the Nov 27 entry hold an in
     runs/, logs/              checkpoints and logs (not in git); runs/ keeps the small metrics files
 
 ## Blog post: files and how each figure is rebuilt
+    docs/index.html                  the rendered post, served at https://rheasrepos.github.io/whats-the-delay-grokking/ (rebuild it after editing the post)
     blog/_posts/2026-12-15-rm7722-whats-the-delay.md     the post;  blog/assets/bibliography/<slug>.bib  references
     blog/assets/img/<slug>/, blog/assets/html/<slug>/    46 figures and 9 interactive widgets
     notes/blog_figure_sources.md     every figure and widget -> the script that makes it (and whether it needs torch)
