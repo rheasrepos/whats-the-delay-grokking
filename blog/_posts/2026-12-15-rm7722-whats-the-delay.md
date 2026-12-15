@@ -19,6 +19,9 @@ bibliography: 2026-12-15-rm7722-whats-the-delay.bib
 toc:
   - name: "Introduction"
     subsections:
+      - name: "Grokking and its delay"
+      - name: "The question"
+      - name: "What I found"
       - name: "Visualizing the memorization-to-generalization (m-g) plateau"
   - name: "Background"
     subsections:
@@ -82,7 +85,17 @@ details { padding: 2px 10px !important; margin: 6px 0 !important; } details > su
 
 ## Introduction
 
-A small transformer trained on modular addition memorizes its training pairs in a few hundred steps, then spends tens of thousands more steps on a <span style="color:#d6336c">plateau</span> where test accuracy stays near zero, before it suddenly generalizes <d-cite key="power2022grokking"></d-cite> (<a href="#fig-8">Figure 8</a>). In fact, the folk story behind grokking comes from a story about an OpenAI researcher forgetting to turn off training for a seemingly failed model training attempt. By the team lead's account, the team member training the network went on vacation and forgot to stop it <d-cite key="ananthaswamy2024grok"></d-cite>. Grokking was seemingly an emergent ability where a model goes from being a bad model on unseen data, to a usable model that, even if it makes mistakes, is implementing a solution rather than memorizing and regurgitating. Nanda et al. <d-cite key="nanda2023progress"></d-cite> split training on this task into memorization, circuit formation and cleanup, and the point at which test accuracy jumps is generalization. Recreating Nanda's experiments (with a few tweaks, listed in [Setup](#setup); the optimizer is AdamW, as in theirs), in my runs, memorizing takes about 3% of the time it takes to grok (generalize). The <span style="color:#d6336c">plateau</span> (the time between memorization and generalization) is still only partly understood, and it seems to be most of training (it was the vacation of that one OpenAI researcher). <b>So I wondered if I could take a mechanistic interpretability approach to understanding what the model does as accuracy <span style="color:#d6336c">plateaus</span>, and how to better model the training of this one-layer transformer.</b> What besides accuracy ought I look at to understand what the <span style="color:#d6336c">plateau</span> is spent on, and how can I get to generalization sooner? I find in this project that understanding a pretty general basis of the problem structure<b>, that modular addition can be solved with a Fourier solution, is enough to shorten training time on modular addition.</b> This has been untested at scales larger than a two-layer transformer, and preliminary research on small language models like Pythia does not have conclusive results yet. 
+### Grokking and its delay
+
+A small transformer trained on modular addition memorizes its training pairs in a few hundred steps, then spends tens of thousands more steps on a <span style="color:#d6336c">plateau</span> where test accuracy stays near zero, before it suddenly generalizes <d-cite key="power2022grokking"></d-cite> (<a href="#fig-8">Figure 8</a>). In fact, the folk story behind grokking comes from a story about an OpenAI researcher forgetting to turn off training for a seemingly failed model training attempt. By the team lead's account, the team member training the network went on vacation and forgot to stop it <d-cite key="ananthaswamy2024grok"></d-cite>. Grokking was seemingly an emergent ability where a model goes from being a bad model on unseen data, to a usable model that, even if it makes mistakes, is implementing a solution rather than memorizing and regurgitating. Nanda et al. <d-cite key="nanda2023progress"></d-cite> split training on this task into memorization, circuit formation and cleanup, and the point at which test accuracy jumps is generalization. Recreating Nanda's experiments (with a few tweaks, listed in [Setup](#setup); the optimizer is AdamW, as in theirs), in my runs, memorizing takes about 3% of the time it takes to grok (generalize). The <span style="color:#d6336c">plateau</span> (the time between memorization and generalization) is still only partly understood, and it seems to be most of training (it was the vacation of that one OpenAI researcher).
+
+### The question
+
+<b>So I wondered if I could take a mechanistic interpretability approach to understanding what the model does as accuracy <span style="color:#d6336c">plateaus</span>, and how to better model the training of this one-layer transformer.</b> What besides accuracy ought I look at to understand what the <span style="color:#d6336c">plateau</span> is spent on, and how can I get to generalization sooner?
+
+### What I found
+
+I find in this project that understanding a pretty general basis of the problem structure<b>, that modular addition can be solved with a Fourier solution, is enough to shorten training time on modular addition.</b> This has been untested at scales larger than a two-layer transformer, and preliminary research on small language models like Pythia does not have conclusive results yet. 
 
 I chose to scope this experiment at a toy transformer because Nanda et al. <d-cite key="nanda2023progress"></d-cite> found the exact algorithm this model ends up using, so the task comes <b>with a known answer to check against.</b> The initial inspiration for this research started from wondering if a LASER <d-cite key="sharma2024truth"></d-cite> rank cut resembled what happened during grokking's cleanup period, and if it was, then I may be able to reduce training time to reach generalization of the model to a solution type. Early on, I found that a LASER cut does not do the cleanup, even though cutting does shorten the <span style="color:#d6336c">plateau</span> somewhat, and a random subspace of the same rank shortens it as much ([Appendix: LASER rank cuts](#laser-rank-cuts)). <b>But, what does end the <span style="color:#d6336c">plateau</span> is an <span style="color:#e8711c">edit</span> to the very first layer, $W_E$, the embedding layer.</b> Mid-plateau, I keep only the few strongest Fourier frequencies of the token embedding $W_E$ and delete everything else (every other Fourier component of the 113 number rows is set to zero; no other weight changes). Training then generalizes within a few hundred steps (130-610, against 650-21,150 for the same checkpoint trained on without the <span style="color:#e8711c">edit</span>, a median 90-97% of the remaining training time saved), wherever in the <span style="color:#d6336c">plateau</span> the <span style="color:#e8711c">edit</span> is made, and <b style="color:#1fa89f">other frequencies</b> work almost as well as the model's own. Thus, the fact that they are Fourier frequencies, and that modular addition is known to reliably be solved using sin and cos (Welch Labs has a great video on this <d-cite key="welchlabs2025complex"></d-cite>), is enough to give the model the structure it needs. This points towards the idea that the period from memorization to generalizing is not just cleanup, but mostly a search or gradual alignment toward Fourier structure (Jeong et al. <d-cite key="jeong2026subspace"></d-cite> also frame grokking as a subspace search). The mechanism is untested here, but I hope that the visualization and measures I track throughout will inspire further readings and research on mechanisms of solution structure discovery in transformers or models at large!!
 
@@ -1221,18 +1234,18 @@ Every test, its prediction and its pass mark were written in a dated log before 
 <details markdown="1">
 <summary><b>Table 20.<span id="tab-20"></span> Every test and its verdict</b> (click to open)</summary>
 
-CONF = pre-registered pass; NULL = pre-registered fail; DESC = descriptive; EXPL = exploratory or post hoc; FRESH = on seeds or models not used to design it.
+Test numbers are the rule numbers in my dated log (`notes/pipeline.md` in the repository). The grok step is the first evaluation where clean test accuracy reaches 0.95. CONF = pre-registered pass; NULL = pre-registered fail; DESC = descriptive; EXPL = exploratory or post hoc; FRESH = on seeds or models not used to design it.
 
 | test | question | verdict | type |
 | --- | --- | --- | --- |
-| 1-2 | Does a cut unlock generalization early? | Rule 2's +5-point mark is met by W_out 12/12, W_U 12/12, W_L 11/12, W_E 4/12 runs, late (lead 0.02-0.42 of t_gen); never by W_in, attention, random, bottom-k. No cut reaches 0.95 more than one checkpoint before the uncut model (2/12 one checkpoint early) | mixed (see note) |
-| 3, 7 | Effective-rank onset before the grok (uses t_gen / online) | descriptive | DESC |
+| 1-2 | Does a cut unlock generalization early? | Test 2's +5-point mark is met by W_out 12/12, W_U 12/12, W_L 11/12, W_E 4/12 runs, late (lead 0.02-0.42 of the grok step); never by W_in, attention, random, bottom-k. No cut reaches 0.95 more than one checkpoint before the uncut model (2/12 one checkpoint early) | mixed (see note) |
+| 3, 7 | Effective-rank onset before the grok (uses the grok step / online) | descriptive | DESC |
 | 10 | Attention cuts (W_Q, W_K, W_V, W_O) under rules 1-2 | no unlock in 12/12 for each | NULL |
 | 12 | Greedy composed cuts (LASER's procedure) | descriptive | DESC |
-| 14 | Is the best rank 2K? | No, higher in 12/12 (was 11/11 before the wd0.3_s2 rerun; corrected Dec 3) | NULL |
+| 14 | Is the best rank 2K? | No, higher in 12/12 (was 11/11 before one run, weight decay 0.3 seed 2, was rerun) | NULL |
 | 15 | Does the cut do what cleanup does? | No, 0/12 | NULL |
 | 16 | Does a cut speed up later training? | 5 of 6 cells | CONF |
-| 17 | Width sweep on HPC (Part 1 questions) | not run (closed Dec 3; rule 44 tests the method at widths, not these questions) | not run |
+| 17 | Width sweep on the university cluster (the original rank-cut questions) | not run (dropped; test 44 checks the method at wider models instead) | not run |
 | 18 | Is that just norm? | Beyond norm; random subspace does as well | mixed |
 | 19 | W_E Fourier projection vs norm-matched random (one fixed draw) at 0.5 | 6/6 sooner | CONF |
 | 20 (+addendum) | SVD cut of W_E vs random / vs Fourier | 0/6, 0/6 | NULL |
@@ -1248,7 +1261,7 @@ CONF = pre-registered pass; NULL = pre-registered fail; DESC = descriptive; EXPL
 | 29 | W_E lr x10 sooner; frozen W_E later | 4/6 (weak); 6/6 | CONF |
 | 30 | Fourier vs full-rank shrink to the same norm | 6/6 | CONF |
 | 31 | First 1000 steps after the cut | descriptive | DESC |
-| 32 | Constant time after the edit | 5/6 | CONF, FRESH (partly seen in rule 22) |
+| 32 | Constant time after the edit | 5/6 | CONF, FRESH (partly seen in test 22) |
 | 33a, 33c | W_E statistic vs T; when SVD aligns with the circuit | exploratory; 33c fails | EXPL / NULL |
 | 34 | Frozen W_U still groks | 2/6: freezing is not W_E-specific | NULL |
 | 36-37 | Strip the network / the edit | descriptive | DESC |

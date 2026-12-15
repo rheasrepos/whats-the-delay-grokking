@@ -2202,3 +2202,4 @@ Decisions by Rhea (Q&A with Claude), wording by Claude.
 - Dec 15 (Rhea): collapsed pop-ups thinner (details/summary CSS).
 - Dec 15 (Rhea): 'To test this, I intervene on W_E directly in the next section.'
 - Dec 15 (Rhea): clean public history: one-commit branch clean-main; Honors ML mentions replaced with 'an earlier project'; README disclosure section removed; notes/archive, scripts/old, runviz egg-info untracked (kept on disk and in ../project-grokking-scaling-full-history.bundle).
+- Dec 15 evening (Rhea): intro split into three subsections; decision log made readable (test numbers explained, grok step defined, internal names replaced).
