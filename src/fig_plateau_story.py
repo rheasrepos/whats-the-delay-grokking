@@ -23,7 +23,7 @@ from figstyle import header
 
 RUNS = ["zp113_f03_wd0.3_s0", "zp113_f03_wd0.3_s1", "zp113_f03_wd0.3_s2",
         "zp113_f03_wd3_s0", "zp113_f03_wd3_s1", "zp113_f03_wd3_s2"]
-COL = dict(zip(RUNS, ["#3498db", "#45b7d1", "#4ecdc4", "#e74c3c", "#f39c12", "#9b59b6"]))
+COL = dict(zip(RUNS, ["#1f6fb2", "#1c8fb0", "#1fa89f", "#c0392b", "#d68910", "#7d3c98"]))
 TAU = 0.1920
 PANELS = [("clean", "clean test accuracy"),
           ("four_we", "W_E Fourier concentration (top-5 share)"),
@@ -93,7 +93,7 @@ for mode in ("steps", "aligned", "scaled"):
             ax.set_xlim(100, 1.3e5)
         if k == "four_we":
             ax.axhline(TAU, color=PALM.INK, lw=0.8, ls="-.")
-            ax.text(0.99, TAU, "recipe threshold 0.192 ", transform=ax.get_yaxis_transform(), fontsize=6.5,
+            ax.text(0.99, TAU, "method threshold 0.192 ", transform=ax.get_yaxis_transform(), fontsize=6.5,
                     ha="right", va="bottom", color=PALM.INK)
     xl = {"scaled": "share of the run's plateau (0 = memorized, 1 = grok)",
           "aligned": "step / the run's grok step (log; 1 = grok)",

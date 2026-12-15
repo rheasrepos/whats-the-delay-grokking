@@ -56,7 +56,7 @@ for ax, (f, conds) in zip(axs[0], panels):
                 ys.append(np.nan)
                 continue
             if len(v) > 1:
-                ax.scatter([j + 0.12] * len(v), [min(x, top) for x in v], s=10, marker="^", color="#3498db", zorder=3)
+                ax.scatter([j + 0.12] * len(v), [min(x, top) for x in v], s=10, marker="^", color="#1f6fb2", zorder=3)
             m = np.inf if any(np.isinf(v)) else float(np.mean(v))
             ys.append(m)
         yy = np.array([min(y, top) if not np.isnan(y) else np.nan for y in ys])
@@ -65,12 +65,12 @@ for ax, (f, conds) in zip(axs[0], panels):
             if np.isnan(y):
                 continue
             if np.isinf(y):
-                ax.scatter([j], [top], marker="x", color="#e74c3c", s=50, zorder=4)
+                ax.scatter([j], [top], marker="x", color="#c0392b", s=50, zorder=4)
             else:
-                cc = "#333333" if "restart" in conds[j][0] else ("#3498db" if "random" in conds[j][0] else "#ff8c42")  # Dec 14 audit: role colors (restart grey, key orange, random blue)
+                cc = "#333333" if "restart" in conds[j][0] else ("#1f6fb2" if "random" in conds[j][0] else "#e8711c")  # Dec 14 audit: role colors (restart grey, key orange, random blue)
                 ax.scatter([j], [y], color=cc, s=28, zorder=4)
-    ax.axhline(top, color="#e74c3c", lw=0.6, ls=":")
-    ax.text(len(conds) - 0.5, top, "did not reach 0.95", color="#e74c3c", fontsize=7.5, ha="right", va="bottom")
+    ax.axhline(top, color="#c0392b", lw=0.6, ls=":")
+    ax.text(len(conds) - 0.5, top, "did not reach 0.95", color="#c0392b", fontsize=7.5, ha="right", va="bottom")
     ax.set_xticks(range(len(conds)))
     ax.set_xticklabels([c[0] for c in conds], fontsize=8.5)
     ax.set_yscale("log")

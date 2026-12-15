@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figstyle import header
 
 # Reference categorical palette, fixed order (dataviz skill palette.md): cuts always keep the same color
-CUT_COLORS = {"w_out": "#3498db", "w_u": "#4ecdc4", "w_l": "#4caf3f", "w_in": "#feca57", "w_e": "#ff8c42"}  # Dec 13: raddotcom (src/palette.py)
+CUT_COLORS = {"w_out": "#1f6fb2", "w_u": "#1fa89f", "w_l": "#2e8b2a", "w_in": "#e0a416", "w_e": "#e8711c"}  # Dec 13: raddotcom (src/palette.py)
 CUT_LABELS = {"w_out": "W_out", "w_u": "W_U", "w_l": "W_L (product)", "w_in": "MLP input", "w_e": "embedding"}
 INK, INK2, GRID, SURF = "#333333", "#666666", "#e6e6e6", "#ffffff"
 BASE = "#333333"  # uncut model: neutral ink, not a series color
@@ -78,12 +78,12 @@ def fig1(runs, out):
     for ax, d in zip(axes, runs):
         s = np.maximum(d["ms"], 1)
         ax.plot(s, d["tr"], c="#999999", label="training accuracy")
-        ax.plot(s, d["te"], c="#f39c12", label="test accuracy (all pairs)")
+        ax.plot(s, d["te"], c="#d68910", label="test accuracy (all pairs)")
         if d["split"] == "tc":
             ax.plot(
                 np.maximum(d["L"]["step"], 1),
                 d["L"]["base_acc/tc"],
-                c="#39ff14", lw=2.4,
+                c="#2bc416", lw=2.4,
                 label="clean test accuracy (swap not in training)",
             )
         # Dec 12: the grok marked here is the CLEAN one (first laser.npz checkpoint with clean test acc >= 0.95), as everywhere else

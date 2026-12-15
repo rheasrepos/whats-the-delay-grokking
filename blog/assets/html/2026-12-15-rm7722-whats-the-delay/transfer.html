@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transfer settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#000;--muted:#666;--bg:#fff;--bg2:#f9f9f9;--line:#333;--orange:#e8711c;--teal:#1fa89f;--blue:#1f6fb2;--grid:#e6e6e6;--ctl:#2e8b2a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif}
+.wrap{border:2px solid var(--line);padding:14px 16px 12px;max-width:100%}
+h3{margin:0 0 2px;font-size:17px;font-weight:700}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px}
+.grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.grp .lab{font-size:12px;color:var(--muted);margin-right:4px}
+.btn{background:#333;color:#fff;border:2px solid #333;border-radius:0;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.btn:hover{background:#fff;color:#000}
+.btn.on{background:var(--ctl);border-color:var(--ctl);color:#000}
+select{border:2px solid #333;border-radius:0;padding:3px 6px;font:inherit;font-size:13px;background:#fff}
+input[type=range]{accent-color:var(--ctl);width:100%}
+.cards{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.card{border:2px solid var(--line);padding:6px 10px;min-width:110px;background:var(--bg)}
+.card .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.card .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.row2{grid-template-columns:1fr}}
+svg text{font-family:inherit}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+table{border-collapse:collapse;font-size:12.5px;margin-top:6px}
+td,th{border:1px solid #ccc;padding:2px 8px;text-align:right;font-variant-numeric:tabular-nums}
+th{background:var(--bg2);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:2px 0}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+</style></head>
+<body><div class="wrap"><h3>Steps to grok vs setting: the method away from where it was designed</h3>
+<p class="sub">Each row is one run in a setting the method was not tuned on. Three marks per row: the method (W_E Fourier edit at a pre-set trigger),
+a random subspace of the same size and norm, and no edit. Further left = groks sooner.</p>
+<div class="controls"><div class="grp" id="set"><span class="lab">setting</span></div></div>
+<div class="legend" id="leg"></div><div id="plot"></div><div id="cnt" class="note"></div>
+<p class="note">T = steps from the edit to the first evaluation with clean test accuracy &ge; 0.95. "four" and "tmem" are the two pre-set triggers for when to edit.
+The random control here is one draw shared by every base (seed 0); per-base draws were planned but not run. &times; at the right edge = never within the budget;
+a mark at the left edge = 0 steps (already at 0.95 at the start).</p></div>
+<script>const DATA={"rows":[{"setting":"p = 97","run":"tf_s0_four","recipe":370.0,"noedit":10860.0,"rand":7820.0},{"setting":"p = 97","run":"tf_s0_tmem","recipe":370.0,"noedit":10510.0,"rand":7640.0},{"setting":"p = 97","run":"tf_s1_four","recipe":460.0,"noedit":14950.0,"rand":9060.0},{"setting":"p = 97","run":"tf_s1_tmem","recipe":430.0,"noedit":15170.0,"rand":9920.0},{"setting":"p = 97","run":"tf_s2_four","recipe":480.0,"noedit":13690.0,"rand":8770.0},{"setting":"p = 97","run":"tf_s2_tmem","recipe":440.0,"noedit":13900.0,"rand":9060.0},{"setting":"2 layers","run":"tf_s0_four","recipe":230.0,"noedit":3620.0,"rand":480.0},{"setting":"2 layers","run":"tf_s0_tmem","recipe":440.0,"noedit":6560.0,"rand":2410.0},{"setting":"2 layers","run":"tf_s1_four","recipe":340.0,"noedit":6080.0,"rand":1420.0},{"setting":"2 layers","run":"tf_s1_tmem","recipe":380.0,"noedit":9350.0,"rand":5680.0},{"setting":"2 layers","run":"tf_s2_four","recipe":200.0,"noedit":5570.0,"rand":2230.0},{"setting":"2 layers","run":"tf_s2_tmem","recipe":320.0,"noedit":8880.0,"rand":3290.0},{"setting":"2 layers","run":"wd3_s0_four","recipe":120.0,"noedit":880.0,"rand":9650.0},{"setting":"2 layers","run":"wd3_s0_tmem","recipe":160.0,"noedit":1280.0,"rand":400.0},{"setting":"2 layers","run":"wd3_s1_four","recipe":110.0,"noedit":1210.0,"rand":null},{"setting":"2 layers","run":"wd3_s1_tmem","recipe":150.0,"noedit":1640.0,"rand":5280.0},{"setting":"2 layers","run":"wd3_s2_four","recipe":130.0,"noedit":1420.0,"rand":1210.0},{"setting":"2 layers","run":"wd3_s2_tmem","recipe":180.0,"noedit":2340.0,"rand":740.0},{"setting":"width 256","run":"s6_four","recipe":270.0,"noedit":3850.0,"rand":1070.0},{"setting":"width 256","run":"s6_tmem","recipe":280.0,"noedit":4030.0,"rand":1190.0},{"setting":"width 256","run":"s7_four","recipe":240.0,"noedit":3240.0,"rand":1010.0},{"setting":"width 256","run":"s7_tmem","recipe":240.0,"noedit":2490.0,"rand":710.0},{"setting":"width 256","run":"s8_four","recipe":270.0,"noedit":4130.0,"rand":1070.0},{"setting":"width 256","run":"s8_tmem","recipe":280.0,"noedit":4380.0,"rand":1180.0},{"setting":"width 512","run":"s6_four","recipe":170.0,"noedit":1810.0,"rand":420.0},{"setting":"width 512","run":"s6_tmem","recipe":170.0,"noedit":2300.0,"rand":450.0},{"setting":"width 512","run":"s7_four","recipe":120.0,"noedit":1160.0,"rand":270.0},{"setting":"width 512","run":"s7_tmem","recipe":40.0,"noedit":0.0,"rand":50.0},{"setting":"width 512","run":"s8_four","recipe":170.0,"noedit":1960.0,"rand":800.0},{"setting":"width 512","run":"s8_tmem","recipe":160.0,"noedit":1740.0,"rand":620.0},{"setting":"n = 111","run":"tf_s0_four","recipe":480.0,"noedit":9730.0,"rand":6360.0},{"setting":"n = 111","run":"tf_s0_tmem","recipe":690.0,"noedit":11860.0,"rand":7010.0},{"setting":"n = 111","run":"tf_s1_four","recipe":280.0,"noedit":7140.0,"rand":2490.0},{"setting":"n = 111","run":"tf_s1_tmem","recipe":330.0,"noedit":6870.0,"rand":2610.0},{"setting":"n = 111","run":"tf_s2_four","recipe":340.0,"noedit":8500.0,"rand":5270.0},{"setting":"n = 111","run":"tf_s2_tmem","recipe":490.0,"noedit":8410.0,"rand":4370.0},{"setting":"n = 115","run":"tf_s0_four","recipe":250.0,"noedit":5650.0,"rand":2080.0},{"setting":"n = 115","run":"tf_s0_tmem","recipe":110.0,"noedit":4560.0,"rand":750.0},{"setting":"n = 115","run":"tf_s1_four","recipe":230.0,"noedit":9160.0,"rand":2800.0},{"setting":"n = 115","run":"tf_s1_tmem","recipe":250.0,"noedit":6920.0,"rand":1290.0},{"setting":"n = 115","run":"tf_s2_four","recipe":290.0,"noedit":8080.0,"rand":4060.0},{"setting":"n = 115","run":"tf_s2_tmem","recipe":430.0,"noedit":13760.0,"rand":5290.0}],"settings":["p = 97","2 layers","width 256","width 512","n = 111","n = 115"]};
+
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m;const o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function fmt(v){const a=Math.abs(v);if(a>0&&a<0.01)return v.toExponential(0);return a>=1e4?(v/1e3).toFixed(0)+'k':a>=1e3?(v/1e3).toFixed(1).replace(/\.0$/,'')+'k':+v.toPrecision(3)+''}
+function lineChart(box,o){
+  box.innerHTML='';const W=box.clientWidth||600,H=o.height||260,m={l:52,r:12,t:26,b:40};
+  const svg=el('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`},box);
+  const xs=[],ys=[];o.series.forEach(s=>s.x.forEach((x,i)=>{const y=s.y[i];if(y==null||(o.xlog&&x<=0)||(o.ylog&&y<=0))return;xs.push(x);ys.push(y)}));
+  let [x0,x1]=o.xlim||[Math.min(...xs),Math.max(...xs)],[y0,y1]=o.ylim||[Math.min(...ys),Math.max(...ys)];
+  if(x0===x1)x1=x0+1;if(y0===y1)y1=y0+1;
+  const tx=o.xlog?v=>Math.log10(v):v=>v,ty=o.ylog?v=>Math.log10(v):v=>v;
+  const X=v=>m.l+(tx(v)-tx(x0))/(tx(x1)-tx(x0))*(W-m.l-m.r),Y=v=>H-m.b-(ty(v)-ty(y0))/(ty(y1)-ty(y0))*(H-m.t-m.b);
+  const g=el('g',{},svg);
+  const ticks=(lo,hi,log)=>log?Array.from({length:Math.floor(Math.log10(hi))-Math.ceil(Math.log10(lo))+1},(_,i)=>Math.pow(10,Math.ceil(Math.log10(lo))+i)):niceTicks(lo,hi,5);
+  ticks(x0,x1,o.xlog).forEach(v=>{el('line',{x1:X(v),x2:X(v),y1:m.t,y2:H-m.b,stroke:'#e6e6e6'},g);el('text',{x:X(v),y:H-m.b+14,'text-anchor':'middle','font-size':11,fill:'#666'},g).textContent=fmt(v)});
+  ticks(y0,y1,o.ylog).forEach(v=>{el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:'#e6e6e6'},g);el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:'#666'},g).textContent=fmt(v)});
+  el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'none',stroke:'#333','stroke-width':2},g);
+  el('text',{x:(m.l+W-m.r)/2,y:H-6,'text-anchor':'middle','font-size':12},g).textContent=o.xlabel||'';
+  const yl=el('text',{x:12,y:(m.t+H-m.b)/2,'text-anchor':'middle','font-size':12,transform:`rotate(-90 12 ${(m.t+H-m.b)/2})`},g);yl.textContent=o.ylabel||'';
+  if(o.title)el('text',{x:m.l,y:16,'font-size':13,'font-weight':700},g).textContent=o.title;
+  (o.bands||[]).forEach(b=>el('rect',{x:X(b.x0),y:m.t,width:Math.max(0,X(b.x1)-X(b.x0)),height:H-m.t-m.b,fill:b.color,opacity:b.opacity||.12},g));
+  (o.hlines||[]).forEach(h=>el('line',{x1:m.l,x2:W-m.r,y1:Y(h.y),y2:Y(h.y),stroke:h.color||'#999','stroke-dasharray':'4 3'},g));
+  o.series.forEach(s=>{let d='',pen=false;s.x.forEach((x,i)=>{const y=s.y[i];if(y==null||(o.xlog&&x<=0)||(o.ylog&&y<=0)||x<x0||x>x1){pen=false;return}d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(Math.min(Math.max(y,y0),y1)).toFixed(1);pen=true});
+    el('path',{d,fill:'none',stroke:s.color,'stroke-width':s.width||2,'stroke-dasharray':s.dash||'',opacity:s.opacity==null?1:s.opacity},g)});
+  (o.vlines||[]).forEach(v=>{if(v.x<x0||v.x>x1)return;el('line',{x1:X(v.x),x2:X(v.x),y1:m.t,y2:H-m.b,stroke:v.color||'#333','stroke-width':v.width||1.5,'stroke-dasharray':v.dash||''},g);
+    if(v.label)el('text',{x:X(v.x)+3,y:m.t+12+(v.dy||0),'font-size':11,fill:v.color||'#333'},g).textContent=v.label});
+  return {svg,X,Y,m,W,H};
+}
+function legend(box,items){box.innerHTML=items.map(i=>`<span><i style="background:${i.color};${i.dash?'background:repeating-linear-gradient(90deg,'+i.color+' 0 5px,transparent 5px 8px)':''}"></i>${i.label}</span>`).join('')}
+function buttons(box,opts,cur,cb){box.querySelectorAll('.btn').forEach(b=>b.remove());opts.forEach(([v,l])=>{const b=document.createElement('button');b.className='btn'+(v==cur?' on':'');b.textContent=l;b.onclick=()=>{box.querySelectorAll('.btn').forEach(x=>x.classList.remove('on'));b.classList.add('on');cb(v)};box.appendChild(b)})}
+
+
+let cur=DATA.settings[0];
+buttons(document.getElementById('set'),DATA.settings.map(s=>[s,s]),cur,v=>{cur=v;draw()});
+legend(document.getElementById('leg'),[{color:'#e8711c',label:'method'},{color:'#1f6fb2',label:'random subspace (shared draw)'},{color:'#333',label:'no edit'}]);
+function draw(){const R=DATA.rows.filter(r=>r.setting==cur),box=document.getElementById('plot');box.innerHTML='';
+  const W=box.clientWidth||600,rh=26,m={l:110,r:26,t:26,b:40},H=m.t+m.b+rh*R.length,svg=el('svg',{width:W,height:H},box);
+  const vals=DATA.rows.flatMap(r=>[r.recipe,r.noedit,r.rand]).filter(v=>v!=null&&v>0),lo=Math.pow(10,Math.floor(Math.log10(Math.min(...vals)))),hi=Math.pow(10,Math.ceil(Math.log10(Math.max(...vals))));
+  const X=v=>v==null?W-m.r:v<=0?m.l:m.l+(Math.log10(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*(W-m.l-m.r);
+  el('text',{x:m.l,y:16,'font-size':13,'font-weight':700},svg).textContent='Steps to grok (T) vs run, '+cur;
+  for(let k=Math.log10(lo);k<=Math.log10(hi);k++){const v=Math.pow(10,k);el('line',{x1:X(v),x2:X(v),y1:m.t,y2:H-m.b,stroke:'#e6e6e6'},svg);el('text',{x:X(v),y:H-m.b+14,'text-anchor':'middle','font-size':11,fill:'#666'},svg).textContent=fmt(v)}
+  el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'none',stroke:'#333','stroke-width':2},svg);
+  el('text',{x:(m.l+W-m.r)/2,y:H-6,'text-anchor':'middle','font-size':12},svg).textContent='T, steps from the edit (log scale)';
+  const mark=(v,y,c)=>{if(v==null){el('text',{x:X(v),y:y+4,'text-anchor':'middle','font-size':14,fill:c,'font-weight':700},svg).textContent='×'}else el('circle',{cx:X(v),cy:y,r:5.5,fill:c,stroke:'#000','stroke-width':.8},svg)};
+  R.forEach((r,i)=>{const y=m.t+rh*(i+.5);el('text',{x:m.l-8,y:y+4,'text-anchor':'end','font-size':11},svg).textContent=r.run;
+    const xs=[r.recipe,r.noedit,r.rand].map(X);el('line',{x1:Math.min(...xs),x2:Math.max(...xs),y1:y,y2:y,stroke:'#bbb'},svg);
+    mark(r.noedit,y,'#333');mark(r.rand,y,'#1f6fb2');mark(r.recipe,y,'#e8711c')});
+  const lt=(a,b)=>a!=null&&(b==null||a<b),n=R.length;
+  document.getElementById('cnt').textContent=`In this setting: method sooner than no edit in ${R.filter(r=>lt(r.recipe,r.noedit)).length} of ${n} runs; recipe sooner than the shared random draw in ${R.filter(r=>lt(r.recipe,r.rand)).length} of ${n}.`;
+}
+draw();
+
+addEventListener('resize',()=>{clearTimeout(window._rt);window._rt=setTimeout(()=>window.draw&&draw(),120)});
+</script></body></html>

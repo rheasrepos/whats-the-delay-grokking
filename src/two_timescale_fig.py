@@ -58,7 +58,7 @@ for ax, (lab, bases, new) in zip(
 ):
     for b in bases:
         g = tgen(b)
-        for c, col in (("we_four", "#ff8c42"), ("we_four_rand0", "#3498db"), ("restart", "#333333")):
+        for c, col in (("we_four", "#e8711c"), ("we_four_rand0", "#1f6fb2"), ("restart", "#333333")):
             xs, ys = [], []
             for f in STARTS:
                 t, t0 = get(b, f, c, new)

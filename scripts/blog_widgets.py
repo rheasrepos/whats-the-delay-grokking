@@ -23,8 +23,8 @@ Widgets (every number is read from runs/; nothing is fitted or smoothed):
              the shared random control and no edit, read from notes/v_prand.md.
   runviz     tools/runviz restricted to the runs the post uses, metrics only, in the same theme.
 
-Style mirrors raddotcom's src/app.css (.btn and .card: #333 2px borders, square corners; --color-primary #ff8c42,
---color-accent #4ecdc4; Archivo). Selected buttons and sliders use raddotcom's green (--color-music #4caf3f), not orange,
+Style mirrors raddotcom's src/app.css (.btn and .card: #333 2px borders, square corners; --color-primary #e8711c,
+--color-accent #1fa89f; Archivo). Selected buttons and sliders use raddotcom's green (--color-music #2e8b2a), not orange,
 so that controls never share a color with the data (Rhea, Dec 9). Written by Claude (Dec 7); the reading of any widget is Rhea's.
 """
 
@@ -70,7 +70,7 @@ def exists(run):
 
 # ----------------------------------------------------------------------------------------------- page shell
 THEME = """
-:root{--ink:#000;--muted:#666;--bg:#fff;--bg2:#f9f9f9;--line:#333;--orange:#ff8c42;--teal:#4ecdc4;--blue:#3498db;--grid:#e6e6e6;--ctl:#4caf3f}
+:root{--ink:#000;--muted:#666;--bg:#fff;--bg2:#f9f9f9;--line:#333;--orange:#e8711c;--teal:#1fa89f;--blue:#1f6fb2;--grid:#e6e6e6;--ctl:#2e8b2a}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif}
 .wrap{border:2px solid var(--line);padding:14px 16px 12px;max-width:100%}
@@ -208,15 +208,15 @@ let cur=Object.keys(DATA.runs)[0],xlog=false,idx=0;
 buttons(document.getElementById('scale'),[[false,'linear'],[true,'log']],false,v=>{xlog=v;draw()});
 sel.onchange=()=>{cur=sel.value;idx=0;draw()};
 const sc=document.getElementById('scrub');sc.oninput=()=>{idx=+sc.value;draw()};
-legend(document.getElementById('leg'),[{color:'#4ecdc4',label:'training pairs'},{color:'#ff8c42',label:'test pairs (accuracy: clean pairs only; loss: all test pairs)'}]);
+legend(document.getElementById('leg'),[{color:'#1fa89f',label:'training pairs'},{color:'#e8711c',label:'test pairs (accuracy: clean pairs only; loss: all test pairs)'}]);
 function draw(){const R=DATA.runs[cur];sc.max=R.step.length-1;sc.value=idx;const s=R.step[idx];
   const v=[{x:s,color:'#333',width:2},{x:R.t_mem,color:'#1d9e94',label:'t_mem',dash:'2 2'},{x:R.T,color:'#d9662a',label:'T',dy:12,dash:'2 2'}]
    .concat(Object.entries(R.starts).map(([f,x])=>({x,color:'#999',dash:'5 4',label:'edit '+f,dy:24}))).filter(z=>z.x!=null);
   const xl=xlog?[100,R.step[R.step.length-1]]:null;
   lineChart(document.getElementById('acc'),{title:'Accuracy vs training step (test = clean pairs)',xlabel:'training step',ylabel:'accuracy (fraction)',xlog,xlim:xl,ylim:[0,1],
-    series:[{x:R.step,y:R.train_acc,color:'#4ecdc4'},{x:R.step,y:R.test_clean,color:'#ff8c42'}],vlines:v,height:250});
+    series:[{x:R.step,y:R.train_acc,color:'#1fa89f'},{x:R.step,y:R.test_clean,color:'#e8711c'}],vlines:v,height:250});
   lineChart(document.getElementById('loss'),{title:'Loss vs training step (test = all test pairs)',xlabel:'training step',ylabel:'cross-entropy (nats, log scale)',xlog,xlim:xl,ylog:true,
-    series:[{x:R.step,y:R.train_loss,color:'#4ecdc4'},{x:R.step,y:R.test_loss,color:'#ff8c42'}],vlines:v.slice(0,1),height:200});
+    series:[{x:R.step,y:R.train_loss,color:'#1fa89f'},{x:R.step,y:R.test_loss,color:'#e8711c'}],vlines:v.slice(0,1),height:200});
   document.getElementById('c_step').textContent=s.toLocaleString();
   document.getElementById('c_tr').textContent=R.train_acc[idx].toFixed(3);
   document.getElementById('c_te').textContent=R.test_clean[idx].toFixed(3);
@@ -278,11 +278,11 @@ function draw(){const R=DATA.runs[cur],A=R[mat+'/'+sp],n=R.step.length,K=R.ks.le
   niceTicks(s0,s1,4).forEach(v=>el('text',{x:XS(v),y:H-m.b+14,'text-anchor':'middle','font-size':11,fill:'#666'},svg).textContent=fmt(v));
   el('text',{x:(m.l+W)/2,y:H-6,'text-anchor':'middle','font-size':12},svg).textContent='checkpoint (training step)';
   el('text',{x:12,y:(m.t+H-m.b)/2,'text-anchor':'middle','font-size':12,transform:`rotate(-90 12 ${(m.t+H-m.b)/2})`},svg).textContent='rank k kept';
-  el('line',{x1:XS(R.step[ci]),x2:XS(R.step[ci]),y1:m.t,y2:H-m.b,stroke:'#4ecdc4','stroke-width':2},svg);
-  el('rect',{x:m.l,y:H-m.b-(ki+1)*chh,width:W-m.l-m.r,height:chh,fill:'none',stroke:'#4ecdc4','stroke-width':2},svg);
+  el('line',{x1:XS(R.step[ci]),x2:XS(R.step[ci]),y1:m.t,y2:H-m.b,stroke:'#1fa89f','stroke-width':2},svg);
+  el('rect',{x:m.l,y:H-m.b-(ki+1)*chh,width:W-m.l-m.r,height:chh,fill:'none',stroke:'#1fa89f','stroke-width':2},svg);
   const ys=A[ci].map(v=>v/1000),base=R['base/'+sp][ci];
   lineChart(document.getElementById('slice'),{title:'Accuracy vs rank k (one checkpoint)',xlabel:'rank k kept (log scale)',ylabel:'accuracy (fraction)',xlog:true,ylim:[0,1],
-    series:[{x:R.ks,y:ys,color:'#ff8c42'}],hlines:[{y:base,color:'#333'}],vlines:[{x:R.ks[ki],color:'#4ecdc4',label:'k = '+R.ks[ki]},{x:R.kstar,color:'#999',dash:'4 3',label:'k*',dy:12}],height:260});
+    series:[{x:R.ks,y:ys,color:'#e8711c'}],hlines:[{y:base,color:'#333'}],vlines:[{x:R.ks[ki],color:'#1fa89f',label:'k = '+R.ks[ki]},{x:R.kstar,color:'#999',dash:'4 3',label:'k*',dy:12}],height:260});
   document.getElementById('c_s').textContent=R.step[ci].toLocaleString();document.getElementById('c_k').textContent=R.ks[ki];
   document.getElementById('c_a').textContent=(A[ci][ki]/1000).toFixed(3);document.getElementById('c_b').textContent=base.toFixed(3);
 }
@@ -411,7 +411,7 @@ sel.onchange=()=>{base=sel.value;draw()};
 buttons(document.getElementById('start'),[['0.25','0.25 of plateau'],['0.5','0.5'],['0.8','0.8']],start,v=>{start=v;draw()});
 buttons(document.getElementById('view'),[['full','full'],['edit','after the edit']],view,v=>{view=v;go()});
 buttons(document.getElementById('xs'),[[true,'log'],[false,'linear']],xlog,v=>{xlog=v;draw()});
-legend(document.getElementById('leg'),[{color:'#ff8c42',label:'edit (own top-K)'},{color:'#4ecdc4',label:'wrong frequencies',dash:1},{color:'#3498db',label:'random subspace',dash:1},{color:'#333',label:'no edit (restart)'}]);
+legend(document.getElementById('leg'),[{color:'#e8711c',label:'edit (own top-K)'},{color:'#1fa89f',label:'wrong frequencies',dash:1},{color:'#1f6fb2',label:'random subspace',dash:1},{color:'#333',label:'no edit (restart)'}]);
 function go(){const t0=performance.now(),a0=anim,tgt=view=='edit'?0:1;cancelAnimationFrame(raf);
   const step=t=>{const u=Math.min(1,(t-t0)/600),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;anim=a0+(tgt-a0)*e;drawTop();if(u<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 function cell(){return DATA.cells[base+'|'+start]}
@@ -420,22 +420,22 @@ function drawTop(){const c=cell();if(!c)return;const S=c.spec,keep=new Set(S.top
   const svg=el('svg',{width:W,height:H},box);el('text',{x:m.l,y:16,'font-size':13,'font-weight':700},svg).textContent='Share of norm² vs frequency';
   const n=S.power.length+1,bw=(W-m.l-m.r)/n,vals=[S.power0].concat(S.power),mx=Math.max(...vals);
   vals.forEach((v,j)=>{const kept=j==0||keep.has(j),h=(kept?v:v*anim)/mx*(H-m.t-m.b);
-    el('rect',{x:m.l+j*bw+.5,y:H-m.b-h,width:Math.max(1,bw-1),height:h,fill:j==0?'#999':kept?'#ff8c42':'#333'},svg)});
+    el('rect',{x:m.l+j*bw+.5,y:H-m.b-h,width:Math.max(1,bw-1),height:h,fill:j==0?'#999':kept?'#e8711c':'#333'},svg)});
   el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'none',stroke:'#333','stroke-width':2},svg);
   [0,14,28,42,56].forEach(j=>el('text',{x:m.l+(j+.5)*bw,y:H-m.b+14,'text-anchor':'middle','font-size':11,fill:'#666'},svg).textContent=j);
   el('text',{x:(m.l+W)/2,y:H-6,'text-anchor':'middle','font-size':12},svg).textContent='frequency j (0 = constant)';
   el('text',{x:12,y:(m.t+H-m.b)/2,'text-anchor':'middle','font-size':12,transform:`rotate(-90 12 ${(m.t+H-m.b)/2})`},svg).textContent='share of norm² (max = top)';
   const tok=S.col_full.map((_,i)=>i),lim=Math.max(...S.col_full.map(Math.abs),...S.col_edit.map(Math.abs));
   lineChart(document.getElementById('wheel'),{title:`W_E column ${S.dim} vs token value`,xlabel:'token value a (0 to p-1)',ylabel:'embedding coordinate',ylim:[-lim,lim],
-    series:[{x:tok,y:S.col_full,color:'#333',width:1.5,opacity:.25+.75*anim},{x:tok,y:S.col_edit,color:'#ff8c42',width:2,opacity:1-anim}],height:240});
+    series:[{x:tok,y:S.col_full,color:'#333',width:1.5,opacity:.25+.75*anim},{x:tok,y:S.col_edit,color:'#e8711c',width:2,opacity:1-anim}],height:240});
 }
 function draw(){const c=cell();if(!c){document.getElementById('curves').textContent='no runs for this cell';return}
   drawTop();document.getElementById('c_k').textContent=c.K;document.getElementById('c_n').textContent=(100*c.spec.kept).toFixed(1)+'%';
   document.getElementById('c_te').textContent=c.edit.T==null?'none':c.edit.T.toLocaleString();
   document.getElementById('c_tr').textContent=c.restart&&c.restart.T!=null?c.restart.T.toLocaleString():'none';
   const S=[];if(c.restart)S.push({x:c.restart.x,y:c.restart[ym],color:'#333'});
-  c.rand.forEach(z=>S.push({x:z.x,y:z[ym],color:'#3498db',dash:'2 3',width:1.5}));c.wrong.forEach(z=>S.push({x:z.x,y:z[ym],color:'#4ecdc4',dash:'6 3',width:1.5}));
-  S.push({x:c.edit.x,y:c.edit[ym],color:'#ff8c42',width:2.5});const acc=ym=='y';
+  c.rand.forEach(z=>S.push({x:z.x,y:z[ym],color:'#1f6fb2',dash:'2 3',width:1.5}));c.wrong.forEach(z=>S.push({x:z.x,y:z[ym],color:'#1fa89f',dash:'6 3',width:1.5}));
+  S.push({x:c.edit.x,y:c.edit[ym],color:'#e8711c',width:2.5});const acc=ym=='y';
   const xmax=Math.max(...S.map(s=>s.x[s.x.length-1]));
   lineChart(document.getElementById('curves'),{title:YM[ym][0]+' vs steps since the edit',xlabel:'steps since the edit'+(xlog?' (log scale)':''),ylabel:YM[ym][1],
     xlog,xlim:xlog?[10,xmax]:[0,xmax],ylim:acc?[0,1]:null,ylog:!acc,series:S,
@@ -520,7 +520,7 @@ def build_landscape():
         A=r(A, 4), B=r(B, 4), loss=[sig(row, 3) for row in Lg.T], err=[r(row, 3) for row in Eg.T],
         shape=list(Lg.shape), traj=[[int(t[0]), round(float(t[1]), 4), round(float(t[2]), 4), round(float(t[3]), 3)] for t in traj],
         pts=pts, origin_step=int(traj[0][0]), showPath=False, pathLabel="base path from the origin (projected)",
-        pcol={"base at edit step": "#ccc", "edited start": "#ff8c42", "edited end": "#d9662a", "restart end": "#333", "base end": "#1d9e94"},
+        pcol={"base at edit step": "#ccc", "edited start": "#e8711c", "edited end": "#d9662a", "restart end": "#333", "base end": "#1d9e94"},
     )
     body = """<h3>Training loss over one plane through weight space</h3>
 <p class="sub">Drag to rotate. Height and color: training loss (log scale), from teal (low) through white to orange (high).
@@ -567,7 +567,7 @@ def build_pathplane():
                 traj=[[int(s), round(float(c[0]), 4), round(float(c[1]), 4), round(float(o), 3)] for s, c, o in zip(st, C, off)],
                 pts={k: [round(float(v[0]), 4), round(float(v[1]), 4), round(float(v[2]), 3)] for k, v in pts.items()},
                 showPath=True, pathLabel="training path, step 0 to the end (projected)",
-                pcol=dict(zip(pts, ["#ccc", "#4ecdc4", "#ff8c42", "#333"])))
+                pcol=dict(zip(pts, ["#ccc", "#1fa89f", "#e8711c", "#333"])))
     vs, med = float(D["var_share"]), float(np.median(off[:-1]))
     body = f"""<h3>Training loss around the whole training path</h3>
 <p class="sub">Drag to rotate. The plane is spanned by the two directions along which this run's weights moved most during training
@@ -684,9 +684,9 @@ draw();
 def build_metricpath():
     b, f = PV_BASE, os.environ.get("METRICPATH_START", "0.5")  # 0.5 is the registered start; the env var is for code tests only
     runs = [("base run", b, "#333", "")]
-    runs += [("edit (own top-K)", f"ct32_{b}_f{f}_we_four", "#ff8c42", ""), ("no edit (restart)", f"ct32_{b}_f{f}_restart", "#999", "")]
-    runs += [(f"wrong frequencies {i}", f"ct46_{b}_f{f}_we_fwrong{i}", "#4ecdc4", "dash") for i in range(3)]
-    runs += [(f"random subspace {i}", f"ct47_{b}_f{f}_we_four_rand{i}", "#3498db", "dot") for i in range(3)]
+    runs += [("edit (own top-K)", f"ct32_{b}_f{f}_we_four", "#e8711c", ""), ("no edit (restart)", f"ct32_{b}_f{f}_restart", "#999", "")]
+    runs += [(f"wrong frequencies {i}", f"ct46_{b}_f{f}_we_fwrong{i}", "#1fa89f", "dash") for i in range(3)]
+    runs += [(f"random subspace {i}", f"ct47_{b}_f{f}_we_four_rand{i}", "#1f6fb2", "dot") for i in range(3)]
     out = []
     for lab, run, col, sty in runs:
         if not exists(run):
@@ -792,7 +792,7 @@ a mark at the left edge = 0 steps (already at 0.95 at the start). Read from note
     script = r"""
 let cur=DATA.settings[0];
 buttons(document.getElementById('set'),DATA.settings.map(s=>[s,s]),cur,v=>{cur=v;draw()});
-legend(document.getElementById('leg'),[{color:'#ff8c42',label:'recipe'},{color:'#3498db',label:'random subspace (shared draw)'},{color:'#333',label:'no edit'}]);
+legend(document.getElementById('leg'),[{color:'#e8711c',label:'recipe'},{color:'#1f6fb2',label:'random subspace (shared draw)'},{color:'#333',label:'no edit'}]);
 function draw(){const R=DATA.rows.filter(r=>r.setting==cur),box=document.getElementById('plot');box.innerHTML='';
   const W=box.clientWidth||600,rh=26,m={l:110,r:26,t:26,b:40},H=m.t+m.b+rh*R.length,svg=el('svg',{width:W,height:H},box);
   const vals=DATA.rows.flatMap(r=>[r.recipe,r.noedit,r.rand]).filter(v=>v!=null&&v>0),lo=Math.pow(10,Math.floor(Math.log10(Math.min(...vals)))),hi=Math.pow(10,Math.ceil(Math.log10(Math.max(...vals))));
@@ -804,7 +804,7 @@ function draw(){const R=DATA.rows.filter(r=>r.setting==cur),box=document.getElem
   const mark=(v,y,c)=>{if(v==null){el('text',{x:X(v),y:y+4,'text-anchor':'middle','font-size':14,fill:c,'font-weight':700},svg).textContent='×'}else el('circle',{cx:X(v),cy:y,r:5.5,fill:c,stroke:'#000','stroke-width':.8},svg)};
   R.forEach((r,i)=>{const y=m.t+rh*(i+.5);el('text',{x:m.l-8,y:y+4,'text-anchor':'end','font-size':11},svg).textContent=r.run;
     const xs=[r.recipe,r.noedit,r.rand].map(X);el('line',{x1:Math.min(...xs),x2:Math.max(...xs),y1:y,y2:y,stroke:'#bbb'},svg);
-    mark(r.noedit,y,'#333');mark(r.rand,y,'#3498db');mark(r.recipe,y,'#ff8c42')});
+    mark(r.noedit,y,'#333');mark(r.rand,y,'#1f6fb2');mark(r.recipe,y,'#e8711c')});
   const lt=(a,b)=>a!=null&&(b==null||a<b),n=R.length;
   document.getElementById('cnt').textContent=`In this setting: recipe sooner than no edit in ${R.filter(r=>lt(r.recipe,r.noedit)).length} of ${n} runs; recipe sooner than the shared random draw in ${R.filter(r=>lt(r.recipe,r.rand)).length} of ${n}.`;
 }
@@ -815,14 +815,14 @@ draw();
 
 # ----------------------------------------------------------------------------------------------- 4. runviz
 RUNVIZ_THEME = """<style>
-:root:root,:root:root[data-theme="dark"]{--bg:#fff;--panel:#fff;--ink:#000;--muted:#666;--line:#333;--accent:#4caf3f;--grid:#eee;--warn:#000;--warnbg:#f9f9f9}
-@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#fff;--panel:#fff;--ink:#000;--muted:#666;--line:#333;--accent:#4caf3f;--grid:#eee;--warn:#000;--warnbg:#f9f9f9}}
+:root:root,:root:root[data-theme="dark"]{--bg:#fff;--panel:#fff;--ink:#000;--muted:#666;--line:#333;--accent:#2e8b2a;--grid:#eee;--warn:#000;--warnbg:#f9f9f9}
+@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]){--bg:#fff;--panel:#fff;--ink:#000;--muted:#666;--line:#333;--accent:#2e8b2a;--grid:#eee;--warn:#000;--warnbg:#f9f9f9}}
 body{font-family:'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif!important}
 *{border-radius:0!important}
 aside,.card,.note,.ctx{border-width:2px!important}
 nav button{background:#333!important;color:#fff!important;border:2px solid #333!important}
 nav button:hover{background:#fff!important;color:#000!important}
-nav button.on{background:#4caf3f!important;border-color:#4caf3f!important;color:#000!important}
+nav button.on{background:#2e8b2a!important;border-color:#2e8b2a!important;color:#000!important}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
 """

@@ -204,7 +204,7 @@ def draw(name, title, changed, measured, wl, inset):
             fontweight="normal")
     ax.text(-0.15, 5.25, title, ha="left", va="top", fontsize=8.5)
     if changed or measured or wl:
-        ax.text(-0.15, (-2.3 if tall else -0.4), "bright = used by this slide; hatched = measured; CUT / EDIT = changed;"
+        ax.text(-0.15, (-2.3 if tall else -0.4), "bright = used in this section; hatched = measured; CUT / EDIT = changed;"
                 " faint = untouched. Colors match the matrix colors in the figures.", fontsize=5.8, color="0.35",
                 va="bottom")
     if inset == "svd":

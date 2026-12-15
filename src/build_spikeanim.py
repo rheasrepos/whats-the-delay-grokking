@@ -14,7 +14,7 @@ HTML = r'''<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#000;--muted:#666;--bg:#fff;--line:#333;--ctl:#4caf3f;--wd03:#45b7d1;--wd3:#ff6b6b;--acc:#39ff14}
+:root{--ink:#000;--muted:#666;--bg:#fff;--line:#333;--ctl:#2e8b2a;--wd03:#1c8fb0;--wd3:#e04848;--acc:#2bc416}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Archivo','Helvetica Neue',Helvetica,Arial,sans-serif}
 .wrap{border:2px solid var(--line);padding:14px 16px 12px;max-width:100%}
@@ -55,7 +55,7 @@ const CATS = ["Fourier structure","Attention pattern","Rank (effective, stable)"
 function cat(k){ if(k.startsWith("four/")||k==="hs/neur_key")return 0; if(k==="attn_ab")return 1;
   if(k.startsWith("erank/")||k.startsWith("srank/"))return 2; if(k.startsWith("fro/")||k.startsWith("s1/"))return 3; return 4;}
 const XMAX = 1.5, runs = D.runs;
-const RC = ["#3498db","#45b7d1","#4ecdc4","#e74c3c","#f39c12","#9b59b6"]; const col = r => RC[runs.indexOf(r)];
+const RC = ["#1f6fb2","#1c8fb0","#1fa89f","#c0392b","#d68910","#7d3c98"]; const col = r => RC[runs.indexOf(r)];
 // rows grouped by category, sorted by median largest-spike time
 const groups = CATS.map(()=>[]);
 for (const k in D.m) {
@@ -114,7 +114,7 @@ function draw(){
   else for (const t of [300,1000,3000,10000,30000,100000]) { ctx.beginPath(); ctx.moveTo(X(t),ay); ctx.lineTo(X(t),ay+4); ctx.stroke(); ctx.fillText(t>=1000? (t/1000)+'k' : String(t), X(t), ay+11); }
   ctx.textAlign='right'; ctx.fillText(axis==='rel' ? 'training step / that run\'s clean grok step (1 = the grok; each run stretched differently)' : 'training step (log scale); dashed = each run\'s grok, in its color', W-R, H-3);
   // playhead
-  if (mode==='sweep') { ctx.strokeStyle='#4caf3f'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(tNow),layout[0].y); ctx.lineTo(X(tNow),ay); ctx.stroke(); ctx.lineWidth=1; }
+  if (mode==='sweep') { ctx.strokeStyle='#2e8b2a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(tNow),layout[0].y); ctx.lineTo(X(tNow),ay); ctx.stroke(); ctx.lineWidth=1; }
   const st = document.getElementById('status');
   if (mode==='sweep') st.textContent = axis==='rel' ? ('Training step / grok step: ' + tNow.toFixed(2)) : ('Training step: ' + Math.round(tNow).toLocaleString('en-US') + '  (weight decay 3 groks at 3,805-9,596; weight decay 0.3 at 62,455-71,192)');
   else { const k = Math.min(rs.length-1, Math.floor(pos*rs.length-1e-9)); st.textContent = 'Run ' + (k+1) + ' of ' + rs.length + ': ' + rs[k] + ' (earlier runs fade)'; }

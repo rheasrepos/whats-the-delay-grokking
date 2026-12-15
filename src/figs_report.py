@@ -17,7 +17,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import palette as PALM  # Dec 13 raddotcom colors
 
-BLUE, ORANGE, AQUA, GRAY, INK, INK2 = "#3498db", "#ff8c42", "#4ecdc4", "#999999", "#333333", "#666666"
+BLUE, ORANGE, AQUA, GRAY, INK, INK2 = "#1f6fb2", "#e8711c", "#1fa89f", "#999999", "#333333", "#666666"
 plt.rcParams.update(
     {
         "font.size": 10,
@@ -113,13 +113,13 @@ SETS = [
     ("n = 111", "ct49_zp111_f03_*"),
     ("n = 115", "ct49_zp115_f03_*"),
 ]
-C2 = [("recipe", ORANGE, "o", -0.22), ("random subspace", BLUE, "^", 0.0), ("no edit", GRAY, "D", 0.22)]  # Dec 14: palette roles
+C2 = [("method", ORANGE, "o", -0.22), ("random subspace", BLUE, "^", 0.0), ("no edit", GRAY, "D", 0.22)]  # Dec 14: palette roles
 fig, ax = plt.subplots(figsize=(10, 4))
 top = 0
 rng = np.random.default_rng(0)
 for xi, (lab, pat) in enumerate(SETS):
     for cname, c, m, dx in C2:
-        suf = {"recipe": "recipe", "random subspace": "rand0", "no edit": "restart"}[cname]
+        suf = {"method": "recipe", "random subspace": "rand0", "no edit": "restart"}[cname]
         vals = [T(os.path.basename(d)) for d in sorted(glob.glob(f"runs/{pat}_{suf}"))]
         vals = [v for v in vals if v is not None]
         fin = [v for v in vals if np.isfinite(v)]
@@ -147,7 +147,7 @@ ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
 ax.set_ylabel("steps from the edit to\nclean acc. >= 0.95 (log scale)")
 ax.legend(frameon=False, loc="upper left", ncol=3, fontsize=9, markerscale=1.6)
 ax.set_title(
-    "Steps from the edit to clean accuracy >= 0.95: rule-22 recipe (calibrated on seeds 0-2), random control, no edit",
+    "Steps from the edit to clean accuracy >= 0.95: the no-hindsight method (calibrated on seeds 0-2), random control, no edit",
     loc="left",
     fontsize=10.5,
     color=INK,

@@ -25,9 +25,9 @@ from figstyle import header
 
 BASE = os.environ.get("PATHVIEWS_BASE", "zp113_f03_tf_s3")
 ZOOM_FROM = 25000  # start of the zoom panel (chosen Dec 8 after seeing the full-run panel; presentation only)
-TEAL, ORANGE, INK, GREY = "#4ecdc4", "#ff8c42", "#333333", "#bbbbbb"
-LOSSMAP = LinearSegmentedColormap.from_list("loss", ["#4ecdc4", "#d9f4f2", "#ffffff", "#ffd2b3", "#ff8c42"])
-SHAREMAP = LinearSegmentedColormap.from_list("share", ["#ffffff", "#ffb380", "#ff8c42", "#333333"])
+TEAL, ORANGE, INK, GREY = "#1fa89f", "#e8711c", "#333333", "#bbbbbb"
+LOSSMAP = LinearSegmentedColormap.from_list("loss", ["#1fa89f", "#d9f4f2", "#ffffff", "#ffd2b3", "#e8711c"])
+SHAREMAP = LinearSegmentedColormap.from_list("share", ["#ffffff", "#ffb380", "#e8711c", "#333333"])
 BOX = dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85)
 
 

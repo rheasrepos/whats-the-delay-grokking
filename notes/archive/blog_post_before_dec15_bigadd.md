@@ -1,0 +1,761 @@
+---
+layout: distill
+title: "What's the delay? Editing the embedding to fit the problem's structure shortens the time between memorization and generalization in toy transformers"
+description: "Why does it take so long to go from a memorized solution to generalizing solution in grokking and can we shorten it? Editing Embeddings for their problem structure induces quicker generalization."
+date: 2026-12-15
+future: true
+htmlwidgets: true
+
+authors:
+  - name: Rhea Madhogarhia
+    affiliations:
+      name: New York University
+
+# must be the exact same name as the post
+bibliography: 2026-12-15-rm7722-whats-the-delay.bib
+
+# Each name must match its section heading exactly, or the links break.
+toc:
+  - name: "Introduction"
+    subsections:
+      - name: "Visualizing the memorization-to-grok (m-g) plateau"
+  - name: "Background"
+    subsections:
+      - name: "Grokking and the cleanup phase"
+      - name: "The Fourier circuit: the model solution"
+      - name: "Low rank and what a network needs"
+  - name: "Setup"
+  - name: "Where is the delay?"
+  - name: "Hypothesis: Editing the embedding ends the plateau"
+    subsections:
+      - name: "The edit and its controls"
+      - name: "Time to grok after the edit"
+      - name: "Which frequencies the circuit ends with"
+  - name: "Is the embedding's key part needed?"
+    subsections:
+      - name: "Holding or zeroing it during training"
+      - name: "Removing it from the trained model"
+  - name: "A method without hindsight, and where it transfers"
+  - name: "Important negative results: what the m-g plateau is not"
+    subsections:
+      - name: "Predictions that failed, and what they showed"
+  - name: "Discussion"
+  - name: "Which parts of the transformer drive the delay"
+  - name: "Related work"
+  - name: "Limitations and scope"
+  - name: "Future work and open questions"
+    subsections:
+      - name: "Why it might matter: compute, data, and what we give models"
+  - name: "Conclusion"
+  - name: "AI-use statement"
+  - name: "Acknowledgments"
+  - name: "Appendix"
+    subsections:
+      - name: "LASER rank cuts"
+      - name: "Early signals that need no hindsight"
+      - name: "Rules and decision log"
+---
+
+<p style="margin-bottom:4px"><b>Figure 1. The training path of one run, on its two main directions of movement</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/pathplane_contour.png" class="img-fluid" %}
+<div class="caption">
+  Training path of one run (seed 3) on the plane of its two largest directions of movement. Left: training loss; right: clean test accuracy, same plane and path. Dots are equally spaced in time, so bunched dots mean slow movement. One slice, not the whole landscape.
+</div>
+
+
+## Introduction
+
+A small transformer trained on modular addition memorizes its training pairs in a few hundred steps, then spends tens of thousands more steps on a plateau where test accuracy stays near zero, before it suddenly generalizes <d-cite key="power2022grokking"></d-cite>. In fact, the folk story behind grokking comes from a story about an OpenAI researcher forgetting to turn off training for a seemingly failed model training attempt: by the team lead's account, the team member training the network went on vacation and forgot to stop it <d-cite key="ananthaswamy2024grok,power2022grokking"></d-cite>. Grokking was seemingly an emergent ability where our model goes from being a bad model for unseen data, to a usable one! In Nanda et al.'s paper, they discover that the first part of training on the modular addition task is a period called memorization, and the point at which test accuracy spikes is the generalization point. Recreating Nanda's experiments (with a few tweaks, listed in Setup; the optimizer is AdamW, as in theirs), in our runs, memorizing takes about 3% of the time it takes to grok (generalize). The plateau (the time between memorization and generalization) is still relatively not understood, and it seems to be most of training (it was the vacation of that one OpenAI researcher). So I wondered if I could take a mechanistic interpretability approach to understanding what the model does as accuracy plateaus, and how to better model the training of this one-layer transformer. What besides accuracy ought we look at to understand what the plateau is spent on, and how can we get to generalization sooner? I find in this project that understanding a pretty general basis of the problem structure, that modular addition can be solved with a Fourier solution, is enough to shorten training time on modular addition. This has been untested at scales larger than a two-layer transformer, and preliminary research on small language models like Pythia does not have conclusive results yet. 
+
+I chose to scope this experiment at a toy transformer because Nanda et al. <d-cite key="nanda2023progress"></d-cite> found the exact algorithm this model ends up using, so the task comes with a known answer to check against. The initial seed for this research started from wondering if a LASER <d-cite key="sharma2024truth"></d-cite> rank cut resembled what happened during grokking's cleanup period, and if it was, then we may be able to reduce training time to reach generalization of the model to a solution type. Early on, I found that LASER does not ([Appendix: LASER rank cuts](#laser-rank-cuts)). But, what does end the plateau is an edit to the very first layer, $W_E$, the embedding layer. Mid-plateau, I keep only the few strongest Fourier frequencies of the token embedding $W_E$ and delete everything else (every other Fourier component of the 113 number rows is set to zero; no other weight changes). Training then generalizes within a few hundred steps (130-610, against 650-21,150 for the same checkpoint trained on without the edit: a median 90-97% of that time saved), wherever in the plateau the edit is made, and wrong frequencies work almost as well as the model's own. Thus, the fact that they are Fourier frequencies, and that modular addition is known to reliably be solved using sin and cos (Welch Labs has a great video on this <d-cite key="welchlabs2025complex"></d-cite>), is enough to supply the model with it. This points towards the idea that the period from memorization to generalizing is not just cleanup, but mostly a search or period of exploring structures until it lands on Fourier (Jeong et al. <d-cite key="jeong2026subspace"></d-cite> also frame grokking as a subspace search). The mechanism is untested here, but I hope that the visualization and measures I track throughout will inspire further readings and research on mechanisms of solution structure discovery in transformers or models at large!!
+
+**Headline results** (details and sources in each section):
+
+| Question | Result |
+|---|---|
+| (Preliminary question) Does a LASER cut do the cleanup? | No: the rank-2K cut moves the non-circuit share halfway to its end value in 0 of 12 runs ([Appendix](#what-does-a-cut-remove)) |
+| Does training from a cut checkpoint grok sooner? | Yes, 33 of 36 runs (median 18-53% of the restart's time saved), but a random subspace of the same rank does as well ([Appendix](#does-a-cut-speed-up-the-training-that-follows)) |
+| Does projecting $W_E$ onto its own top Fourier frequencies end the plateau? | Yes: 130-610 steps vs 650-21,150 for the restart; median 90-97% of the restart's time saved |
+| Does it matter which frequencies? | Not really: wrong frequencies save 87-96%, a random subspace of the same size 58-79% |
+| Are the model's particular frequencies needed? | No: zeroing them late slows grokking 59-221% (6/6), and the runs grok on other frequencies |
+| Does it need hindsight? | No: a method fixed on 3 seeds transfers unchanged to new seeds, $p = 97$, 2 layers, widths 256/512, $n = 111, 115$ |
+
+<p style="margin-bottom:4px"><b>Figure 2. Steps to grok after the edit vs when it was made, by condition</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/report_actII.png" class="img-fluid" %}
+<div class="caption">
+  Steps from the $W_E$ edit to clean accuracy $\geq 0.95$, by condition and edit time (fresh seeds 3-5; one line per base run; wrong frequencies and random = mean of 3 draws). Orange = own frequencies (the edit), teal = wrong frequencies, blue = random subspace, grey = no edit. Own and wrong Fourier frequencies grok within hundreds of steps; a random subspace of the same size is slower; no edit is slowest.
+</div>
+
+<p style="margin-bottom:4px"><b>Figure 3. Steps to grok vs setting: the method on new seeds and settings</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/report_transfer.png" class="img-fluid" %}
+<div class="caption">
+  The method (when to edit and how many frequencies to keep, both read from $W_E$ during training and fixed on seeds 0-2) applied unchanged to new seeds and settings. Orange = method, blue = random subspace (one shared draw), grey = no edit.
+</div>
+
+### Visualizing the memorization-to-grok (m-g) plateau
+
+I will call the stretch between memorization and the grok the *m-g plateau*.
+Figure 1, at the top, shows one training run (seed 3) projected onto the two directions the weights moved most. Dots are equally spaced in time. The network memorizes by step 300 (it fits the training pairs without the general algorithm, in effect a lookup table) but does not generalize until about step 27,700; in between, the dots bunch up, which means the weights barely move for most of training. This view is post hoc and descriptive: the plane holds 91% of the path's variance and checkpoints sit a median 0.27 off it, so it is a representatve cross section of the loss landscape, but not a complete representation of it.
+
+
+<p style="margin-bottom:4px"><b>Figure 4. Loss on each problem vs training step: training pairs vs clean test pairs</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/clean_loss_heatmap.png" class="img-fluid" %}
+<div class="caption">
+  Per-pair loss at every checkpoint of the same run: training pairs (top), clean test pairs (bottom). Clean pairs stay high, then drop together rather than one by one; training-loss spikes start at about step 26,800, before the grok at 27,700.
+</div>
+
+[Interactive 3-D version of the path]({{ 'assets/html/2026-12-15-rm7722-whats-the-delay/pathplane3d.html' | relative_url }})
+
+## Background
+
+### Grokking and the cleanup phase
+
+Grokking is delayed generalization: training accuracy reaches 1 early, and test accuracy jumps long afterward <d-cite key="power2022grokking"></d-cite>. Nanda et al. <d-cite key="nanda2023progress"></d-cite> split it into memorization, circuit formation and cleanup, the phase where weight decay removes the memorizing components, right when test accuracy finally jumps. Grokking seemed uninterpretable at first because of how sudden the jump was. The model went from being terrible at solving the problem, to being almost perfect at it, even on unseen examples. 
+
+<div class="l-page">
+<p style="margin-bottom:4px"><b>Figure 5. Which problems the model gets right vs training step</b></p>
+  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/answertable.html' | relative_url }}" frameborder="0" scrolling="auto" height="860px" width="100%"></iframe>
+</div>
+<div class="caption">
+  Each square is one problem a + b (mod 113): row a, column b. Teal = answered correctly, orange = wrong. Scrub or play through training and watch which problems it gets right, and when.
+</div>
+
+### The Fourier circuit: the model solution
+
+While humans do addition quite differently, the finished model solves $a + b \bmod p$ in three steps <d-cite key="nanda2023progress"></d-cite>: turn each number into an angle, add the two angles, and read off which answer sits at that angle. For a key frequency $k$, number $a$ becomes the angle $wa$ with $w = 2\pi k / p$, and the trig identities do the adding:
+
+$$
+\cos\big(w(a+b)\big) = \cos(wa)\cos(wb) - \sin(wa)\sin(wb), \qquad w = \frac{2\pi k}{p}
+$$
+
+The logit for a candidate answer $c$ is a sum over the $K$ key frequencies,
+
+$$
+\operatorname{logit}(c) \approx \sum_{k \in \text{keys}} \alpha_k \cos\big(w_k (a + b - c)\big),
+$$
+
+which is largest exactly when $c \equiv a + b \pmod p$. Each run uses $K = 3$ or $4$ of the 56 possible frequencies, and which ones depends on the seed. Step one is visible directly in a trained model's embedding: projected onto the cos/sin directions of one key frequency, the numbers sit on a circle at angles $k a / p$ of a turn.
+
+<!-- DRAFT (Dec 15), Rhea to edit. -->
+**What "problem structure" means here.** Addition mod $p$ is a cyclic group, and the cosines and sines at frequencies $k = 1, \dots, (p-1)/2$ are exactly that group's irreducible representations (its Fourier basis). So "knowing the problem's structure" means knowing the task's symmetry, which picks the basis. Networks trained on other groups use those groups' representations in the same way <d-cite key="chughtai2023toy"></d-cite>; for a non-commutative group such as $S_5$, the basis is the group's representations, not plain Fourier.
+
+<details markdown="1">
+<summary><b>What is a group, and what are $\mathbb{Z}_p$ and $S_5$?</b> (click to open)</summary>
+
+A **group** is a set $G$ with an operation $\circ$ that combines two elements into a third, such that:
+
+$$
+\begin{aligned}
+&\text{closure: } a \circ b \in G, \qquad \text{associativity: } (a \circ b) \circ c = a \circ (b \circ c),\\
+&\text{identity: some } e \text{ has } e \circ a = a \circ e = a, \qquad \text{inverses: each } a \text{ has an } a^{-1} \text{ with } a \circ a^{-1} = e.
+\end{aligned}
+$$
+
+**Addition mod $p$** is the group $\mathbb{Z}_p = \{0, 1, \dots, p-1\}$ with
+
+$$
+a \circ b = (a + b) \bmod p, \qquad e = 0, \qquad a^{-1} = (p - a) \bmod p.
+$$
+
+It is *cyclic*: every element is $1 + 1 + \dots + 1$, so the whole group goes around one circle, like the hours on a clock face. It is also *commutative*: $a + b = b + a$.
+
+**$S_5$** is the group of all orderings (permutations) of 5 objects, with "do one reordering, then the other" as the operation. It has $5! = 120$ elements, and it is *not* commutative: swapping objects 1 and 2 and then 2 and 3 gives a different order from doing the two swaps the other way round.
+
+A **representation** turns each group element into a matrix so that combining elements becomes multiplying matrices: $\rho(a \circ b) = \rho(a)\,\rho(b)$. For $\mathbb{Z}_p$, frequency $k$ gives a rotation:
+
+$$
+\rho_k(a) = \begin{pmatrix} \cos(2\pi k a / p) & -\sin(2\pi k a / p) \\ \sin(2\pi k a / p) & \cos(2\pi k a / p) \end{pmatrix}, \qquad \rho_k(a + b) = \rho_k(a)\,\rho_k(b).
+$$
+
+Adding numbers becomes adding angles, which is the trig identity $\cos(x + y) = \cos x \cos y - \sin x \sin y$ the Fourier circuit computes. These rotations, one per frequency, are the irreducible representations of $\mathbb{Z}_p$, and the edit keeps the constant plus $K$ of them. For $S_5$ the irreducible representations are matrices of sizes 1, 1, 4, 4, 5, 5 and 6, because the group is not commutative, so a network learning $S_5$ needs those instead of plain waves <d-cite key="chughtai2023toy"></d-cite>.
+
+</details>
+
+### Low rank and what a network needs
+
+<!-- DRAFT (Dec 14), Rhea to edit: framing for rank and LoRA. -->
+A common guess in deep learning is that what matters in a weight matrix lives in a few directions. LoRA fine-tunes large models by training only a low-rank update <d-cite key="hu2022lora"></d-cite>,
+
+$$
+W = W_0 + BA, \qquad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k},\; r \ll \min(d, k),
+$$
+
+and training objectives can be optimized inside random subspaces far smaller than the number of parameters <d-cite key="li2018intrinsic"></d-cite>, including when fine-tuning language models <d-cite key="aghajanyan2021intrinsic"></d-cite>. LASER applies the same idea after training, keeping only the top-$k$ singular directions of one matrix <d-cite key="sharma2024truth"></d-cite>. Weight decay ties this to grokking: on a product of two matrices it acts like a nuclear-norm penalty <d-cite key="srebro2004maximum"></d-cite>,
+
+$$
+\|W\|_* = \min_{W = UV^\top} \tfrac{1}{2}\big(\|U\|_F^2 + \|V\|_F^2\big),
+$$
+
+so cleanup might be a slow reduction in rank. Rank cuts shorten the plateau but do not do the cleanup ([Appendix: LASER rank cuts](#laser-rank-cuts)): restricting to a small subspace is what helps, and for the embedding, *which* subspace matters. The edit that ends the plateau keeps a chosen set of directions, the embedding's own Fourier frequencies. How many directions to keep was not varied systematically. Unlike LoRA, which learns both its low-rank update and its directions, the edit fixes the directions in advance and projects $W_E$ onto them, with no training.
+
+## Setup
+
+<div style="max-width:620px;margin:0 auto">
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/key_plain.png" class="img-fluid" %}
+</div>
+<div class="caption">Which part of the model this section uses: the 1-layer transformer; colors match the matrix colors in the figures.</div>
+
+**Task and model.** Addition mod $p = 113$ (also 97), with 30% of the $p^2$ pairs used for training, following Nanda et al. <d-cite key="nanda2023progress"></d-cite>: a 1-layer transformer with $d_{\text{model}} = 128$, 4 heads and 512 MLP neurons, trained full-batch with AdamW (learning rate $10^{-3}$, betas $(0.9, 0.98)$, weight decay 1; also 0.3 and 3) for 40,000 steps. Differences from Nanda's setup: initialization, trainable biases, float32. Nanda's exact setup gives the same pattern. 
+<!-- DRAFT (Dec 15): Nanda et al.'s values from Section 3 of their paper; ours from src/model.py, src/train.py and README.md. -->
+| | Nanda et al. <d-cite key="nanda2023progress"></d-cite> | This post |
+|---|---|---|
+| Task, modulus | $a + b \bmod 113$ | ✓ same (also $p = 97$; composite $n = 111, 115$) |
+| Training share of pairs | 30% | ✓ same (also 20% and 15% in transfer tests) |
+| Model | 1 layer, $d_{\text{model}} = 128$, 4 heads, 512 ReLU MLP units, no LayerNorm, untied embed/unembed | ✓ same (also 2 layers; widths 256 and 512) |
+| Optimizer | full-batch AdamW, lr $10^{-3}$, weight decay 1 | ✓ same (also weight decay 0.3 and 3); betas (0.9, 0.98) |
+| Length | 40,000 epochs (full batch, so steps) | ✓ 40,000 steps |
+| Initialization, biases, loss precision | their code's initialization, frozen zero biases, float64 loss | ✗ PyTorch default initialization, trainable MLP biases, float32 loss (a run with their settings was checked as robustness) |
+| When it groks | no accuracy threshold; test loss and accuracy curves | ✗ first evaluation with clean test accuracy $\geq 0.95$ |
+| Interventions | ablations of the trained model | ✗ new: mid-training edits of $W_E$ with controls |
+
+**Clean test pairs.** A held-out pair $(a, b)$ is *clean* if its swap $(b, a)$ is also held out of training. All-pairs test accuracy sits near 0.27 during the plateau only because of commutativity; clean accuracy stays near zero, so every result uses clean pairs.
+
+**Time to grok.** For an edit or cut at step $t_0$,
+
+$$
+T = \min\{\, t : \text{clean accuracy}(t_0 + t) \geq 0.95 \,\}.
+$$
+The 0.95 threshold is our choice (Nanda et al. do not define grokking by an accuracy threshold), and the exact value barely matters: in the 12 base runs, clean accuracy climbs from 0.5 to 0.99 within a median 4.7% (at most 6.8%) of the grok step, so a threshold of 0.9 or 0.99 moves the grok step by a few percent. The cut-then-train comparison in the appendix points the same way (cut sooner than restart, in 4-6 of 6 runs per condition) at every threshold from 0.5 to 0.99.
+
+**Restart and time saved.** The baseline is the *restart*: the same checkpoint, no edit, training continued with a fresh optimizer (checkpoints store weights only, so every branch starts a fresh AdamW). The share of the restart's time saved is
+
+$$
+1 - \frac{T_{\text{edit}}}{T_{\text{restart}}}.
+$$
+
+**Interventions.** A *cut* replaces a matrix by its best rank-$k$ approximation. The *edit* projects $W_E$ onto a few Fourier frequencies (defined in [the edit section](#the-edit-and-its-controls)). *Hold* and *zero* act on $W_E$'s key-frequency part after every training step: hold resets it to its value at the start, zero sets it to 0 ([defined here](#is-the-embeddings-key-part-needed)). Each comes with controls of the same size (random subspaces, wrong frequencies) and with a *restart*: the same checkpoint trained on with no intervention and a fresh optimizer.
+
+**Base runs and edit times.** Edits are made at 0.25, 0.5 and 0.8 of each base run's clean grok step, counted from the start of training (step 0), not from memorization. Seeds 0-2 were used to find patterns and calibrate; seeds 3-5 are fresh tests. Every test was written down, with its pass mark, before it ran, to prevent moving the goalposts <d-cite key="nosek2018preregistration"></d-cite> ([Appendix: Rules and decision log](#rules-and-decision-log)).
+
+<p style="margin-bottom:4px"><b>Figure 6. Accuracy vs training step for the base runs</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/summary_fig1_training.png" class="img-fluid" %}
+<div class="caption">
+  Training curves of the base runs (seeds 0-2, $p = 113$, weight decay 1, log $x$-axis). Grey: training accuracy, at 1 by about step 400-500. Orange: test accuracy on all held-out pairs, near 0.27 because of commutativity. Green: clean test accuracy, near 0 until the grok at steps 17,897 / 14,637 / 20,602 (dashed).
+</div>
+
+## Where is the delay?
+
+<div style="max-width:620px;margin:0 auto">
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/key_open_search.png" class="img-fluid" %}
+</div>
+<div class="caption">Which part of the model this section measures (hatched = measured).</div>
+
+To look for what the plateau is spent on, I tracked about 48 measures at every checkpoint of every run and marked where each one changes fastest. The test was written before it ran: a measure passes if its fastest change falls within 2 checkpoints of the grok in at least 4 of 6 held-out runs. Three passed: the Fourier concentration of the embedding $W_E$ (6 of 6), the Fourier concentration of the unembedding $W_U$ (6 of 6), and the effective rank of $W_L = W_U W_{\text{out}}$ (4 of 6). Weight size, the weight-decay term, the gradient norm and the biases did not (0 of 6).
+
+*Related: $\operatorname{erank}(W_L)$ as an early signal, in [Appendix: Early signals that need no hindsight](#early-signals-that-need-no-hindsight).*
+
+My reading at the time was "description, not mechanism": the embedding's Fourier structure changes fastest exactly at the grok, which is a lead, not a cause. So I tested it by intervening on $W_E$ directly.
+<p style="margin-bottom:4px"><b>Figure 7. When each of about 48 measures changes fastest, per held-out run</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/open_search.png" class="img-fluid" %}
+<div class="caption">
+  This figures shows when each of about 48 measures changes fastest, on the 6 held-out runs: one row per measure, one tick per spike in that measure's speed of change (tick size = spike height), colors = runs, $x$ = training step / clean grok step (dashed = grok). Ticks before 1.5 times the memorization step are ignored. The rows that pile up at the grok are the Fourier concentration of $W_E$ and of $W_U$ and the effective rank of $W_L$. Code names: `four` = Fourier concentration (share of energy in the top 5 frequencies; for neurons, the top 10 two-dimensional modes), `erank` = effective rank, `srank` = stable rank, `fro` = Frobenius norm, `s1` = top singular value, `hs/` = uses hindsight (the end-of-training key frequencies), `attn_ab` = attention from "=" to $a$ and $b$, `w_l` = $W_U W_{\text{out}}$.
+  Each run is stretched to its own grok step (weight decay 3 runs grok at 3,805-9,596 steps, weight decay 0.3 runs at 62,455-71,192), so the same $x$ is not the same amount of training; the figure below puts all runs on one axis of training steps.
+</div>
+
+<!-- DRAFT (Dec 14): two new views of the same spikes; Rhea to choose which of the three figures to keep. -->
+<p style="margin-bottom:4px"><b>Figure 8. Spike times of the main measures vs training step, all six runs</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/open_search_gels_main.png" class="img-fluid" %}
+<div class="caption">
+  The same spikes on one axis of training steps (log scale) for all six runs, split by kind of measure; one color per run (blues = weight decay 0.3, warm colors = weight decay 3), and each run's grok is a dashed line in its color. All six runs grok: weight decay 3 at 3,805-9,596 steps, weight decay 0.3 at 62,455-71,192. Bold rows were named before the hold-out run; the rest are exploratory.
+  Shown: the 12 measures named before the hold-out run, plus exploratory measures whose largest spike is at the grok in at least 3 of 6 runs (22 of 53). The other 31 are in a second figure in the appendix ([Early signals](#early-signals-that-need-no-hindsight)).
+</div>
+
+Two patterns are visible here (descriptive, post hoc, 3 runs per weight decay). Most measures have their largest spike soon after memorization, not at the grok. And every measure whose largest spike landed at the grok in exactly 3 of 6 runs (8 measures: ranks and sizes of attention, the MLP and $W_U$, and the neurons' Fourier concentration) did so in the 3 runs with weight decay 3 and none with weight decay 0.3. Only the Fourier concentration of $W_E$ and $W_U$ spikes at the grok in every run at both settings.
+
+<div class="l-page">
+<p style="margin-bottom:4px"><b>Figure 9. Spike times vs training step, animated</b></p>
+  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/spikeanim.html' | relative_url }}" frameborder="0" scrolling="auto" height="1250px" width="100%"></iframe>
+</div>
+<div class="caption">
+  Animated version: Sweep plays training forward with fading (onion-skin) trails; Runs steps through the six runs with earlier ones as ghosts, so rows that stay sharp are consistent across runs.
+</div>
+
+<!-- DRAFT (Dec 14), Rhea to edit: plateau story figures; the reading is Rhea's to make. -->
+<p style="margin-bottom:4px"><b>Figure 10. Key measures vs training step, with every plateau stretched to the same length</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/plateau_story_scaled.png" class="img-fluid" %}
+<div class="caption">
+  Continuous curves for the six held-out runs, each stretched so memorization is at 0 and the grok at 1. Each run's x-axis is rescaled so that its memorization step is 0 and its grok is 1, so $x = 0.5$ means halfway through that run's own plateau. The plateaus differ a lot in length (3,455-9,296 steps at weight decay 3, 61,805-70,692 at 0.3), so the same $x$ is not the same number of steps across runs. Circuit and rest share use the key frequencies from the end of training (so this analysis needs hindsight). The same curves on one axis of training steps are in the appendix.
+</div>
+
+Descriptive/post hoc: while clean accuracy stays near 0, the Fourier concentration of $W_E$ and $W_U$ and the circuit's share of $W_L$ rise slowly through the whole plateau, along nearly the same path in all six runs once each plateau is scaled to the same width. $W_E$'s Fourier concentration crosses the method's threshold (0.192) between 0.26 and 0.52 of the way through the plateau and is 0.61-0.72 at the grok in every run.
+
+<details>
+<summary><b>Show the embedding organizing over training</b> (interactive; drag to rotate, play or scrub through training)</summary>
+<div class="l-page">
+<p style="margin-bottom:4px"><b>Figure 11. Token embeddings vs training step (3D, with suggested views)</b></p>
+  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/embedcloud.html' | relative_url }}" loading="lazy" frameborder="0" scrolling="auto" height="850px" width="100%"></iframe>
+</div>
+<div class="caption">
+  Each dot is one number's embedding (a row of $W_E$) on the three directions along which the final embeddings vary most (they hold 42% of the final variance); color = the number, 0 (teal) to 112 (orange). Each frame is rescaled to fill the box, because weight decay shrinks the embeddings. One run (weight decay 1, seed 3), post hoc, descriptive.
+</div>
+</details>
+
+
+## Hypothesis: Editing the embedding ends the plateau
+
+If the plateau is the time $W_E$ takes to acquire Fourier structure, then handing it that structure should end the plateau.
+
+### The edit and its controls
+
+<div style="max-width:620px;margin:0 auto">
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/key_edit.png" class="img-fluid" %}
+</div>
+<div class="caption">Which part of the model this section changes: $W_E$ only.</div>
+
+**The edit.** Each column of $W_E$ is a curve over the number line $a = 0, \dots, p-1$, and any such curve is a sum of waves: a constant plus $\cos(2\pi k a/p)$ and $\sin(2\pi k a/p)$ for $k = 1, \dots, (p-1)/2$. In a grokked model these curves are made almost entirely of the few key frequencies; during the plateau they are not. The edit keeps the constant and the cos/sin waves of $W_E$'s own $K$ strongest frequencies *at that checkpoint* ($K = 2$-$6$) and deletes everything else:
+
+$$
+W_E \;\to\; B B^\top W_E, \qquad B = \big[\, \mathbf{1},\ \cos(2\pi k a/p),\ \sin(2\pi k a/p) \text{ for the top } K \text{ frequencies} \,\big] \text{ (orthonormalized)}.
+$$
+
+Only the 113 number rows change (the "=" row and every other weight are untouched), and training continues. In the Fourier basis this is dropping rows: rewrite $W_E$ as frequency coefficients, zero all but the kept frequencies, and transform back. No neuron is selected or edited.
+
+**Controls**, at the same checkpoints: *wrong frequencies* (the same construction with other frequencies, 3 draws); a *random subspace* of the same dimension, rescaled to the edit's norm (3 draws); a full-rank *shrink* to the same norm; and the restart.
+
+**Results** (fresh seeds 3-5; median share of the restart's time saved):
+
+| Edit at | Own frequencies | Wrong frequencies | Random subspace |
+|---|---|---|---|
+| 0.25 | 97% | 96% | 58% |
+| 0.5 | 96% | 93% | 74% |
+| 0.8 | 90% | 87% | 79% |
+
+With its own frequencies the model groks in 130-610 steps, against 650-21,150 for the restart. Wrong frequencies also work in all 54 runs (170-960 steps); own frequencies are a median 1.55 times faster. The Fourier edit beats a full-rank shrink to the same norm in 6 of 6 runs, and rescaling the edited $W_E$ back to its original norm keeps the speedup, so this is not about smaller weights. A partial projection, $W_E \to (1-\alpha) W_E + \alpha B B^\top W_E$, needs nearly the whole edit: $\alpha = 0.25$ is 7.9-32 times slower than the full edit ($\alpha = 1$), $\alpha = 0.5$ 5.6-28 times and $\alpha = 0.75$ 3.3-16 times.
+
+My reading: it is the Fourier structure, not just any change to $W_E$, and the basis does most of the work; which frequencies matters much less.
+
+*Related: for rank cuts, a random subspace of the same rank speeds training as much as the cut ([Appendix: Does a cut speed up the training that follows?](#does-a-cut-speed-up-the-training-that-follows)).*
+
+<div class="l-page">
+<p style="margin-bottom:4px"><b>Figure 12. The W_E Fourier edit: what it keeps, and what happens next</b></p>
+  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/wefourier.html' | relative_url }}" frameborder="0" scrolling="auto" height="1100px" width="100%"></iframe>
+</div>
+<div class="caption">
+  The edit projects the 113 number rows of $W_E$ onto the constant plus their own top-$K$ Fourier frequencies; all other weights are unchanged. Toggle to see what the edit keeps; the spectrum is taken at the checkpoint where the edit is made.
+</div>
+
+### Time to grok after the edit
+
+Wherever in the plateau I edit, the time after is short and roughly the same: $T < 600$ at all three edit times in 5 of 6 runs, while the restart's $T$ is long and shrinks the later you start (6 of 6). And if I keep the trained, unedited $W_E$ at 0.5 of the grok and re-initialize everything else, the model groks 4.3-35 times sooner than training from scratch (steps after the re-initialization vs the from-scratch grok step, two different quantities).
+
+So, my analysis is that the delay seems to live mainly in $W_E$. That the plateau *is* the time to get $W_E$ there is a reading, not something shown directly.
+
+<p style="margin-bottom:4px"><b>Figure 13. Steps to grok after the edit vs when it was made</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/two_timescale.png" class="img-fluid" %}
+<div class="caption">
+  Steps from the edit to clean accuracy $\geq 0.95$ against when the edit was made (fraction of the base run's grok step; log $y$-axis). Orange: $W_E$ Fourier projection; blue: random projection of the same size and norm; grey: no edit (restart). Left: seeds 0-2, where the pattern was noticed; right: seeds 3-5, the fresh test.
+</div>
+
+After the edit the model first refits the training set and then generalizes a few hundred steps later (exploratory, post hoc). The edit drops training accuracy to a median 0.07; training accuracy is back above 0.95 after a median 80 steps (50-130), and clean accuracy reaches 0.95 after a median 230 (130-610), with training first in 18 of 18 runs (fresh seeds 3-5). It is a compressed re-run of the memorize-then-generalize sequence, with a plateau of a few hundred steps instead of tens of thousands.
+
+### Which frequencies the circuit ends with
+
+The edit sets the circuit's frequencies. After edits at 0.25 and 0.5, all of the finished circuit's key frequencies are inside the kept set; after an edit at 0.8, half are. Wrong-frequency runs edited at 0.25 grok on the frequencies they were given, with none of the original keys. Two selectors that tried to find the basis from training data alone did not find it.
+
+## Is the embedding's key part needed?
+
+<div style="max-width:620px;margin:0 auto">
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/key_holdzero.png" class="img-fluid" %}
+</div>
+<div class="caption">Which part of the model this section changes: the key part of $W_E$, every step.</div>
+
+Here the *key part* of $W_E$ is its component along the cos/sin of the frequencies the finished base run uses. That choice uses hindsight, so this section tests the mechanism, not the method. With $P$ the projector onto that part (or onto a random part of the same size),
+
+$$
+\text{hold: } W_E \leftarrow (I - P)\, W_E + P\, W_E^{(t_0)}, \qquad \text{zero: } W_E \leftarrow (I - P)\, W_E,
+$$
+
+applied after every training step. The figure below shows the result for every run.
+
+
+### Holding or zeroing it during training
+| Condition | Time vs the restart (median) |
+|---|---|
+| Key part held from 0.25 | 1-48% longer (+33%); 1 run never groks |
+| Random part held from 0.25 | 1-5% longer (+3%) |
+| Key part zeroed from 0.25 | 21% shorter to 35% longer (+4%), mixed |
+| Random part zeroed from 0.25 | **7-41% shorter (-28%), faster in 6/6** (not registered in advance) |
+| Key part zeroed from 0.8 | **59-221% longer (+111%), slower in 6/6** |
+
+<div class="caption">
+  Bold = the same direction in all 6 runs. With 6 runs, no single count here is statistically significant after correcting for the number of tests (see Limitations).
+</div>
+
+Zeroing the key part late slows every run, but every run still groks, on other frequencies: none of the zeroed keys are among their final keys. Before these runs I wrote down that if key-zeroed runs grok on other frequencies, then "these particular frequencies are not necessary; some Fourier circuit is." The first half is what the data show. They do not show that the model could not grok without any Fourier structure.
+
+<p style="margin-bottom:4px"><b>Figure 14. Steps to grok with the key part held or zeroed vs untouched</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/holdzero.png" class="img-fluid" %}
+<div class="caption">
+  Steps to clean accuracy $\geq 0.95$ for each base run (grey lines; 6 fresh runs). Left: start at 0.25 of the grok; right: start at 0.8. Dots: grey = no edit (restart), orange = key part, blue = random part (mean of 3 draws); blue triangles: individual random draws; red $\times$: never reached 0.95 within the budget.
+</div>
+
+### Removing it from the trained model
+
+Without any training, removing the key part from a grokked model destroys it, but so does removing random directions of the same norm; keeping the direction and only shrinking the norm mostly does not. <!-- DRAFT (Dec 15), Rhea's reading to confirm. --> In the trained model the key part holds 62-76% of $W_E$'s squared norm, so removing that much norm in any direction breaks it, while shrinking $W_E$ without changing its direction mostly does not. What the trained model needs is $W_E$'s direction (its Fourier shape), not its size. This fits the Fourier-structure reading, but this ablation alone cannot tell the key frequencies apart from other large directions.
+
+| Change to W_E in the trained model | Clean accuracy across the 6 base runs |
+|---|---|
+| Key part zeroed (removes 62-76% of W_E's squared norm) | 0.03 to 0.08 |
+| Random directions removing the same norm (3 draws) | 0.02 to 0.06 |
+| Top-2K SVD directions | 0.02 to 0.08 |
+| Shrunk to the same norm, direction kept | 0.98 to 1.00 in 4 runs; 0.51 and 0.19 in 2 |
+| Random part of the same dimension (removes 2-7%) | 0.87 to 1.00 |
+
+<div class="caption">
+  Last checkpoint of each fresh base run, no training. The top-2K SVD row is a LASER-style cut of $W_E$ ([Appendix: LASER rank cuts](#laser-rank-cuts)).
+</div>
+
+## A method without hindsight, and where it transfers
+
+The edits above pick when to edit and how many frequencies to keep by hand. The method determines both of these values from the model during training, not after. Calibrated once on seeds 0-2: edit either at a fixed multiple of the memorization step, or at the first checkpoint after memorization where $W_E$'s Fourier concentration passes a threshold; keep the smallest $K$ whose top frequencies hold at least 15.2% of $W_E$'s non-constant Fourier power.
+
+```
+Input: one training run, evaluated every 100 steps
+1. t_mem <- first step with training accuracy >= 0.99
+2. When to edit (either trigger):
+     time trigger:    step m * t_mem   (m = 17.9 at weight decay 1, 10.3 at weight decay 3)
+     Fourier trigger: first checkpoint after t_mem where W_E's top-5 Fourier share >= 0.192
+3. K <- smallest K whose top-K frequencies hold >= 15.2% of W_E's non-constant Fourier power
+4. W_E <- B B^T W_E, with B = [constant, cos and sin of the top-K frequencies]  (the 113 number rows only)
+5. Keep training
+```
+All four values (17.9, 10.3, 0.192, 15.2%) were fixed once on seeds 0-2 and never changed afterwards.
+
+Fixed on seeds 0-2 and applied unchanged, it passed on fresh seeds 3-5 (all four pre-registered comparisons), at $p = 97$ (3 of 3; 370-480 steps vs 10,510-15,170 with no edit), with 2 layers (6 of 6), at widths 256 and 512 (8 of 8 cells), and for composite moduli $n = 111$ and $115$ (12 of 12 cells). The random control in these settings is one shared draw; per-run draws were not run.
+
+Where it stops: at 20% training data only the method groks within the budget (3 of 3), but this missed its pre-registered pass mark; at 15% nothing groks, method included. For multiplication, the number-order basis fails and a discrete-log basis passes its bar in 4 of 6 runs <d-cite key="nguyen2026discrete"></d-cite>: promising, not fully tested or explored.
+
+My reading: you do not need hindsight to decide when to edit or how many frequencies to keep, at least within modular arithmetic. You do need to know the basis: here, the Fourier basis that comes from the task's symmetry ([The Fourier circuit](#the-fourier-circuit-the-model-solution)).
+
+<div class="l-page">
+<p style="margin-bottom:4px"><b>Figure 15. Steps to grok vs setting: method, random subspace, no edit</b></p>
+  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/transfer.html' | relative_url }}" frameborder="0" scrolling="auto" height="560px" width="100%"></iframe>
+</div>
+<div class="caption">
+  Each row is one run in a setting the method was not tuned on, with three marks: the method ($W_E$ Fourier edit at a pre-set trigger), a random subspace of the same size and norm, and no edit. Further left = groks sooner. The random control in these settings is one draw shared across runs.
+</div>
+
+## Important negative results: what the m-g plateau is not
+
+- **Sharpness.** The top Hessian eigenvalue does not explain the edit (0 of 6); it tracks the loss level. Across each run's checkpoints, the top eigenvalue and the training loss rise and fall together: the Spearman rank correlation is +0.852 to +0.960 in the 6 base runs and +0.964 to +1.000 in the 18 edited, random and restart runs (+1 = same order).
+- **A struggle between separate basins.** Between a base run's end and its edited run's end, the straight-line loss barrier follows how many key frequencies the two share (15 of 18 lines, a narrow pass) <d-cite key="frankle2020linear"></d-cite>. But a fitted quadratic Bezier curve <d-cite key="garipov2018loss"></d-cite> connects every pair with a barrier of at most 0.002, and clean accuracy stays at or above 0.993 along all 36 curves. Solutions built on different frequencies sit in one connected, generalizing region.
+- **Just needing $W_E$ or $W_U$ to move.** Freezing $W_E$ from 0.5 blocks the grok in 6 of 6 runs; freezing $W_U$ blocks it in 4 of 6; raising $W_E$'s learning rate tenfold helps little.
+- **The rest of the network holding a hidden circuit.** Re-initializing everything except the edited $W_E$ was more than twice as slow in only 3 of 6 runs (the pre-registered test failed), so, by the reading written before the run, a clean embedding alone makes the task fast to learn.
+
+<p style="margin-bottom:4px"><b>Figure 16. Training loss along the path from a base run to its edited continuation</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/bezier51.png" class="img-fluid" %}
+<div class="caption">
+  Training loss along the straight line (grey) and a fitted quadratic Bezier curve (orange) between a base run's end (0) and its edited continuation's end (1). Left: pairs sharing at most 2/3 of their key frequencies; right: more.
+</div>
+
+
+
+### Predictions that failed, and what they showed
+
+<!-- DRAFT (Dec 14), Rhea to edit. Pre-registered tests whose prediction failed (verdicts from notes/project_status.md). -->
+Every test below had its prediction and pass mark written down before it ran, and each one failed. Each still told us something.
+
+| Prediction | What came out |
+|---|---|
+| The best rank for a cut is $2K$ | <span style="color:#c0392b">✗ Higher than $2K$ in 12 of 12 runs; the extra directions are mostly diffuse</span> |
+| A rank cut does what cleanup does | <span style="color:#c0392b">✗ 0 of 12: cutting does not move the non-circuit share halfway to its end value</span> |
+| Attention cuts unlock generalization early | <span style="color:#c0392b">✗ No unlock in 12 of 12 runs, for each of $W_Q$, $W_K$, $W_V$, $W_O$</span> |
+| An SVD cut of $W_E$ beats a random or a Fourier projection | <span style="color:#c0392b">✗ 0 of 6 against each: during the plateau, the top singular directions are not the circuit</span> |
+| Neuron redundancy falls at the grok | <span style="color:#c0392b">✗ **It rises, in 12 of 12 runs** (figure below)</span> |
+| The Fourier basis can be found from training data | <span style="color:#c0392b">✗ Neither selector found it: the basis has to be supplied</span> |
+| A circuit is waiting downstream of the embedding | <span style="color:#d68910">~ 3 of 6, unresolved; but a fresh network given the trained $W_E$ groks 4.3-35 times sooner than from scratch (6 of 6, exploratory)</span> |
+| Freezing blocks grokking only for $W_E$ | <span style="color:#c0392b">✗ Freezing $W_U$ blocks it too (only 2 of 6 still grok)</span> |
+| Repeating the $W_E$ edit helps further | <span style="color:#c0392b">✗ 2 of 6; repeating the $W_U$ cut helps in 6 of 6</span> |
+| Flatness explains the edit | <span style="color:#c0392b">✗ 0 of 6: the top Hessian eigenvalue tracks the loss level</span> |
+| The method works at 20% and 15% training data | <span style="color:#d68910">~ Missed its pass mark at 20%, though only the method grokked (3 of 3); nothing grokked at 15%</span> |
+
+
+**Figures for the failed predictions** (click to open):
+
+<details>
+<summary><b>Best rank vs $2K$, and what the extra directions hold</b></summary>
+<p style="margin-bottom:4px"><b>Figure 17. Best cut rank vs 2K, and what the extra directions hold</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/summary_fig5_q2_rank.png" class="img-fluid" %}
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/svdirs54.png" class="img-fluid" %}
+<div class="caption">
+  Top: the rank picked on validation data against $2K$, per run (above $2K$ in 12 of 12). Bottom: Fourier content of each singular direction of $W_U$ and $W_L$; directions beyond $2K$ hold little key-frequency energy.
+</div>
+</details>
+
+<details>
+<summary><b>A rank cut vs cleanup</b></summary>
+<p style="margin-bottom:4px"><b>Figure 18. Non-circuit share: before a rank-2K cut, right after it, and at the end of training</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/checkin_rule15.png" class="img-fluid" %}
+<div class="caption">
+  Rest share per base run at 0.8 of the grok: uncut, right after the rank-$2K$ cut, and at the end of training. The cut reaches the halfway mark in 0 of 12 runs.
+</div>
+</details>
+
+<details>
+<summary><b>Top singular directions vs the circuit, over training</b></summary>
+<p style="margin-bottom:4px"><b>Figure 19. Overlap of the top singular directions with the circuit vs training step</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/laser_timing.png" class="img-fluid" %}
+<div class="caption">
+  Overlap of the top singular subspace of $W_E$ and $W_U$ with the circuit's subspace vs training time; during the plateau the top singular directions are not the circuit.
+</div>
+</details>
+
+<details>
+<summary><b>Sharpness vs the edit</b></summary>
+<p style="margin-bottom:4px"><b>Figure 20. Sharpness (top Hessian eigenvalue) vs training step</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/sharpness.png" class="img-fluid" %}
+<div class="caption">
+  Top Hessian eigenvalue after the edit and along training; it tracks the loss level, not the speedup.
+</div>
+</details>
+
+Neuron redundancy is in the pop-up above. The other failed predictions (attention cuts, finding the basis from data, a circuit waiting downstream, freezing, repeated edits, 20% and 15% data) have tables in the notes but no figure.
+
+<details>
+<summary><b>Show neuron redundancy over training</b> (the prediction that it falls at the grok failed)</summary>
+<p style="margin-bottom:4px"><b>Figure 21. Neuron redundancy vs training step, relative to the grok</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/barlow_r.png" class="img-fluid" %}
+<div class="caption">
+  Neuron redundancy R (mean squared correlation between MLP neurons over all inputs) vs training step / clean grok step, for the 6 explore and 6 held-out base runs. It jumps up at the grok in all 12.
+</div>
+</details>
+
+## Discussion
+
+<!-- DRAFT (Dec 15): Rhea's notes and questions from the edit pass, with the literature each touches. The readings are Rhea's to make. -->
+- **Search, or slow growth?** One reading is that the m-g plateau is a search over structures until the model lands on Fourier <d-cite key="jeong2026subspace"></d-cite>. The plateau-story curves show $W_E$'s Fourier concentration rising slowly and steadily rather than jumping between structures, so "slow growth toward Fourier" fits the curves at least as well; telling the two apart needs an experiment.
+- **Progress measures beyond accuracy.** Clean accuracy stays near 0 for most of the plateau while $W_E$'s Fourier concentration and the circuit share climb. Nanda et al.'s restricted and excluded losses "improve continuously prior to when grokking occurs" <d-cite key="nanda2023progress"></d-cite>, and Barak et al. find SGD making "continual progress that is invisible to loss and error metrics" <d-cite key="barak2022hidden"></d-cite>. A rule-specific accuracy, one that scores how well the model follows the rule rather than whether it gets each answer right, could be such a measure.
+- **What knowing the structure means.** Here it means knowing the task's symmetry group, which fixes the basis. Whether models in general converge on shared representations of a task is the Platonic representation hypothesis <d-cite key="huh2024platonic"></d-cite>; the transfer of factual recall between language models by a single rotation is one piece of evidence for it <d-cite key="cheng2026platoskey"></d-cite>.
+- **Several generalizing solutions.** Wrong frequencies work almost as well as the model's own, and runs whose key frequencies were zeroed grok on others, so the task has many generalizing solutions, connected by low-loss paths.
+
+## Which parts of the transformer drive the delay
+
+<!-- DRAFT (Dec 14), Rhea to edit. Non-exhaustive: only the components and measures tested here, in modular arithmetic. -->
+**Tested by intervening** (causal, within this setup):
+
+- **Embedding $W_E$.** Editing it alone ends the plateau. Freezing it from 0.5 of the grok blocks the grok (6 of 6). A fresh network given the trained, unedited $W_E$ groks 4.3-35 times sooner than training from scratch (6 of 6, exploratory): halfway through the plateau, the embedding already carries most of the progress.
+- **Unembedding $W_U$.** Freezing it from 0.5 of the grok blocks the grok in 4 of 6 runs.
+- **Output map $W_L = W_U W_{\text{out}}$.** Weight decay on only $W_U$ and $W_{\text{out}}$ leaves $W_L$ high-rank, and those runs never grok within 40,000 steps.
+
+**Seen only by observation:** the Fourier concentration of $W_E$ and of $W_U$ changes fastest right at the grok (6 of 6 each), and the effective rank of $W_L$ in 4 of 6 ([Where is the delay?](#where-is-the-delay)).
+
+**No signal found** (absence of evidence, not proof): rank cuts of attention or $W_{\text{in}}$ never raise accuracy early; weight size, the weight-decay term, the gradient norm and the biases do not line up with the grok (0 of 6).
+
+**Open:** whether the rest of the network holds a circuit that the embedding was holding back. With the edited $W_E$ and everything else re-initialized, 3 of 6 runs grok about as fast as without re-initializing, and 3 are much slower or stall. And these results say where the *delay* lives, not where the answer is computed: the MLP still does the computation.
+
+<details>
+<summary><b>Show two MLP neurons becoming periodic</b> (interactive; drag to rotate, play or scrub through training)</summary>
+<div class="l-page">
+<p style="margin-bottom:4px"><b>Figure 22. Two MLP neurons' output over every input vs training step</b></p>
+  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/neurons3d.html' | relative_url }}" loading="lazy" frameborder="0" scrolling="auto" height="850px" width="100%"></iframe>
+</div>
+<div class="caption">
+  Each surface is one MLP neuron's output for every problem $a + b$ ($a$ along one side, $b$ along the other), over training. Neurons chosen at the last checkpoint by rules fixed before computing: largest outgoing-weight norm, and largest mean activation. Each frame is rescaled to its own maximum. One run (weight decay 1, seed 3), post hoc, descriptive.
+</div>
+</details>
+
+## Related work
+
+<!-- DRAFT (Dec 14), from notes/novelty_check_dec14.md; spot-check the quote against the PDF. -->Liu et al. <d-cite key="liu2022towards"></d-cite> argue that "generalization originates from structured representations" of the input embeddings, which form only in a "Goldilocks zone" of hyperparameters; the edit here acts on that embedding directly. Omnigrok <d-cite key="liu2023omnigrok"></d-cite> ties grokking to weight norm; our norm controls (shrink, rescale) separate the edit's effect from norm. Hampton et al. <d-cite key="hampton2026dissecting"></d-cite> put Fourier structure in at initialization; here the edit is made mid-training, and total time from step 0 was not compared. Jeong, Kim and Hwang <d-cite key="jeong2026subspace"></d-cite> compute the target subspace before training from the group's multiplication table, a known answer. Training inside it cuts the median grok time on $S_5$ (all 120 orderings of 5 objects; [see the box above](#the-fourier-circuit-the-model-solution)) from 64,050 to 150 steps, a random subspace of the same size never fits the training set, and rotating toward the target partway through still helps (2.2 times faster at step 5,000, 1.4 times at step 30,000). The edit here needs no known answer: it uses the model's own top frequencies, mid-plateau. Howe <d-cite key="howe2026structure"></d-cite> finds that wrong structure gives no speedup in their setting; here wrong *frequencies* do. Mehendale and Chopra <d-cite key="mehendale2026subspace"></d-cite> find that starting at low rank does not speed grokking and that capping the embedding's rank stops 15 of 20 runs; they call rank compression "a signature of grokking rather than its cause." Minegishi et al. <d-cite key="minegishi2023bridging"></d-cite> find that grokked tickets reduce delayed generalization "not due solely to reduced weight norms"; our shrink control never beats the restart (0 of 6). Millière and Buckner <d-cite key="milliere2026interventionist"></d-cite> argue that probing alone cannot show causal use and that interventions are needed to reveal causal structure; the edit, hold/zero and the trained-model ablations are interventions, while the open search and the path views are correlational.
+
+<!-- DRAFT (Dec 14), Rhea to edit: the parallel is a reading, not a result. -->
+Cheng et al. <d-cite key="cheng2026platoskey"></d-cite> move factual-recall hidden states from one LLM to another with a single rotation fit in closed form, and keeping only the top 256 principal components per model retains a median 74% of the accuracy. In a much smaller setting, the edit here points the same way: what it needs is the right kind of subspace (a few Fourier frequencies of $W_E$), not the model's exact directions, since wrong frequencies work almost as well as its own.
+
+<!-- DRAFT (Dec 14), Rhea to edit: novelty framing from notes/novelty_check_dec14.md. "To our knowledge" because the newest arXiv listings (Nov 27-Dec 14) could not be searched day by day. -->
+**What is new here, to our knowledge.** Earlier Fourier-subspace interventions fix an oracle subspace or randomize frequencies at initialization <d-cite key="jeong2026subspace,hampton2026dissecting"></d-cite>, or impose structure through an auxiliary loss <d-cite key="howe2026structure"></d-cite>; here the embedding is projected mid-plateau onto the model's own frequencies, with wrong-frequency and random-subspace controls. Earlier SVD truncations of grokking models cut trained weights for evaluation only <d-cite key="xu2026holographic,mehendale2026subspace"></d-cite>; here the cut is made during the plateau and training continues, and the top singular directions do worse than a norm-matched random projection. Earlier work removes weight decay everywhere <d-cite key="nanda2023progress"></d-cite> or applies a spectral penalty inside transformer blocks only <d-cite key="li2026lowrank"></d-cite>; here decay on only the output side, or on everything but the output side, prevents grokking.
+
+**What others have seen in aggregate.** Weight decay is known to set distinct grokking regimes and timescales <d-cite key="verma2026regimes,xu2026multitask"></d-cite>; the per-matrix contrast here (a transition confined to Fourier structure at weight decay 0.3, network-wide at 3) adds where the change happens. Downstream weights leading and the embedding refining later has been reported for MLPs with a different measure <d-cite key="alquboj2025mechanistic"></d-cite>. Similarity between attention heads has been tracked as a grokking diagnostic <d-cite key="verma2026regimes"></d-cite>; we found no paper that measures correlation between MLP neurons over training, which rises at the grok here.
+
+<!-- SOURCE CHECK, Dec 14 (pages fetched; details in notes/novelty_check_dec14.md, "Source check" section):
+  CONFIRMED
+  - Liu et al.: both quotes are verbatim in the abstract ("We find that generalization originates from structured representations ..."; "representation learning to occur only in a "Goldilocks zone""). Fig. 1 caption: "generalization coincides with the emergence of structure in the embeddings."
+  - Verma 2605.20441: title and sole author confirmed (submitted May 19 2026). Attention-head diagnostics only; no per-matrix analysis by weight decay. NOTE its weight decays are 0.003-0.07 (plus 0.1-2.0 and 10), a different range from 0.3 and 3 here. The "heads get more similar at the grok" direction was only seen on a secondary page, so the sentence above just says it tracks head similarity.
+  - Xu 2602.18523: title and sole author confirmed (PDF dated Feb 19 2026). Says weight decay reveals "distinct dynamical regimes"; lambda >= 0.5 fast, <= 0.3 slow. No per-matrix breakdown by weight decay. SVD truncation is of the final weight CHANGE only; no truncate-then-train.
+  - Li 2606.04405: title and sole author confirmed; page says "Preliminary Draft". Regularizer "applied only to attention and MLP weight matrices within transformer blocks"; no layer-subset ablation.
+  - Verma and Xu were read verbatim for about the first 40k characters; later sections came from a tool summary.
+  CHANGED
+  - Sivasankar 2606.12966: the current version is v3, with the title already in the .bib. v3 "withdraws the causal and predictive claims of v1" and says synchronisation is only weakly related to grokking time. The "neurons converge on a shared frequency 1,722 steps before the grok" result is from v2. So it was REMOVED from the sentence above. Do not cite v2's numbers.
+  STILL OPEN
+  - Nanda et al. App. D.1 is internally inconsistent: the text says "larger amounts of weight decay lead to faster grokking", but its numbers read 3k epochs at 0.3, 5-10k at 1.0, 20k at 3.0. Our runs agree with the TEXT (weight decay 3 groks at 3,805-9,596 steps, 0.3 at 62,455-71,192), as does Xu. Do not quote Nanda's per-weight-decay numbers; look at their Figure 27 if needed.
+  - Neuron correlation rising at the grok (12 of 12): consider a shuffled-neuron baseline before leaning on it.
+  - "Re-fits, then generalizes": no direct precedent, modest; give the lag next to the plateau length.
+-->
+
+## Limitations and scope
+
+- One task family (modular arithmetic), 1-2 layers, widths 128-512, weight decay 1 and 3 for the edits. A test on Pythia-160m hit a floor and says nothing yet about language models.
+- The basis has to be supplied: selectors that tried to find it from data failed.
+- Many tests reuse the same 6 base runs, and "at least 4 of 6" passes 34% of the time by chance under a coin-flip null, so general claims rest on the fresh-seed tests. 3 of 41 cited counts survive a Holm-corrected sign test.
+- Runs are not bit-reproducible: replays moved $T$ by 0, 50, 20 and 210 steps, and from-scratch grok steps move by up to about 27% between batches, so every comparison is within a batch.
+- The random control in the transfer settings is one shared draw. The path views are one run and post hoc. "Key frequencies" use hindsight wherever they appear ([Appendix: Early signals that need no hindsight](#early-signals-that-need-no-hindsight)).
+
+## Future work and open questions
+
+- Which other tasks does a Fourier-like structure speed up? Subtraction, division (discrete-log basis), $a^2 + b^2$, non-commutative groups ($S_5$, where the right basis is group representations), sparse parity (Walsh-Hadamard). Each is a test of a guess about a problem's structure.
+- Does a mid-training edit save total time compared with Fourier structure at initialization <d-cite key="hampton2026dissecting"></d-cite>?
+- Can structure stand in for data? At 20% data only the edited runs grokked.
+- A basis-free selector, and a language model that can do the task.
+- Division mod $p$ (discrete-log basis, as for multiplication); $a^2 + ab + b^2 \bmod p$, where it is not obvious which basis wins; sparse parity, whose basis is Walsh-Hadamard (Fourier over bits). Each is a test of a guess about a problem's structure (from the talk).
+- Could the edit be turned into discovery: finding an unknown task's structure or algorithm, not supplying a known one? And why train a model on a rule we already know? (from the talk)
+- How many frequencies to keep: sweep $K$ for the addition edit at a fixed edit time. $K$ here always came from the method's rule (2-6); one exploratory check on multiplication found forcing a different $K$ can change $T$ a lot (8,710 to 380 steps in one run, 430 to 1,160 in another).
+
+
+### Why it might matter: compute, data, and what we give models
+
+<!-- DRAFT (Dec 14), Rhea to edit. Ideas, not results; everything here is shown only in modular arithmetic. -->
+In this toy setting, knowing the shape of the solution removes most of the wait between memorizing and generalizing. Whether known structure can cut training cost in larger models is open: it needs the structure to be known, and a test on Pythia-160m was inconclusive. Ideas to test:
+
+- **Start from the structure.** Initialize or edit embeddings with structure we already know (periodic numbers, group representations, Walsh-Hadamard for parity) instead of having the model discover it, and compare total compute from step 0 with Fourier initialization <d-cite key="hampton2026dissecting"></d-cite>.
+- **Edit on a schedule.** Use a cheap signal, such as $W_E$'s Fourier concentration, to decide when to edit during training, as the method does here.
+- **Structure in place of data.** At 20% training data only the edited runs grokked (3 of 3, short of the pre-registered pass mark), and at 15% none did. How much data can known structure replace?
+- **Reuse embeddings.** Carry a structured $W_E$ from one model or task to another. Re-initializing everything except the edited $W_E$ is a first, seed-dependent test.
+- **Find the structure instead of supplying it.** Basis-free selectors failed here; another route is to read structure out of pretrained models' number embeddings.
+- **Watch a few matrices.** The search for where the delay lives pointed at $W_E$ and $W_U$; if that holds more widely, monitoring a few matrices may be enough to know when a model is close to generalizing.
+- **Measure it.** Report compute to generalize (steps and FLOPs from step 0) for edit, initialization and no edit, and test in a language model that does the task above the floor.
+
+
+<!-- FUTURE WORK NOTES (Dec 7; Rhea's list, pasted as she gave it; working notes, not post text).
+Before publishing: the review version is anonymous, so the Honors ML project can be mentioned only without
+identifying it, or left out until camera-ready; any mention needs the disclosure line used in both READMEs.
+Candidate citations (verified Dec 7): hoogland2024stagewise (developmental interpretability, LLC stages),
+hu2025unlearning (relearning brings back unlearned knowledge).
+
+* Timing an intervention to test a stage. Dev interp mostly detects stages by observation. Your SDL edits at 0.25, 0.5 and 0.8 of the plateau ask whether the time of an intervention changes its effect. Your data: T after the edit stays at 130–610 steps whenever you edit, while the restart's T shrinks steadily (rule 32's secondary result, 6 of 6). Whether that means the plateau isn't a series of required stages for this mechanism is your interpretation.
+* Validating a signal by intervening. Honors has a signal (the defect leads in transformers). SDL has interventions. The dev-interp move is: does an intervention that ends the plateau also move the signal right away? That would test whether the signal tracks the mechanism or just correlates with time. It's a future-work idea, not something to run now.
+* Structure coming back. SDL rule 47b (about half the frequencies return after the 0.8 edit) and the Honors un-grokking runs both show that removed structure can return. That's a dev-interp point about how stable stages are, and it links to the unlearning literature from before.
+* Signals that need no hindsight. SDL has a section on early signals that don't need hindsight, and the Honors defect is computed online from outputs only. Detecting a stage without hindsight is an open problem dev interp cares about.
+-->
+
+## Conclusion
+We have learned something about what the m-g plateau is and how to shorten it. We have also learned what it is not: rank changing. 
+
+Rank cuts do not do grokking's cleanup ([Appendix](#laser-rank-cuts)), and the speedup they give training is generic: a random subspace of the same rank gives it too. The delay lives mainly in the embedding. Its Fourier structure changes fastest right at the grok, and cutting $W_E$ down to its own strongest Fourier frequencies mid-plateau saves 90-97% of the restart's time; wrong frequencies save 87-96%, a random subspace 58-79%. Zeroing the key frequencies late slows grokking, but the network builds others. 
+
+So if you want to cut something to get to generalization sooner, do not cut the output matrices' rank; cut the embedding down to its strongest few frequencies. That method needs no hindsight and transfers to new seeds, a different prime, two layers and wider models. The catch is that you need to know the right basis, and this is shown only in small modular-arithmetic transformers. You need to know what shape the answer takes, not where in the network it is computed.
+
+<!-- DRAFT (Dec 15), Rhea to edit. --> For other models, the same method would need a measure of the task's structure that can be tracked during training, and a projection onto it; that is untested beyond modular arithmetic. For interpretability, the lesson is that a known circuit can be used as a handle to intervene on training, not only to explain a finished model.
+
+## AI-use statement
+
+I made every experimental decision, rule, prediction and pass mark, and wrote the prose, findings, and analysis. An AI assistant (Claude) wrote and ran code, set up runs, checked numbers against saved outputs, drafted rules and code that I then approved, and aided me with figure layouts. I also prompted Claude for literature reviews and deep research searches; I reviewed and approved each step. No number or figure appears without a saved script that produced it, which is included in the GitHub repository; the work was also checked by an independent review pass (a separate Claude agent with no chat history and a read-only copy of the notes and code, Nov 27; every correction it found was re-checked and logged).
+
+## Acknowledgments
+
+Thank you to Dr. Pratyusha Sharma and Jiahan Li.
+Visualization ideas were inspired by Welch Labs, whose video explains the circuit found by Nanda et al. <d-cite key="welchlabs2025complex"></d-cite>, and by 3Blue1Brown, and the figure layouts (a numbered stepper, one dot per run with medians and control baselines) by the Hazy Research post "Plato's Key" <d-cite key="cheng2026platoskey"></d-cite>.
+
+
+## Appendix
+
+### LASER rank cuts
+
+<div style="max-width:620px;margin:0 auto">
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/key_cut.png" class="img-fluid" %}
+</div>
+<div class="caption">Which part of the model this section changes: $W_U$, $W_{\text{out}}$ or $W_L$, cut to rank $k$.</div>
+
+*Related in the main text: [Low rank and what a network needs](#low-rank-and-what-a-network-needs), [The edit and its controls](#the-edit-and-its-controls), [Removing it from the trained model](#removing-it-from-the-trained-model).*
+
+This is where the project started. LASER <d-cite key="sharma2024truth"></d-cite> replaces one weight matrix with its top-$k$ singular directions after training, with no retraining:
+
+$$
+W^{(k)} = \sum_{i=1}^{k} s_i \, u_i v_i^\top .
+$$
+
+Weight decay on the two factors of $W_L = W_U W_{\text{out}}$ acts like a nuclear-norm penalty on their product <d-cite key="srebro2004maximum"></d-cite>, so cleanup might be a gradual rank reduction, and a LASER cut the one-shot version. The circuit predicts rank $2K$ (a cos and a sin direction per key frequency, $2K = 6$-$8$). I cut $W_U$, $W_{\text{out}}$ and $W_L$ at every checkpoint of 12 base runs.
+
+#### Does a cut unlock generalization early?
+
+No. Through the plateau, cut and uncut models are both near zero on clean pairs. Validation-selected cuts of $W_U$ and $W_{\text{out}}$ add at least 5 points of clean accuracy before the grok in 12 of 12 runs, but only late (0.04-0.42 of the grok step before it), and no cut reaches 0.95 more than one checkpoint early. Attention cuts never do. The rank picked on validation data is never below $2K$ and is above it in 12 of 12 runs; directions beyond $2K$ carry almost no key-frequency energy and are mostly diffuse.
+
+<div class="l-page">
+<p style="margin-bottom:4px"><b>Figure 23. Accuracy after a rank-k cut vs training step</b></p>
+  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/rankcut.html' | relative_url }}" frameborder="0" scrolling="auto" height="620px" width="100%"></iframe>
+</div>
+<div class="caption">
+  Each cell replaces one weight matrix by its best rank-$k$ approximation (SVD) at that checkpoint, with no retraining, and scores the model. Left slider: checkpoint; right slider: $k$; $k^*$ marks $2K$.
+</div>
+
+#### What does a cut remove?
+
+<div style="max-width:620px;margin:0 auto">
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/key_cut_measure.png" class="img-fluid" %}
+</div>
+<div class="caption">Which part of the model this section changes and measures.</div>
+
+The MLP's logits split exactly into a circuit part and the rest, $L = L_{\text{key}} + L_{\text{rest}}$, and the rest share is
+
+$$
+s = \frac{\lVert L_{\text{rest}} \rVert^2}{\lVert L_{\text{key}} \rVert^2 + \lVert L_{\text{rest}} \rVert^2}.
+$$
+
+Cutting to rank $2K$ at 0.8 of the grok moves $s$ halfway to its end-of-training value in 0 of 12 runs, and in some runs raises it. On its own, the cut does not do the cleanup. At 0.5 of the grok the rank-$2K$ cut also drops *training* accuracy from 1.000 to a median 0.12 ($W_U$), 0.25 ($W_{\text{out}}$) and 0.30 ($W_L$).
+
+<p style="margin-bottom:4px"><b>Figure 24. Non-circuit share: before a rank-2K cut, right after it, and at the end of training</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/checkin_rule15.png" class="img-fluid" %}
+<div class="caption">
+  Rest share per base run at 0.8 of the grok step: uncut (black circle), right after the rank-$2K$ cut (green square), end of training (black triangle); grey dash = halfway mark. The cut reaches the halfway mark in 0 of 12 runs.
+</div>
+
+#### Does a cut speed up the training that follows?
+
+<div style="max-width:620px;margin:0 auto">
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/key_cut_train.png" class="img-fluid" %}
+</div>
+<div class="caption">Which part of the model this section changes before training continues.</div>
+
+Yes, but not because of LASER's directions. Training from a cut checkpoint groks sooner than the restart in 33 of 36 runs, saving a median 18-53% of the restart's time. A random subspace of the same rank does as well; shrinking the weights to the same norm never beats the restart (0 of 6); and a cut rescaled back to the original norm keeps its speedup. The speedup comes from restricting the matrix to a small subspace, not from which subspace.
+
+<p style="margin-bottom:4px"><b>Figure 25. Share of runs not yet grokked vs steps since the cut</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/cut_train_km.png" class="img-fluid" %}
+<div class="caption">
+  Share of base runs not yet grokked vs time since the cut, for cut-then-train runs and the uncut restart; a curve further left groks sooner. Grokked = first evaluation with clean test accuracy $\geq 0.95$.
+</div>
+
+<p style="margin-bottom:4px"><b>Figure 26. Steps saved by a cut before training, by start point and matrix</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/checkin_rule16.png" class="img-fluid" %}
+<div class="caption">
+  Steps saved by a rank cut before continued training, by start point and what was cut (below 0 = sooner than the restart; purple = weight decay 1, coral = weight decay 3; bar = median; counts on top = runs below 0). Not shown: a random subspace of the same rank gives the same speedup.
+</div>
+
+Two more findings that do not fit the cleanup-as-pruning picture: neuron activations get *more* correlated at the grok, not less (12 of 12, against my prediction), and putting weight decay only on $W_U$ and $W_{\text{out}}$ shrinks $W_L$ but leaves it high-rank, and those runs never grok within 40,000 steps.
+
+### Early signals that need no hindsight
+
+*Related in the main text: [Where is the delay?](#where-is-the-delay), [A method without hindsight, and where it transfers](#a-method-without-hindsight-and-where-it-transfers).*
+
+Two signals that need no labels or hindsight move before the grok. The effective rank of $W_L$ <d-cite key="roy2007effective"></d-cite> falls through the plateau and drops at the grok (figure below). The circuit part of $W_L$ overtaking the rest ($\lVert C \rVert_F > \lVert M \rVert_F$) leads the grok by 141-1,645 steps in 9 of 10 runs, but never in one weight-decay-3 run; this is weaker than an earlier version of this analysis reported. A simple no-hindsight onset rule (a 10% change from the memorization value) fired at 0.02-0.15 of the grok for almost every measure, too early to be useful.
+
+$$
+\operatorname{erank}(W) = \exp\Big(-\sum_i p_i \log p_i\Big), \qquad p_i = \frac{s_i}{\sum_j s_j}
+$$
+
+<p style="margin-bottom:4px"><b>Figure 27. Six measures vs training step, aligned to the grok</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/aligned_average.png" class="img-fluid" %}
+<div class="caption">
+  Six measures for all 12 base runs aligned to the grok step (thin lines = runs, thick = median, band = middle half; dashed = grok). Each run is stretched to its own grok step, and the runs grok at steps that differ by more than ten times across weight decay, so the same $x$ is not the same amount of training.
+</div>
+
+<p style="margin-bottom:4px"><b>Figure 28. Spike times of the other 31 measures vs training step</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/open_search_gels_rest.png" class="img-fluid" %}
+<div class="caption">
+  The other 31 open-search measures on the held-out runs (all exploratory), same axis and colors as the main-text figure. Each has its largest spike away from the grok in at least 4 of 6 runs; most spike soon after memorization.
+</div>
+
+<p style="margin-bottom:4px"><b>Figure 29. Key measures vs training step (log scale), not stretched</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/plateau_story_steps.png" class="img-fluid" %}
+<div class="caption">
+  The plateau-story curves on one axis of training steps (log scale) for all six runs; dashed = each run's grok, in its color.
+</div>
+
+<p style="margin-bottom:4px"><b>Figure 30. Key measures vs training step divided by grok step</b></p>
+{% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/plateau_story_aligned.png" class="img-fluid" %}
+<div class="caption">
+  The same curves with every grok lined up at 1: x = training step / that run's grok step, on a log axis, which shifts each curve without stretching it. Dotted lines mark each run's memorization (0.007-0.092 of its grok).
+</div>
+
+### Rules and decision log
+
+*Related in the main text: [Setup](#setup), [Limitations](#limitations-and-scope).*
+
+Every test, its prediction and its pass mark were written in a dated log before each run, and every verdict was recorded against them.
