@@ -48,7 +48,7 @@ k* marks 2K, twice the number of key frequencies.</p></div>
 
 const NS='http://www.w3.org/2000/svg';
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m;const o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m;const o=[];for(let i=Math.ceil(lo/st);i*st<=hi+1e-9;i++)o.push(+(i*st).toPrecision(12)||0);return o}
 function fmt(v){const a=Math.abs(v);if(a>0&&a<0.01)return v.toExponential(0);return a>=1e4?(v/1e3).toFixed(0)+'k':a>=1e3?(v/1e3).toFixed(1).replace(/\.0$/,'')+'k':+v.toPrecision(3)+''}
 function lineChart(box,o){
   box.innerHTML='';const W=box.clientWidth||600,H=o.height||260,m={l:52,r:12,t:26,b:40};
