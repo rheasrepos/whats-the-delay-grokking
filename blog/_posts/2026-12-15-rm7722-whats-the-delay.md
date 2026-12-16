@@ -5,12 +5,18 @@ description: "Grokking models memorize fast and generalize late. In modular arit
 date: 2026-12-15
 future: true
 htmlwidgets: true
+tags: deep-learning grokking mechanistic-interpretability
+categories: final-project
+
+mermaid:
+  enabled: true
+  zoomable: true
 
 authors:
   - name: Rhea Madhogarhia
     url: "https://rheamad.vercel.app"
     affiliations:
-      name: New York University
+      name: NYU CSCI-GA.3033-134 (rm7722)
 
 # must be the exact same name as the post
 bibliography: 2026-12-15-rm7722-whats-the-delay.bib
