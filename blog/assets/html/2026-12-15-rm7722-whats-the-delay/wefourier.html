@@ -53,7 +53,7 @@ Dashed gray line: the unedited checkpoint's own loss, i.e. the value just before
 
 const NS='http://www.w3.org/2000/svg';
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m;const o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f<1.5?1:f<3?2:f<7?5:10)*m;const o=[];for(let i=Math.ceil(lo/st);i*st<=hi+1e-9;i++)o.push(+(i*st).toPrecision(12)||0);return o}
 function fmt(v){const a=Math.abs(v);if(a>0&&a<0.01)return v.toExponential(0);return a>=1e4?(v/1e3).toFixed(0)+'k':a>=1e3?(v/1e3).toFixed(1).replace(/\.0$/,'')+'k':+v.toPrecision(3)+''}
 function lineChart(box,o){
   box.innerHTML='';const W=box.clientWidth||600,H=o.height||260,m={l:52,r:12,t:26,b:40};
@@ -84,12 +84,12 @@ function buttons(box,opts,cur,cb){box.querySelectorAll('.btn').forEach(b=>b.remo
 
 
 const bs=[...new Set(Object.values(DATA.cells).map(c=>c.base))];const sel=document.getElementById('base');
-bs.forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b;sel.appendChild(o)});
+bs.forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=b.replace(/^zp113_f03_(tf|wd3)_s(\d)$/,(m,w,s)=>'weight decay '+(w=='tf'?1:3)+', seed '+s);sel.appendChild(o)});
 let base=bs[0],start='0.25',view='full',xlog=true,anim=1,raf=null,ym='y';
 const YM={y:['Clean test accuracy','clean test accuracy'],tr:['Training loss','training loss (nats, log scale)'],te:['Test loss (all test pairs)','test loss, all test pairs (nats, log scale)']};
 buttons(document.getElementById('ym'),[['y','clean test accuracy'],['tr','training loss'],['te','test loss (all test pairs)']],ym,v=>{ym=v;draw()});
 sel.onchange=()=>{base=sel.value;draw()};
-buttons(document.getElementById('start'),[['0.25','0.25 of plateau'],['0.5','0.5'],['0.8','0.8']],start,v=>{start=v;draw()});
+buttons(document.getElementById('start'),[['0.25','0.25 of grok step'],['0.5','0.5'],['0.8','0.8']],start,v=>{start=v;draw()});
 buttons(document.getElementById('view'),[['full','full'],['edit','after the edit']],view,v=>{view=v;go()});
 buttons(document.getElementById('xs'),[[true,'log'],[false,'linear']],xlog,v=>{xlog=v;draw()});
 legend(document.getElementById('leg'),[{color:'#e8711c',label:'edit (own top-K)'},{color:'#1fa89f',label:'other frequencies',dash:1},{color:'#1f6fb2',label:'random subspace',dash:1},{color:'#333',label:'no edit (restart)'}]);

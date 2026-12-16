@@ -111,8 +111,7 @@ test accuracy jumps is generalization. Recreating Nanda’s experiments
 is AdamW, as in theirs), in my runs, memorizing takes about 3% of the
 time it takes to grok (generalize). The <span
 style="color:#d6336c">plateau</span> (the time between memorization and
-generalization) is still only partly understood, and it seems to be most
-of training (it was the vacation of that one OpenAI researcher).</p>
+generalization) is still only partly understood, and in my runs it is about 97% of the time to grok (it was the vacation of that one OpenAI researcher).</p>
 <h3 id="the-question">The question</h3>
 <p><b>So I wondered if I could take a mechanistic interpretability
 approach to understanding what the model does as accuracy <span
@@ -125,9 +124,7 @@ generalization sooner?</p>
 <p>I find in this project that understanding a pretty general basis of
 the problem structure<b>, that modular addition can be solved with a
 Fourier solution, is enough to shorten training time on modular
-addition.</b> This has been untested at scales larger than a two-layer
-transformer, and preliminary research on small language models like
-Pythia does not have conclusive results yet.</p>
+addition.</b> This has not been shown beyond two-layer transformers. A first test on Pythia-160m hit an accuracy floor (below 4% with or without the edit), so it says nothing yet either way (<a href="#limitations-and-scope">Limitations and scope</a>).</p>
 <p>I chose to scope this experiment at a toy transformer because Nanda
 et al. [<a href="#ref-nanda2023progress">3</a>] found the exact
 algorithm this model ends up using, so the task comes <b>with a known
@@ -242,9 +239,7 @@ transfers unchanged to new seeds,
 </tbody>
 </table>
 <div class="caption">
-Green ✓: the effect asked about is there (the <span
-style="color:#e8711c">edit</span> or method works); red ✗: it is not;
-yellow ~: mixed.
+Green ✓: the effect asked about is there (the <span style="color:#e8711c">edit</span> or method works); red ✗: it is not; yellow ~: mixed. Most counts come from 6 runs. Of the 41 counts cited in the post, 3 survive a Holm correction for multiple tests, two of them in the last row (<a href="#limitations-and-scope">Limitations and scope</a>).
 </div>
 <p style="margin-bottom:4px">
 <b>Figure 2.<span id="fig-2"></span> Steps to grok after the edit vs
@@ -376,7 +371,7 @@ Post hoc, descriptive.&lt;/p&gt;&lt;/div&gt;
 
 const NS=&#x27;http://www.w3.org/2000/svg&#x27;;
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let v=Math.ceil(lo/st)*st;v&lt;=hi+1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let i=Math.ceil(lo/st);i*st&lt;=hi+1e-9;i++)o.push(+(i*st).toPrecision(12)||0);return o}
 function fmt(v){const a=Math.abs(v);if(a&gt;0&amp;&amp;a&lt;0.01)return v.toExponential(0);return a&gt;=1e4?(v/1e3).toFixed(0)+&#x27;k&#x27;:a&gt;=1e3?(v/1e3).toFixed(1).replace(/\.0$/,&#x27;&#x27;)+&#x27;k&#x27;:+v.toPrecision(3)+&#x27;&#x27;}
 function lineChart(box,o){
   box.innerHTML=&#x27;&#x27;;const W=box.clientWidth||600,H=o.height||260,m={l:52,r:12,t:26,b:40};
@@ -548,7 +543,7 @@ Clean pairs: test problems whose mirror is also unseen. &quot;Show&quot; greys o
 
 const NS=&#x27;http://www.w3.org/2000/svg&#x27;;
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let v=Math.ceil(lo/st)*st;v&lt;=hi+1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let i=Math.ceil(lo/st);i*st&lt;=hi+1e-9;i++)o.push(+(i*st).toPrecision(12)||0);return o}
 function fmt(v){const a=Math.abs(v);if(a&gt;0&amp;&amp;a&lt;0.01)return v.toExponential(0);return a&gt;=1e4?(v/1e3).toFixed(0)+&#x27;k&#x27;:a&gt;=1e3?(v/1e3).toFixed(1).replace(/\.0$/,&#x27;&#x27;)+&#x27;k&#x27;:+v.toPrecision(3)+&#x27;&#x27;}
 function lineChart(box,o){
   box.innerHTML=&#x27;&#x27;;const W=box.clientWidth||600,H=o.height||260,m={l:52,r:12,t:26,b:40};
@@ -1372,7 +1367,7 @@ variance), fixed for the whole animation so the directions are comparable across
 
 const NS=&#x27;http://www.w3.org/2000/svg&#x27;;
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let v=Math.ceil(lo/st)*st;v&lt;=hi+1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let i=Math.ceil(lo/st);i*st&lt;=hi+1e-9;i++)o.push(+(i*st).toPrecision(12)||0);return o}
 function fmt(v){const a=Math.abs(v);if(a&gt;0&amp;&amp;a&lt;0.01)return v.toExponential(0);return a&gt;=1e4?(v/1e3).toFixed(0)+&#x27;k&#x27;:a&gt;=1e3?(v/1e3).toFixed(1).replace(/\.0$/,&#x27;&#x27;)+&#x27;k&#x27;:+v.toPrecision(3)+&#x27;&#x27;}
 function lineChart(box,o){
   box.innerHTML=&#x27;&#x27;;const W=box.clientWidth||600,H=o.height||260,m={l:52,r:12,t:26,b:40};
@@ -2029,7 +2024,7 @@ Dashed gray line: the unedited checkpoint&#x27;s own loss, i.e. the value just b
 
 const NS=&#x27;http://www.w3.org/2000/svg&#x27;;
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let v=Math.ceil(lo/st)*st;v&lt;=hi+1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let i=Math.ceil(lo/st);i*st&lt;=hi+1e-9;i++)o.push(+(i*st).toPrecision(12)||0);return o}
 function fmt(v){const a=Math.abs(v);if(a&gt;0&amp;&amp;a&lt;0.01)return v.toExponential(0);return a&gt;=1e4?(v/1e3).toFixed(0)+&#x27;k&#x27;:a&gt;=1e3?(v/1e3).toFixed(1).replace(/\.0$/,&#x27;&#x27;)+&#x27;k&#x27;:+v.toPrecision(3)+&#x27;&#x27;}
 function lineChart(box,o){
   box.innerHTML=&#x27;&#x27;;const W=box.clientWidth||600,H=o.height||260,m={l:52,r:12,t:26,b:40};
@@ -2060,12 +2055,12 @@ function buttons(box,opts,cur,cb){box.querySelectorAll(&#x27;.btn&#x27;).forEach
 
 
 const bs=[...new Set(Object.values(DATA.cells).map(c=&gt;c.base))];const sel=document.getElementById(&#x27;base&#x27;);
-bs.forEach(b=&gt;{const o=document.createElement(&#x27;option&#x27;);o.value=b;o.textContent=b;sel.appendChild(o)});
+bs.forEach(b=&gt;{const o=document.createElement(&#x27;option&#x27;);o.value=b;o.textContent=b.replace(/^zp113_f03_(tf|wd3)_s(\d)$/,(m,w,s)=&gt;&#x27;weight decay &#x27;+(w==&#x27;tf&#x27;?1:3)+&#x27;, seed &#x27;+s);sel.appendChild(o)});
 let base=bs[0],start=&#x27;0.25&#x27;,view=&#x27;full&#x27;,xlog=true,anim=1,raf=null,ym=&#x27;y&#x27;;
 const YM={y:[&#x27;Clean test accuracy&#x27;,&#x27;clean test accuracy&#x27;],tr:[&#x27;Training loss&#x27;,&#x27;training loss (nats, log scale)&#x27;],te:[&#x27;Test loss (all test pairs)&#x27;,&#x27;test loss, all test pairs (nats, log scale)&#x27;]};
 buttons(document.getElementById(&#x27;ym&#x27;),[[&#x27;y&#x27;,&#x27;clean test accuracy&#x27;],[&#x27;tr&#x27;,&#x27;training loss&#x27;],[&#x27;te&#x27;,&#x27;test loss (all test pairs)&#x27;]],ym,v=&gt;{ym=v;draw()});
 sel.onchange=()=&gt;{base=sel.value;draw()};
-buttons(document.getElementById(&#x27;start&#x27;),[[&#x27;0.25&#x27;,&#x27;0.25 of plateau&#x27;],[&#x27;0.5&#x27;,&#x27;0.5&#x27;],[&#x27;0.8&#x27;,&#x27;0.8&#x27;]],start,v=&gt;{start=v;draw()});
+buttons(document.getElementById(&#x27;start&#x27;),[[&#x27;0.25&#x27;,&#x27;0.25 of grok step&#x27;],[&#x27;0.5&#x27;,&#x27;0.5&#x27;],[&#x27;0.8&#x27;,&#x27;0.8&#x27;]],start,v=&gt;{start=v;draw()});
 buttons(document.getElementById(&#x27;view&#x27;),[[&#x27;full&#x27;,&#x27;full&#x27;],[&#x27;edit&#x27;,&#x27;after the edit&#x27;]],view,v=&gt;{view=v;go()});
 buttons(document.getElementById(&#x27;xs&#x27;),[[true,&#x27;log&#x27;],[false,&#x27;linear&#x27;]],xlog,v=&gt;{xlog=v;draw()});
 legend(document.getElementById(&#x27;leg&#x27;),[{color:&#x27;#e8711c&#x27;,label:&#x27;edit (own top-K)&#x27;},{color:&#x27;#1fa89f&#x27;,label:&#x27;other frequencies&#x27;,dash:1},{color:&#x27;#1f6fb2&#x27;,label:&#x27;random subspace&#x27;,dash:1},{color:&#x27;#333&#x27;,label:&#x27;no edit (restart)&#x27;}]);
@@ -2263,7 +2258,7 @@ circuit ends with</h3>
 <p>The <span style="color:#e8711c">edit</span> sets the circuit’s
 frequencies. After <span style="color:#e8711c">edits</span> at 0.25 and
 0.5, all of the finished circuit’s key frequencies are inside the kept
-set. After an <span style="color:#e8711c">edit</span> at 0.8, half are.
+set. After an <span style="color:#e8711c">edit</span> at 0.8, all are in 4 of 6 runs and two-thirds are in the other 2.
 Other-frequency runs edited at 0.25 grok on the frequencies they were
 given, with none of the original keys. Edited at 0.8, about half of
 their final keys are the model’s original ones, so removed structure can
@@ -2974,7 +2969,7 @@ a mark at the left edge = 0 steps (already at 0.95 at the start).&lt;/p&gt;&lt;/
 
 const NS=&#x27;http://www.w3.org/2000/svg&#x27;;
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let v=Math.ceil(lo/st)*st;v&lt;=hi+1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let i=Math.ceil(lo/st);i*st&lt;=hi+1e-9;i++)o.push(+(i*st).toPrecision(12)||0);return o}
 function fmt(v){const a=Math.abs(v);if(a&gt;0&amp;&amp;a&lt;0.01)return v.toExponential(0);return a&gt;=1e4?(v/1e3).toFixed(0)+&#x27;k&#x27;:a&gt;=1e3?(v/1e3).toFixed(1).replace(/\.0$/,&#x27;&#x27;)+&#x27;k&#x27;:+v.toPrecision(3)+&#x27;&#x27;}
 function lineChart(box,o){
   box.innerHTML=&#x27;&#x27;;const W=box.clientWidth||600,H=o.height||260,m={l:52,r:12,t:26,b:40};
@@ -3198,7 +3193,7 @@ Each frame is rescaled to its own maximum (card). 41 checkpoints: 40 evenly spac
 
 const NS=&#x27;http://www.w3.org/2000/svg&#x27;;
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let v=Math.ceil(lo/st)*st;v&lt;=hi+1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let i=Math.ceil(lo/st);i*st&lt;=hi+1e-9;i++)o.push(+(i*st).toPrecision(12)||0);return o}
 function fmt(v){const a=Math.abs(v);if(a&gt;0&amp;&amp;a&lt;0.01)return v.toExponential(0);return a&gt;=1e4?(v/1e3).toFixed(0)+&#x27;k&#x27;:a&gt;=1e3?(v/1e3).toFixed(1).replace(/\.0$/,&#x27;&#x27;)+&#x27;k&#x27;:+v.toPrecision(3)+&#x27;&#x27;}
 function lineChart(box,o){
   box.innerHTML=&#x27;&#x27;;const W=box.clientWidth||600,H=o.height||260,m={l:52,r:12,t:26,b:40};
@@ -3287,32 +3282,9 @@ the top eigenvalue and the training loss rise and fall together. The
 Spearman rank correlation is +0.852 to +0.960 in the 6 base runs and
 +0.964 to +1.000 in the 18 edited, random and <span
 style="color:#6b6b6b">restart</span> runs (+1 = same order).</li>
-<li><strong>A struggle between separate basins.</strong> Between a base
-run’s end and its edited run’s end, the straight-line loss barrier
-follows how many key frequencies the two share (15 of 18 lines, a narrow
-pass) [<a href="#ref-frankle2020linear">13</a>]. But a fitted quadratic
-Bezier curve [<a href="#ref-garipov2018loss">14</a>,
-<a href="#ref-draxler2018essentially">15</a>] connects every pair with a
-barrier of at most 0.002, and clean accuracy stays at or above 0.993
-along all 36 curves. Solutions built on different frequencies sit in one
-connected, generalizing region.</li>
-<li><strong>Just needing
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>E</mi></msub><annotation encoding="application/x-tex">W_E</annotation></semantics></math>
-or
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>U</mi></msub><annotation encoding="application/x-tex">W_U</annotation></semantics></math>
-to move.</strong> Freezing
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>E</mi></msub><annotation encoding="application/x-tex">W_E</annotation></semantics></math>
-from 0.5 blocks the grok in 6 of 6 runs. Freezing
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>U</mi></msub><annotation encoding="application/x-tex">W_U</annotation></semantics></math>
-blocks it in 4 of 6. Raising
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>E</mi></msub><annotation encoding="application/x-tex">W_E</annotation></semantics></math>’s
-learning rate tenfold helps little.</li>
-<li><strong>The rest of the network holding a hidden circuit.</strong>
-Re-initializing everything except the edited
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>E</mi></msub><annotation encoding="application/x-tex">W_E</annotation></semantics></math>
-was more than twice as slow in only 3 of 6 runs (the pre-registered test
-failed), so, by the reading written before the run, a clean embedding
-alone makes the task fast to learn.</li>
+<li><strong>A struggle between separate basins for different frequency sets.</strong> Between a base run’s end and its edited run’s end, the straight-line loss barrier is higher the fewer key frequencies the two share (15 of 18 edited lines; a narrow pass that does not survive the Holm correction) [<a href="#ref-frankle2020linear">13</a>]. On those straight lines the barrier reaches 2.11 (median 0.79 when the ends share at most 2/3 of their keys, 0.14 when they share more). But a fitted quadratic Bezier curve [<a href="#ref-garipov2018loss">14</a>, <a href="#ref-draxler2018essentially">15</a>] connects every pair with a barrier of at most 0.002, and clean accuracy stays at or above 0.993 along all 36 curves (18 edited and 18 <span style="color:#6b6b6b">restart</span> pairs). Solutions built on different frequencies sit in one connected, generalizing region, so the <span style="color:#d6336c">plateau</span> is not time spent crossing from one frequency set’s basin to another’s. Every endpoint here has already generalized, so this does not test whether memorizing solutions sit in a separate basin.</li>
+<li><strong>Just slow movement of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>E</mi></msub><annotation encoding="application/x-tex">W_E</annotation></semantics></math>.</strong> Raising <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>E</mi></msub><annotation encoding="application/x-tex">W_E</annotation></semantics></math>’s learning rate tenfold helps little (sooner than the <span style="color:#6b6b6b">restart</span> in 4 of 6 runs). Movement is still necessary: freezing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>E</mi></msub><annotation encoding="application/x-tex">W_E</annotation></semantics></math> from 0.5 blocks the grok in 6 of 6 runs, and freezing <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>U</mi></msub><annotation encoding="application/x-tex">W_U</annotation></semantics></math> blocks it in 4 of 6.</li>
+<li><strong>The rest of the network holding a hidden circuit (unresolved).</strong> Re-initializing everything except the edited <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>E</mi></msub><annotation encoding="application/x-tex">W_E</annotation></semantics></math> was more than twice as slow in only 3 of 6 runs, so the pre-registered test failed, and by the reading written before the run, a clean embedding alone makes the task fast to learn. A 3-3 split is not a clean negative, though, so this stays open (Table <a href="#tab-15">15</a>, <a href="#future-work-and-open-questions">Future work</a>).</li>
 </ul>
 <p style="margin-bottom:4px">
 <b>Figure 30.<span id="fig-30"></span> Training loss along the path from
@@ -3544,9 +3516,7 @@ them [<a href="#ref-hoogland2024stagewise">18</a>]. Here I intervened
 instead, at three points in the <span
 style="color:#d6336c">plateau</span>. Wherever I edited, the model
 grokked within 130-610 steps, while the restart took less time the later
-it started (<a href="#fig-19">Figure 19</a>). My reading is that the
-model does not have to pass through a fixed series of stages to
-grok.</li>
+it started (<a href="#fig-19">Figure 19</a>). My reading is that the stages need not take long. After the edit the model still refits the training set first and generalizes after (18 of 18 runs), but the whole sequence takes a few hundred steps wherever the edit lands.</li>
 <li><strong>Search, or slow growth?</strong> One reading is that the
 <span style="color:#d6336c">m-g plateau</span> is a search over
 structures until the model lands on Fourier
@@ -3593,8 +3563,7 @@ directly. Omnigrok [<a href="#ref-liu2023omnigrok">23</a>] ties grokking
 to weight norm. My norm controls (shrink, rescale) separate the <span
 style="color:#e8711c">edit</span>’s effect from norm. Hampton et
 al. [<a href="#ref-hampton2026dissecting">24</a>] put Fourier structure
-in at initialization. Here the <span style="color:#e8711c">edit</span>
-is made mid-training, and total time from step 0 was not compared.
+in at initialization. Here the <span style="color:#e8711c">edit</span> is made mid-training. Against each base run’s own grok step, an edit at 0.25 saves 70-74% of the total steps from step 0, but that total was not compared with Fourier structure at initialization.
 Jeong, Kim and Hwang [<a href="#ref-jeong2026subspace">6</a>] compute
 the target subspace before training from the group’s multiplication
 table, a known answer. Training inside it cuts the median grok time on
@@ -4280,8 +4249,7 @@ The embedding’s Fourier structure changes fastest right at the grok, and
 cutting
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>E</mi></msub><annotation encoding="application/x-tex">W_E</annotation></semantics></math>
 down to its own strongest Fourier frequencies mid-plateau saves most of
-the remaining training time, with other frequencies nearly as good and a
-random subspace doing poorly (Table 6). Zeroing the key frequencies late
+the remaining training time, with other frequencies nearly as good and a random subspace of the same size saving less (58-79%, Table 6). Zeroing the key frequencies late
 slows grokking, but the network builds others.</p>
 <p>So if you want to cut something to get to generalization sooner, do
 not cut the output matrices’ rank. Cut the embedding down to its
@@ -4309,7 +4277,7 @@ Claude for literature reviews and deep research searches to ensure
 breadth of knowledge and to avoid overclaiming. I reviewed and approved
 each step. No number or figure appears without a saved script that
 produced it, which is included in the GitHub repository
-(<a href="https://github.com/rheasrepos/project-grokking-scaling">github.com/rheasrepos/project-grokking-scaling</a>).
+(<a href="https://github.com/rheasrepos/whats-the-delay-grokking">github.com/rheasrepos/whats-the-delay-grokking</a>).
 The work was also checked by an independent review pass (a separate
 Claude agent with no chat history and a read-only copy of the notes and
 code, Nov 27; every correction it found was re-checked and logged).
@@ -4487,7 +4455,7 @@ k* marks 2K, twice the number of key frequencies.&lt;/p&gt;&lt;/div&gt;
 
 const NS=&#x27;http://www.w3.org/2000/svg&#x27;;
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
-function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let v=Math.ceil(lo/st)*st;v&lt;=hi+1e-9;v+=st)o.push(+v.toPrecision(12));return o}
+function niceTicks(lo,hi,n){const s=(hi-lo)/n,m=Math.pow(10,Math.floor(Math.log10(s))),f=s/m,st=(f&lt;1.5?1:f&lt;3?2:f&lt;7?5:10)*m;const o=[];for(let i=Math.ceil(lo/st);i*st&lt;=hi+1e-9;i++)o.push(+(i*st).toPrecision(12)||0);return o}
 function fmt(v){const a=Math.abs(v);if(a&gt;0&amp;&amp;a&lt;0.01)return v.toExponential(0);return a&gt;=1e4?(v/1e3).toFixed(0)+&#x27;k&#x27;:a&gt;=1e3?(v/1e3).toFixed(1).replace(/\.0$/,&#x27;&#x27;)+&#x27;k&#x27;:+v.toPrecision(3)+&#x27;&#x27;}
 function lineChart(box,o){
   box.innerHTML=&#x27;&#x27;;const W=box.clientWidth||600,H=o.height||260,m={l:52,r:12,t:26,b:40};
@@ -5203,7 +5171,7 @@ instead)</td>
 <tr class="even">
 <td>47b</td>
 <td>Which frequencies the circuit uses</td>
-<td>kept ones early; half original at 0.8</td>
+<td>kept ones early; at 0.8, other-frequency runs end about half on original keys</td>
 <td>DESC</td>
 </tr>
 <tr class="odd">
