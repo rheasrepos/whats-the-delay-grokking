@@ -108,10 +108,9 @@ al. [<a href="#ref-nanda2023progress">3</a>] split training on this task
 into memorization, circuit formation and cleanup, and the point at which
 test accuracy jumps is generalization. Recreating Nanda’s experiments
 (with a few tweaks, listed in <a href="#setup">Setup</a>; the optimizer
-is AdamW, as in theirs), in my runs, memorizing takes about 3% of the
-time it takes to grok (generalize). The <span
+is AdamW, as in theirs), in my runs, memorizing takes about 1-3% of the time it takes to grok (generalize). The <span
 style="color:#d6336c">plateau</span> (the time between memorization and
-generalization) is still only partly understood, and in my runs it is about 97% of the time to grok (it was the vacation of that one OpenAI researcher).</p>
+generalization) is still only partly understood, and in my runs it is about 97-99% of the time to grok (it was the vacation of that one OpenAI researcher).</p>
 <h3 id="the-question">The question</h3>
 <p><b>So I wondered if I could take a mechanistic interpretability
 approach to understanding what the model does as accuracy <span
@@ -634,11 +633,7 @@ key frequencies,</p>
 Each term combines the cos and sin products above, since
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>−</mo><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>cos</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>sin</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>w</mi><mi>c</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\cos(w(a+b-c)) = \cos(w(a+b))\cos(wc) + \sin(w(a+b))\sin(wc)</annotation></semantics></math>,
 which is the form Nanda et al. write out
-[<a href="#ref-nanda2023progress">3</a>]. Each run uses
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">K = 3</annotation></semantics></math>
-or
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>
-of the 56 possible frequencies, and which ones depends on the seed. Here
+[<a href="#ref-nanda2023progress">3</a>]. Each run uses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">K = 2</annotation></semantics></math> to <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math> of the 56 possible frequencies (3 or 4 in the seed 0-2 runs, 2 in two of the fresh weight decay 3 runs, seeds 3 and 5), and which ones depends on the seed. Here
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
 is counted at the neuron level, following Nanda et al., so the key
 frequencies are the smallest set such that keeping only their modes in
@@ -757,7 +752,7 @@ rate
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup><annotation encoding="application/x-tex">10^{-3}</annotation></semantics></math>,
 betas
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.9</mn><mo>,</mo><mn>0.98</mn><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.9, 0.98)</annotation></semantics></math>,
-weight decay 1; also 0.3 and 3) for 40,000 steps. Differences from
+weight decay 1; also 0.3 and 3) for 40,000 steps. Weight decay 0.3 runs grok later, so they train for 80,000 steps (120,000 for seed 2), and the <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>97</mn></mrow><annotation encoding="application/x-tex">p = 97</annotation></semantics></math> runs train for 60,000. Differences from
 Nanda’s setup are initialization, trainable biases, float32. Nanda’s
 exact setup gives the same pattern. Table <a href="#tab-2">2</a>
 compares the two setups.</p>
@@ -809,7 +804,7 @@ weight decay 1</td>
 <tr class="odd">
 <td>Length</td>
 <td>40,000 epochs (full batch, so steps)</td>
-<td>✓ 40,000 steps</td>
+<td>✓ 40,000 steps (80,000-120,000 at weight decay 0.3; 60,000 at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>97</mn></mrow><annotation encoding="application/x-tex">p = 97</annotation></semantics></math>)</td>
 </tr>
 <tr class="even">
 <td>Initialization, biases, loss precision</td>
@@ -1250,8 +1245,7 @@ that its memorization step is 0 and its grok is 1, so
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">x = 0.5</annotation></semantics></math>
 means halfway through that run’s own <span
 style="color:#d6336c">plateau</span>. The <span
-style="color:#d6336c">plateaus</span> differ a lot in length
-(3,455-9,296 steps at weight decay 3, 61,805-70,692 at 0.3), so the same
+style="color:#d6336c">plateaus</span> differ a lot in length (grok step minus memorization step: 3,455-9,296 steps at weight decay 3, 61,805-70,692 at 0.3), so the same
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
 is not the same number of steps across runs. Circuit and rest share use
 the key frequencies from the end of training (so this analysis needs
@@ -3530,8 +3524,7 @@ stays near 0 for most of the <span style="color:#d6336c">plateau</span>
 while
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>W</mi><mi>E</mi></msub><annotation encoding="application/x-tex">W_E</annotation></semantics></math>’s
 Fourier concentration and the circuit share climb. Nanda et al.’s
-restricted and excluded losses “improve continuously prior to when
-grokking occurs” [<a href="#ref-nanda2023progress">3</a>], and Barak et
+restricted and excluded losses “improve continuously prior to when grokking occurs” [<a href="#ref-nanda2023progress">3</a>] (for excluded loss, improving means rising: as the circuit forms, removing its key frequencies hurts training loss more), and Barak et
 al. find SGD making “continual progress that is invisible to loss and
 error metrics” [<a href="#ref-barak2022hidden">19</a>]. A rule-specific
 accuracy, one that scores how well the model follows the rule rather
@@ -4879,10 +4872,7 @@ was read off the output axis of
 That gave 3 to 41 key frequencies (10 to 41 in five runs), because it
 also counted the readout’s non-sinusoidal shape across the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-answers, a counting artifact, not a different circuit. The neuron-level
-count used everywhere in this experiment gives 3 to 4 in every finished
-run, the same at the reference and final checkpoints except in one run
-(4, then 3). The prediction “best cut rank
+answers, a counting artifact, not a different circuit. The neuron-level count used everywhere in this experiment gives 3 to 4 in every seed 0-2 run, the same at the reference and final checkpoints except in two runs (4, then 3), and 2 to 4 in the fresh seeds 3-5. The prediction “best cut rank
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>2</mn><mi>K</mi></mrow><annotation encoding="application/x-tex">= 2K</annotation></semantics></math>”
 was re-checked with the corrected
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
