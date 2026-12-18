@@ -147,7 +147,7 @@ Figure <a href="#fig-1">1</a>, at the top, shows one training run (seed 3) proje
 <summary><b>Wanna see the model's path in 3-D?</b> (interactive; drag to rotate)</summary>
 <div class="l-page">
   <p style="margin-bottom:4px"><b>Figure 5.<span id="fig-5"></span> The training path of one run in 3-D (interactive)</b></p>
-  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/pathplane3d.html' | relative_url }}" loading="lazy" frameborder="0" scrolling="auto" height="700px" width="100%"></iframe>
+  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/pathplane3d.html' | relative_url }}" loading="lazy" frameborder="0" scrolling="auto" height="820px" width="100%"></iframe>
 </div>
 </details>
 
@@ -175,7 +175,7 @@ Grokking is delayed generalization. Training accuracy reaches 1 early, and test 
 
 <div>
   <p style="margin-bottom:4px"><b>Figure 7.<span id="fig-7"></span> Which problems the model gets right vs training step</b></p>
-  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/answertable.html' | relative_url }}" frameborder="0" scrolling="auto" height="810px" width="100%" style="max-width:600px;display:block;margin:0"></iframe>
+  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/answertable.html' | relative_url }}" frameborder="0" scrolling="auto" height="860px" width="100%" style="max-width:600px;display:block;margin:0"></iframe>
 </div>
 <div class="caption">
   Each square is one problem a + b (mod 113): row a, column b. <span style="color:#2e8b2a">Green</span> = answered correctly, <span style="color:#c0392b">red</span> = wrong. Step through training and watch which problems it gets right, and when.
@@ -311,7 +311,7 @@ My reading at the time was that this was descriptive and did not give me a mecha
 {% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/open_search_gels_main_scaled.png" class="img-fluid" %}
 <div class="caption">
   The same spikes with every run's <span style="color:#d6336c">m-g plateau</span> stretched to the same length: 0 = memorization (dotted), 1 = the grok (dashed), so the six runs' groks line up. One color per run. <i>These colors mark runs (<span style="color:#1f6fb2">blues</span> = weight decay 0.3, <span style="color:#d9822b">warm colors</span> = weight decay 3) and are specific to this figure, not the color key.</i> Weight decay 0.3 <span style="color:#d6336c">plateaus</span> are about 10 times longer in steps (grok at 62,455-71,192 vs 3,805-9,596), so the same distance on this axis is many more steps for them. Most spikes fall just after memorization or at the grok. The middle of the <span style="color:#d6336c">plateau</span> is quiet for most measures. Bold rows were named before the hold-out run. The rest are exploratory.
-  Shown: the 12 measures named before the hold-out run, plus exploratory measures whose largest spike is at the grok in at least 3 of 6 runs (22 of 53). The other 31 are in the appendix (Figure <a href="#fig-42">42</a>, [Early signals](#early-signals-that-need-no-hindsight)).
+  Shown: the 12 measures named before the hold-out run, plus exploratory measures whose largest spike is at the grok in at least 3 of 6 runs (22 of 53). The other 31 are in the appendix (Figure <a href="#fig-42">42</a>, <a href="#early-signals-that-need-no-hindsight">Early signals</a>).
 </div>
 
 <details>
@@ -331,7 +331,7 @@ My reading at the time was that this was descriptive and did not give me a mecha
 {% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/open_search_gels_main.png" class="img-fluid" %}
 <div class="caption">
   The same spikes on one axis of training steps (log scale) for all six runs, split by kind of measure; one color per run (blues = weight decay 0.3, warm colors = weight decay 3; specific to this figure, not the color key), and each run's grok is a dashed line in its color. All six runs grok, weight decay 3 at 3,805-9,596 steps, weight decay 0.3 at 62,455-71,192. Bold rows were named before the hold-out run. The rest are exploratory.
-  Shown: the 12 measures named before the hold-out run, plus exploratory measures whose largest spike is at the grok in at least 3 of 6 runs (22 of 53). The other 31 are in a second figure in the appendix ([Early signals](#early-signals-that-need-no-hindsight)).
+  Shown: the 12 measures named before the hold-out run, plus exploratory measures whose largest spike is at the grok in at least 3 of 6 runs (22 of 53). The other 31 are in a second figure in the appendix (<a href="#early-signals-that-need-no-hindsight">Early signals</a>).
 </div>
 </details>
 
@@ -344,7 +344,7 @@ Two patterns are visible here (descriptive, post hoc, 3 runs per weight decay). 
 
 <div class="l-page">
   <p style="margin-bottom:4px"><b>Figure 12.<span id="fig-12"></span> Spike times vs training step, animated</b></p>
-  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/spikeanim.html' | relative_url }}" frameborder="0" scrolling="auto" height="1250px" width="100%"></iframe>
+  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/spikeanim.html' | relative_url }}" frameborder="0" scrolling="auto" height="1340px" width="100%"></iframe>
 </div>
 <div class="caption">
   Animated version: Sweep plays training forward with fading (onion-skin) trails. Runs steps through the six runs with earlier ones as ghosts, so rows that stay sharp are consistent across runs.
@@ -355,7 +355,7 @@ Two patterns are visible here (descriptive, post hoc, 3 runs per weight decay). 
 <p style="margin-bottom:4px"><b>Figure 13.<span id="fig-13"></span> Key measures vs training step, with every plateau stretched to the same length</b></p>
 {% include figure.liquid path="assets/img/2026-12-15-rm7722-whats-the-delay/plateau_story_scaled.png" class="img-fluid" %}
 <div class="caption">
-  Continuous curves for the six held-out runs, each stretched so memorization is at 0 and the grok at 1. Each run's x-axis is rescaled so that its memorization step is 0 and its grok is 1, so $x = 0.5$ means halfway through that run's own <span style="color:#d6336c">plateau</span>. The <span style="color:#d6336c">plateaus</span> differ a lot in length (grok step minus memorization step: 3,455-9,296 steps at weight decay 3, 61,805-70,692 at 0.3), so the same $x$ is not the same number of steps across runs. Circuit and rest share use the key frequencies from the end of training (so this analysis needs hindsight). The same curves on one axis of training steps are in the appendix (Figure <a href="#fig-43">43</a>; with each grok lined up instead of stretched, Figure <a href="#fig-44">44</a>; [Early signals that need no hindsight](#early-signals-that-need-no-hindsight)).
+  Continuous curves for the six held-out runs, each stretched so memorization is at 0 and the grok at 1. Each run's x-axis is rescaled so that its memorization step is 0 and its grok is 1, so $x = 0.5$ means halfway through that run's own <span style="color:#d6336c">plateau</span>. The <span style="color:#d6336c">plateaus</span> differ a lot in length (grok step minus memorization step: 3,455-9,296 steps at weight decay 3, 61,805-70,692 at 0.3), so the same $x$ is not the same number of steps across runs. Circuit and rest share use the key frequencies from the end of training (so this analysis needs hindsight). The same curves on one axis of training steps are in the appendix (Figure <a href="#fig-43">43</a>; with each grok lined up instead of stretched, Figure <a href="#fig-44">44</a>; <a href="#early-signals-that-need-no-hindsight">Early signals that need no hindsight</a>).
  <i>These colors mark runs (<span style="color:#1f6fb2">blues</span> = weight decay 0.3, <span style="color:#d9822b">warm colors</span> = weight decay 3) and are specific to this figure, not the color key.</i>
 </div>
 
@@ -594,7 +594,7 @@ Figure <a href="#fig-23">23</a> below shows the result for every run.
 | Key part zeroed from 0.8 | **59-221% longer (+111%), slower in 6/6** |
 
 <div class="caption">
-  Bold = the same direction in all 6 runs. With 6 runs, no single count here is statistically significant after correcting for the number of tests (see [Limitations and scope](#limitations-and-scope)).
+  Bold = the same direction in all 6 runs. With 6 runs, no single count here is statistically significant after correcting for the number of tests (see <a href="#limitations-and-scope">Limitations and scope</a>).
 </div>
 
 Zeroing the key part late slows every run, but every run still groks, on other frequencies, and none of the zeroed keys are among their final keys. Before these runs I wrote down that if key-zeroed runs grok on other frequencies, then "these particular frequencies are not necessary; some Fourier circuit is." The first half is what the data show. They do not show that the model could not grok without any Fourier structure (Tables <a href="#tab-9">9</a> and <a href="#tab-10">10</a>).
@@ -644,7 +644,7 @@ Without any training, removing the key part from a grokked model destroys it, bu
 | Random part of the same dimension (removes 2-7%) | 0.87 to 1.00 |
 
 <div class="caption">
-  Last checkpoint of each fresh base run, no training. The top-2K SVD row is a LASER-style cut of $W_E$ ([Appendix: LASER rank cuts](#laser-rank-cuts)).
+  Last checkpoint of each fresh base run, no training. The top-2K SVD row is a LASER-style cut of $W_E$ (<a href="#laser-rank-cuts">Appendix: LASER rank cuts</a>).
 </div>
 
 </div>
@@ -686,7 +686,7 @@ Fixed on seeds 0-2 and applied unchanged, it passed on fresh seeds 3-5 (all four
 
 <div class="l-page">
   <p style="margin-bottom:4px"><b>Figure 26.<span id="fig-26"></span> Key frequencies vs frequency at composite moduli (explore)</b></p>
-  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/composite.html' | relative_url }}" frameborder="0" scrolling="auto" height="560px" width="100%"></iframe>
+  <iframe src="{{ 'assets/html/2026-12-15-rm7722-whats-the-delay/composite.html' | relative_url }}" frameborder="0" scrolling="auto" height="710px" width="100%"></iframe>
 </div>
 <div class="caption">
   The same runs as Table <a href="#tab-12">12</a>. A frequency that shares a factor with $n$ puts several numbers on the same spot of the circle, so on its own it cannot tell them apart.

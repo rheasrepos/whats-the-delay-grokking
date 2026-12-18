@@ -437,7 +437,7 @@ draw();
 
 addEventListener(&#x27;resize&#x27;,()=&gt;{clearTimeout(window._rt);window._rt=setTimeout(()=&gt;window.draw&amp;&amp;draw(),120)});
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
-" loading="lazy" frameborder="0" scrolling="auto" height="700px" width="100%"></iframe></p>
+" loading="lazy" frameborder="0" scrolling="auto" height="820px" width="100%"></iframe></p>
 </div>
 </details>
 </section>
@@ -589,7 +589,7 @@ draw();
 
 addEventListener(&#x27;resize&#x27;,()=&gt;{clearTimeout(window._rt);window._rt=setTimeout(()=&gt;window.draw&amp;&amp;draw(),120)});
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
-" frameborder="0" scrolling="auto" height="810px" width="100%" style="max-width:600px;display:block;margin:0"></iframe></p>
+" frameborder="0" scrolling="auto" height="860px" width="100%" style="max-width:600px;display:block;margin:0"></iframe></p>
 </div>
 <div class="caption">
 <p>Each square is one problem a + b (mod 113): row a, column b. <span
@@ -1222,7 +1222,7 @@ document.getElementById(&#x27;cOne&#x27;).onclick=()=&gt;{ONECOL=true;document.g
 document.getElementById(&#x27;cRun&#x27;).onclick=()=&gt;{ONECOL=false;document.getElementById(&#x27;cRun&#x27;).classList.add(&#x27;on&#x27;);document.getElementById(&#x27;cOne&#x27;).classList.remove(&#x27;on&#x27;);draw()};
 try{setAxis(&#x27;rel&#x27;)}catch(e){}
 &lt;/script&gt;
-&lt;/body&gt;&lt;/html&gt;" frameborder="0" scrolling="auto" height="1250px" width="100%"></iframe></p>
+&lt;/body&gt;&lt;/html&gt;" frameborder="0" scrolling="auto" height="1340px" width="100%"></iframe></p>
 </div>
 <div class="caption">
 <p>Animated version: Sweep plays training forward with fading
@@ -2708,7 +2708,7 @@ function drawClock(){const r=RUNS[cur],n=r.n,s=document.getElementById(&#x27;clo
   `&lt;br&gt;&lt;br&gt;Color of each dot = the number a, from blue (0) to orange (${n-1}).`}
 function drawRuns(){const b=document.getElementById(&#x27;runs&#x27;);b.innerHTML=&#x27;&#x27;;RUNS.forEach((r,i)=&gt;{const e=document.createElement(&#x27;button&#x27;);e.className=&#x27;btn&#x27;+(i==cur?&#x27; on&#x27;:&#x27;&#x27;);e.textContent=`n = ${r.n}, seed ${r.seed}`;e.onclick=()=&gt;{cur=i;k=null;drawRuns();drawStrip();drawClock()};b.appendChild(e)})}
 drawRuns();drawStrip();drawClock();addEventListener(&#x27;resize&#x27;,drawStrip);
-&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" frameborder="0" scrolling="auto" height="560px" width="100%"></iframe></p>
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;" frameborder="0" scrolling="auto" height="710px" width="100%"></iframe></p>
 </div>
 <div class="caption">
 <p>The same runs as Table <a href="#tab-12">12</a>. A frequency that
